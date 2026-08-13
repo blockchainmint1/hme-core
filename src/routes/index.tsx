@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/SiteFooter";
 import { UpgradeBoard } from "@/components/UpgradeBoard";
 import { NotesPanel } from "@/components/NotesPanel";
+import { NodeProbe } from "@/components/NodeProbe";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -136,6 +137,7 @@ function Home() {
 
         {loading ? null : user ? (
           <>
+            <NodeProbe />
             <UpgradeBoard />
             <NotesPanel />
           </>
