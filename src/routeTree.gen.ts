@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackportRouteImport } from './routes/backport'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
+import { Route as PatchRouteImport } from './routes/patch'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 
@@ -36,6 +37,11 @@ const ManifestoRoute = ManifestoRouteImport.update({
   path: '/manifesto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PatchRoute = PatchRouteImport.update({
+  id: '/patch',
+  path: '/patch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/manifesto': typeof ManifestoRoute
+  '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/manifesto': typeof ManifestoRoute
+  '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
 }
@@ -69,20 +77,36 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/manifesto': typeof ManifestoRoute
+  '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/backport' | '/manifesto' | '/privacy' | '/terms'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/backport'
+    | '/manifesto'
+    | '/patch'
+    | '/privacy'
+    | '/terms'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/backport' | '/manifesto' | '/privacy' | '/terms'
+  to:
+    | '/'
+    | '/auth'
+    | '/backport'
+    | '/manifesto'
+    | '/patch'
+    | '/privacy'
+    | '/terms'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/backport'
     | '/manifesto'
+    | '/patch'
     | '/privacy'
     | '/terms'
   fileRoutesById: FileRoutesById
@@ -92,6 +116,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BackportRoute: typeof BackportRoute
   ManifestoRoute: typeof ManifestoRoute
+  PatchRoute: typeof PatchRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
 }
@@ -126,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManifestoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/patch': {
+      id: '/patch'
+      path: '/patch'
+      fullPath: '/patch'
+      preLoaderRoute: typeof PatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -148,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BackportRoute: BackportRoute,
   ManifestoRoute: ManifestoRoute,
+  PatchRoute: PatchRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
 }
