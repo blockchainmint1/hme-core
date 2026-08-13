@@ -1,0 +1,83 @@
+import { Link } from "@tanstack/react-router";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-24 border-t border-border">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 md:grid-cols-[2fr_1fr_1fr]">
+        <div>
+          <div className="h-px w-24 ember-rule" />
+          <p className="mt-5 font-display text-lg text-foreground">TXC Core Workspace</p>
+          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+            Part of the{" "}
+            <a
+              href="https://honest.money"
+              target="_blank"
+              rel="noreferrer"
+              className="text-brass underline underline-offset-4 hover:text-primary"
+            >
+              honest.money
+            </a>{" "}
+            ecosystem. Sound money needs sound code.
+          </p>
+        </div>
+
+        <div>
+          <p className="text-mono-label text-muted-foreground">Project</p>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li>
+              <Link to="/" className="text-muted-foreground hover:text-foreground">
+                Upgrade board
+              </Link>
+            </li>
+            <li>
+              <a
+                href="https://texitcoin.org/build"
+                target="_blank"
+                rel="noreferrer"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                texitcoin.org/build
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/blockchainmint1/texitcoin"
+                target="_blank"
+                rel="noreferrer"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Core repository
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-mono-label text-muted-foreground">Legal</p>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li>
+              <Link to="/manifesto" className="text-muted-foreground hover:text-foreground">
+                Manifesto
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms" className="text-muted-foreground hover:text-foreground">
+                Terms
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy" className="text-muted-foreground hover:text-foreground">
+                Privacy
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-border">
+        <p className="mx-auto max-w-6xl px-6 py-5 text-mono-label text-muted-foreground">
+          TEXITcoin — open source, community run.
+        </p>
+      </div>
+    </footer>
+  );
+}
