@@ -208,7 +208,7 @@ export function UpgradeBoard() {
                   <article key={task.id} className="panel p-4">
                     <span
                       className={`inline-block rounded border px-2 py-0.5 text-mono-label ${
-                        areaTone[task.area] ?? areaTone.docs
+                        areaTone[task.area] ?? areaTone['docs']
                       }`}
                     >
                       {task.area}
