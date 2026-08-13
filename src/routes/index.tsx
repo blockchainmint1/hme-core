@@ -48,6 +48,13 @@ function Home() {
             >
               Backport spec
             </Link>
+            <Link
+              to="/patch"
+              className="text-mono-label text-brass hover:text-foreground"
+            >
+              Patch
+            </Link>
+
             <a
 
               href="https://texitcoin.org/build"
