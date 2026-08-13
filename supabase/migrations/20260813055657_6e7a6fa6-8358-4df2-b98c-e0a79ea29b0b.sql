@@ -1,0 +1,13 @@
+INSERT INTO public.build_notes (title, body, link) VALUES
+('Node fingerprint (live RPC, Aug 2026)', 'getnetworkinfo subversion: /TexitCoinCore:0.25.2(Omni:0.9.1)/ — chain main, height ~338,965, 13 peers. omni_getinfo: omnicoreversion 0.9.1 (int 90001000), litecoincoreversion 0.25.2, omni parsed to tip, 649 total omni transactions, no alerts.', NULL),
+('Confirmed: no omni_sendtomany on our node', 'help omni_sendtomany returns "help: unknown command". The 43 omni_* RPCs exposed include createpayload_simplesend, sendall, sto, sendnonfungible, anydata — but no sendtomany and no createpayload_sendtomany. Bulk payouts are therefore impossible today without one tx per recipient.', NULL),
+('Our fork is NOT upstream 0.20.1-based', 'Upstream Omni Core v0.12.0.1 (which added Send To Many) sits on Bitcoin Core 0.20.1. Our build reports a Litecoin/Bitcoin Core 0.25.2 base with Omni 0.9.1 grafted on. So we cannot simply take upstream v0.12 binaries or rebase onto their tree — the correct path is backporting the STM transaction type (type 7) into our newer-base fork.', 'https://github.com/blockchainmint1/texitcoin'),
+('Omni feature set is ~0.11-era despite the 0.9.1 label', 'The node exposes non-fungible token RPCs (omni_getnonfungibletokens, createpayload_sendnonfungible, setnonfungibledata) and createpayload_anydata, which are Omni Core 0.11-era features. The 0.9.1 version string is our fork''s own numbering, not upstream''s — version strings cannot be trusted for capability checks; RPC probing can.', NULL),
+('No wallet-side omni_send* RPCs at all', 'The node only exposes omni_createpayload_* plus omni_createrawtx_* helpers — there is no omni_send, omni_sendall or omni_funded* wallet RPC. Anything sending tokens today must assemble the raw transaction itself. Backporting STM therefore means: new payload encoder (createpayload_sendtomany) + parser/consensus handling, and the wallet RPC is optional.', NULL),
+('Activation ledger is empty', 'omni_getactivations returns zero completed and zero pending activations. Nothing has ever been activated on this chain, so the feature-activation path (needed to switch STM on at a block height) is untested here and will need a dry run on testnet/regtest first.', NULL);
+
+UPDATE public.upgrade_tasks
+SET status = 'done',
+    detail = COALESCE(detail, '') || E'\n\nRESOLVED via live RPC probe: /TexitCoinCore:0.25.2(Omni:0.9.1)/, omnicoreversion 0.9.1 (int 90001000), Litecoin/Bitcoin Core base 0.25.2. omni_sendtomany absent.'
+WHERE status <> 'done'
+  AND (title ILIKE '%pin%version%' OR title ILIKE '%which omni%' OR title ILIKE '%version%run%' OR title ILIKE '%identify%version%');
