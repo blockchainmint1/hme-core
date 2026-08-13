@@ -56,9 +56,19 @@ export type NodeProbe = {
   omniBlock: number | null;
   supportsSendToMany: boolean | null;
   sendToManyHelp: string | null;
-  activations: unknown;
-  pendingActivations: unknown;
+  activations: string[];
+  pendingActivations: string[];
 };
+
+function names(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.map((item) => {
+    const o = item as Record<string, unknown>;
+    const name = typeof o?.['featurename'] === 'string' ? o['featurename'] : `feature ${String(o?.['featureid'] ?? '?')}`;
+    const block = o?.['activationblock'];
+    return block == null ? name : `${name} @ ${String(block)}`;
+  });
+}
 
 export async function probeNode(): Promise<NodeProbe> {
   const [net, chaininfo, omni, stmHelp, activations] = await Promise.all([
@@ -96,7 +106,7 @@ export async function probeNode(): Promise<NodeProbe> {
     omniBlock: (omniR?.['block'] as number) ?? null,
     supportsSendToMany,
     sendToManyHelp: helpText ? helpText.slice(0, 600) : null,
-    activations: actR?.['completedactivations'] ?? null,
-    pendingActivations: actR?.['pendingactivations'] ?? null,
+    activations: names(actR?.['completedactivations']),
+    pendingActivations: names(actR?.['pendingactivations']),
   };
 }
