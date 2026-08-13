@@ -337,8 +337,40 @@ many OP_RETURN outputs exist, which determines the starting vout index for recei
 4. Rebuild the payload with real indices starting at `payloadOutputCount`.
 5. Hand to the wallet tx builder with `receiverAddresses` as reference outputs.
 
-Helpers to add if absent in our tree: `GetDryPayloadOutputCount` and
-`RequireBoundedStmReceiverNumber` (`rpcrequirements.{h,cpp}`).
+6. `PendingAdd(txid, fromAddress, MSC_TYPE_SEND_TO_MANY, propertyId, amountToSend)` on
+   successful auto-commit.
+
+### New helpers this pulls in
+
+| helper | home | note |
+| --- | --- | --- |
+| `ParseStmOutputIndex(const UniValue&)` | `rpcvalues.{h,cpp}` | validates/casts to `uint8_t` |
+| `RequireBoundedStmReceiverNumber(size_t)` | `rpcrequirements.{h,cpp}` | throws `JSONRPCError` past the cap |
+| `GetDryPayloadOutputCount(from, ref, payload, pwallet)` | `wallettxbuilder.{h,cpp}` | dry-runs the output layout |
+| `WalletTxBuilder(...)` **multi-address overload** | `wallettxbuilder.{h,cpp}` | takes `std::vector<std::string> receiverAddresses`, emits one dust output per receiver **in list order** |
+
+That last one is the real wallet-side dependency: every existing `omni_send*` takes a
+single `toAddress`. Nothing in our tree emits an ordered vector of receiver outputs yet,
+and the vout ordering it produces is exactly what the payload's output indices point at.
+Get this wrong and funds land on the wrong addresses with a perfectly valid-looking tx.
+
+### Verified payload example (upstream docs)
+
+```
+omni_createpayload_sendtomany 31 '[{"output":2,"amount":"10.5"},{"output":3,"amount":"0.5"},{"output":5,"amount":"15.0"}]'
+-> 000000070000001f0302000000003e95ba80030000000002faf080050000000059682f00
+
+   0000      version 0
+   0007      type 7
+   0000001f  property 31
+   03        3 receivers
+   02 000000003e95ba80   vout 2, 10.5
+   03 0000000002faf080   vout 3, 0.5
+   05 0000000059682f00   vout 5, 15.0
+```
+
+Use this as the first unit-test vector for our encoder.
+
 
 ---
 
