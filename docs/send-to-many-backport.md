@@ -223,28 +223,52 @@ case MSC_TYPE_SEND_TO_MANY: return logicMath_SendToMany();
 
 ### 3f. Populating `validOutputAddressesForSTM`
 
-This is the one piece that is **not** copy-paste. In upstream it is filled during
-transaction parsing in `src/omnicore/omnicore.cpp` (`ParseTransaction`), which walks the
-tx vouts and records index → address for every output that decodes to a valid,
-non-payload, non-change destination. Our 0.25.2 base has a different output-scanning
-loop (Litecoin address types, taproot-era `ExtractDestination`), so this hook has to be
-written against **our** parser, not copied. Rules to preserve:
+This is the one piece that is **not** copy-paste. Upstream adds a setter on
+`CMPTransaction`:
 
-- key = **vout index in the funding transaction**
-- skip the OP_RETURN payload output(s)
+```cpp
+void CMPTransaction::addValidStmAddress(size_t output, const std::string& address);
+```
+
+and calls it from `parseTransaction()` in `src/omnicore/omnicore.cpp` — inside the loop
+that already walks `wtx.vout`, for every non-Exodus output whose destination decodes:
+
+```cpp
+mp_tx.addValidStmAddress(n, address);
+```
+
+It is **unconditional** — it runs for every transaction, not just type 7. It's cheap and
+it keeps the parser branch-free. Our 0.25.2 base has a different output-scanning loop
+(Litecoin address types, taproot-era `ExtractDestination`), so the call site has to be
+placed against **our** parser. Rules to preserve:
+
+- key = **vout index in the funding transaction** (`size_t`, bounds-checked to `uint8_t`)
+- skip the Exodus / OP_RETURN payload output(s)
 - skip outputs that don't decode to a single valid destination
 - do not deduplicate: two outputs to the same address are two independent receivers
 
+Also add the two trivial accessors upstream has: `getStmNumberOfReceivers()` and
+`getStmOutputValues()`.
+
 ---
 
-## 4. `src/omnicore/errors.h`
+## 4. Error code — `src/omnicore/omnicore.h` (not `errors.h`)
+
+Upstream puts it in `omnicore.h` next to the other `PKT_ERROR_*` bases, **not** in
+`errors.h` (which only holds RPC-facing `MPRPCErrorCode`):
 
 ```cpp
-#define PKT_ERROR_SEND_MANY          -76000
+#define PKT_ERROR_SEND_MANY          -86000
 ```
 
-Pick a block that doesn't collide with existing `PKT_ERROR_*` values in our tree
-(upstream uses a distinct band per tx type; verify before committing).
+Existing bands upstream, for collision checking against our tree:
+`PKT_ERROR -9000`, `PKT_ERROR_SP -40000`, `PKT_ERROR_CROWD -45000`,
+`PKT_ERROR_STO -50000`, `PKT_ERROR_SEND -60000`, `PKT_ERROR_TRADEOFFER -70000`,
+`PKT_ERROR_METADEX -80000`, `PKT_ERROR_TOKENS -82000`, `PKT_ERROR_SEND_ALL -83000`,
+`PKT_ERROR_ANYDATA -84000`, `PKT_ERROR_NFT -85000`, `PKT_ERROR_SEND_MANY -86000`.
+
+`MSC_TYPE_SEND_TO_MANY = 7` also goes in `omnicore.h`'s `TransactionType` enum.
+
 
 ---
 
