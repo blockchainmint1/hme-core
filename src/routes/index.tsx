@@ -42,7 +42,14 @@ function Home() {
             TXC <span className="text-primary">Core</span> Workspace
           </Link>
           <nav className="flex items-center gap-5">
+            <Link
+              to="/backport"
+              className="text-mono-label text-brass hover:text-foreground"
+            >
+              Backport spec
+            </Link>
             <a
+
               href="https://texitcoin.org/build"
               target="_blank"
               rel="noreferrer"
