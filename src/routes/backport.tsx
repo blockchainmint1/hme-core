@@ -201,10 +201,32 @@ omni_sendtomany "fromaddress" propertyid [{"address": "...", "amount": "..."}, .
             The non-obvious part is the two-pass dry run: payload size determines how many
             OP_RETURN outputs exist, which determines the starting vout index for receivers.
             Build a throwaway payload, call <code>GetDryPayloadOutputCount</code>, then rebuild
-            with real indices starting at that count. Add{" "}
-            <code>GetDryPayloadOutputCount</code> and{" "}
-            <code>RequireBoundedStmReceiverNumber</code> to rpcrequirements if absent.
+            with real indices starting at that count.
           </p>
+          <p className="text-foreground">
+            The real wallet-side dependency is a <code>WalletTxBuilder</code> overload taking
+            an ordered <code>std::vector&lt;std::string&gt;</code> of receiver addresses, one
+            dust output each. Every existing <code>omni_send*</code> takes a single{" "}
+            <code>toAddress</code>; nothing in our tree emits ordered receiver outputs yet, and
+            that ordering is exactly what the payload's output indices point at. Get it wrong
+            and funds land on the wrong addresses in a perfectly valid-looking transaction.
+          </p>
+          <p>
+            Also needed: <code>ParseStmOutputIndex</code> (rpcvalues) and{" "}
+            <code>RequireBoundedStmReceiverNumber</code> (rpcrequirements).
+          </p>
+          <p>First unit-test vector for the encoder, from upstream docs:</p>
+          <Code>{`propertyid 31, [{2, "10.5"}, {3, "0.5"}, {5, "15.0"}]
+-> 000000070000001f0302000000003e95ba80030000000002faf080050000000059682f00
+
+   0000      version 0
+   0007      type 7
+   0000001f  property 31
+   03        3 receivers
+   02 000000003e95ba80   vout 2, 10.5
+   03 0000000002faf080   vout 3, 0.5
+   05 0000000059682f00   vout 5, 15.0`}</Code>
+
         </Section>
 
         <Section n="06" title="Regtest validation">
