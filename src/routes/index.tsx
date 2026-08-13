@@ -137,6 +137,7 @@ function Home() {
 
         {loading ? null : user ? (
           <>
+            <NodeProbe />
             <UpgradeBoard />
             <NotesPanel />
           </>
