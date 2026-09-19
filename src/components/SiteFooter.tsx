@@ -26,8 +26,13 @@ export function SiteFooter() {
           <p className="text-mono-label text-muted-foreground">Project</p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <Link to="/" className="text-muted-foreground hover:text-foreground">
-                Upgrade board
+              <Link to="/backport" className="text-muted-foreground hover:text-foreground">
+                Send To Many spec
+              </Link>
+            </li>
+            <li>
+              <Link to="/patch" className="text-muted-foreground hover:text-foreground">
+                Patch &amp; build guide
               </Link>
             </li>
             <li>
