@@ -17,6 +17,12 @@
 # If the banner does not show the version you expect, the site has not been
 # republished yet (public/install/ is served from the published build).
 #
+#   v2  2026-09-19  Handle a node with no wallet: Core 0.25 hides help for
+#                   wallet-scoped RPCs and omni_sendtomany refused with -18
+#                   ("No wallet is loaded"), which looked like a missing RPC.
+#                   Registration now falls back to dispatch evidence, the dry
+#                   probe uses real T-addresses and property 1, and the OOM
+#                   check no longer trips on grep's empty output.
 #   v1  2026-09-19  Initial release for the Send To Many test node
 #                   (node-omni.texitcoin.org). Sections: build identity,
 #                   daemon + RPC liveness, chain sync vs the public reference
@@ -24,7 +30,7 @@
 #                   (RPC presence + byte-exact encoder vector + gate state),
 #                   host health, and baseline diff.
 # ---------------------------------------------------------------------------
-CANARY_VERSION="v1"
+CANARY_VERSION="v2"
 set -uo pipefail
 
 MODE="${1:-CHECK}"
@@ -214,13 +220,14 @@ fi
 # ================================================== 5. SEND TO MANY WIRING ==
 head_ "5. Send To Many (the whole point)"
 
+WLOADED=$(rpc getwalletinfo 2>/dev/null)
 STMHELP=$(rpc_err help omni_sendtomany)
-if echo "$STMHELP" | grep -qi 'omni_sendtomany'; then
-  if echo "$STMHELP" | grep -qi '^help:'; then
-    bad "omni_sendtomany is NOT a known command on this build"
-  else
-    ok "RPC omni_sendtomany is registered"
-  fi
+if echo "$STMHELP" | grep -qi 'omni_sendtomany' && ! echo "$STMHELP" | grep -qi '^help:'; then
+  ok "RPC omni_sendtomany is registered"
+elif [ -z "$WLOADED" ]; then
+  # Core 0.25 hides help for wallet-scoped RPCs until a wallet is loaded;
+  # the DRY probe below proves registration by dispatch instead.
+  info "help for omni_sendtomany is hidden -- no wallet loaded (normal, see below)"
 else
   bad "omni_sendtomany missing -- patch compiled but RPC not registered?"
 fi
@@ -267,11 +274,12 @@ fi
 
 # a dry attempt must be refused pre-activation, not silently accepted
 if [ "$NETNAME" = "main" ]; then
-  DRY=$(rpc_err omni_sendtomany "1CounterpartyXXXXXXXXXXXXXXXUWLpVr" 31 '[{"address":"1CounterpartyXXXXXXXXXXXXXXXUWLpVr","amount":"0.00000001"}]' | head -2)
-  if echo "$DRY" | grep -qi 'not yet activated\|not activated\|feature'; then
+  DRY=$(rpc_err omni_sendtomany "TbMELaDs18ANkWuF21iCWt7xYdmWx7GS9S" 1 '[{"address":"Thaotk2YYWiXG9EozU5dqABx7EB26fGrhn","amount":"0.00000001"}]' | head -3)
+  if echo "$DRY" | grep -qi 'No wallet is loaded'; then
+    warn "bulk-send refusal untested -- no wallet loaded; fix with: ./src/texitcoin-cli createwallet wallet"
+  elif echo "$DRY" | grep -qi 'not yet activated\|not activated\|feature'; then
     ok "pre-activation guard works: node refuses a bulk send with a feature error"
-  elif echo "$DRY" | grep -qi 'insufficient\|invalid address\|not found\|no tokens\|sender'
-  then
+  elif echo "$DRY" | grep -qi 'insufficient\|invalid address\|not found\|no tokens\|sender'; then
     info "guard untested (rejected earlier on funds/address): ${DRY:0:90}"
   else
     warn "unexpected reply to a pre-activation bulk send: ${DRY:0:120}"
@@ -292,8 +300,9 @@ SWAPT=$(awk '/SwapTotal/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null)
 [ -n "$MEMAV" ] && info "memory available ${MEMAV} MB, swap ${SWAPT:-0} MB"
 [ "${SWAPT:-0}" -lt 1024 ] && warn "less than 1 GB swap -- the compile and reindex can run short" || true
 info "load$(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null | sed 's/^/ /')"
-OOM=$(grep -ci 'killed process' /var/log/kern.log 2>/dev/null || echo 0)
-[ "${OOM:-0}" -gt 0 ] && warn "$OOM out-of-memory kill(s) recorded on this host" || ok "no out-of-memory kills"
+OOM=$(grep -ci 'killed process' /var/log/kern.log 2>/dev/null)
+OOM=$(( ${OOM:-0} + 0 ))
+[ "$OOM" -gt 0 ] && warn "$OOM out-of-memory kill(s) recorded on this host" || ok "no out-of-memory kills"
 
 DBG="$DATADIR/debug.log"
 if [ -f "$DBG" ]; then
