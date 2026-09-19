@@ -321,6 +321,26 @@ $CLI omni_getbalance "$C" "$PROP"`}</Code>
             , including baseline mode and how to read a FAIL.
           </p>
         </Step>
+
+        <Step n="07" title="Find the Omni nodes — who actually needs this build">
+          <p>
+            The base coin is safe no matter what. The token layer is where everyone must
+            upgrade: every node that parses Omni recomputes token balances itself, and an
+            old one will silently skip Send To Many messages. Before anyone picks an
+            activation block, we need to know how many of those nodes are live. The
+            survey asks your node for every address it knows, connects to each one
+            briefly, reads its version banner, and counts how many carry Omni:
+          </p>
+          <Code>{`curl -fsSL "https://core.honest.money/install/peer-survey.sh?v=$(date +%s)" | bash -s 100`}</Code>
+          <p>
+            Read-only — it only connects, reads the banner, and disconnects. The number
+            is how many addresses to try (100 takes a few minutes; <code>bash -s 250</code>{" "}
+            goes wider). Two honest limits: it only sees addresses your node has been
+            told about, and only nodes that accept inbound connections answer — so treat
+            the Omni count as a floor, not the full population. The summary is also
+            saved to <code>~/peer-survey-&lt;date&gt;.txt</code>.
+          </p>
+        </Step>
       </div>
       <SiteFooter />
     </div>
