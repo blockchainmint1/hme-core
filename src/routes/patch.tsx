@@ -185,11 +185,25 @@ git commit -am "omni: backport Send To Many (tx type 7)"`}</Code>
             >
               texitcoin.org/build
             </a>
-            ). Build with the wallet enabled — the new RPCs are wallet-scoped.
+            ). Build with the wallet enabled — the new RPCs are wallet-scoped. Build the
+            bundled dependencies first; they include the Berkeley DB version the wallet
+            requires, which Ubuntu 24.04 no longer ships.
+          </p>
+          <Code>{`cd ~/texitcoin/depends && make -j2
+cd ~/texitcoin`}</Code>
+          <p>
+            Then configure <em>against those</em> dependencies. The{" "}
+            <code>CONFIG_SITE</code> line is mandatory — without it configure searches the
+            system instead and fails with{" "}
+            <code>libdb_cxx headers missing</code> even though depends built it:
           </p>
           <Code>{`./autogen.sh
-./configure --enable-wallet
-make -j$(nproc)`}</Code>
+CONFIG_SITE=$PWD/depends/x86_64-pc-linux-gnu/share/config.site ./configure --enable-wallet
+make -j2`}</Code>
+          <p>
+            Use <code>-j2</code> on a 2 vCPU box; <code>-j$(nproc)</code> with less than
+            2 GB RAM per core invites the out-of-memory killer mid-compile.
+          </p>
           <p>
             Reminder from the node probe: your running binary exposes 43 Omni RPCs while
             master has 85. A clean build from master should restore the whole{" "}
