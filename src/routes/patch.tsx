@@ -5,11 +5,11 @@ import { SiteFooter } from "@/components/SiteFooter";
 export const Route = createFileRoute("/patch")({
   head: () => ({
     meta: [
-      { title: "Send To Many Patch | TXC Core" },
+      { title: "Send To Many — Patch & Build Guide | TXC Core" },
       {
         name: "description",
         content:
-          "Download the ready-to-apply git patch that adds Omni transaction type 7 (Send To Many) to the TEXITcoin Core 0.25.2 tree, plus build and regtest instructions.",
+          "Download the ready-to-apply patch that adds Omni Send To Many bulk token transfers to TEXITcoin Core, plus the public build and test guide.",
       },
       { property: "og:title", content: "Send To Many Patch | TXC Core" },
       {
@@ -64,13 +64,15 @@ function PatchPage() {
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-3xl px-6 py-16">
         <Link to="/" className="text-mono-label text-brass hover:text-foreground">
-          ← Workspace
+          ← TXC Core
         </Link>
 
         <h1 className="mt-8 text-3xl font-semibold text-foreground">
-          Send To Many — the actual patch
+          Send To Many — the patch and how to build it
         </h1>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">
+          This page is the public build log for the current network upgrade: the actual
+          patch, what it changes, and the exact steps to compile and test it yourself.
           Generated against <code>blockchainmint1/texitcoin@master</code>. 16 files, all
           inside <code>src/omnicore/</code>. Nothing outside Omni is touched, and the
           feature stays inert on mainnet until a feature-19 activation is broadcast.
