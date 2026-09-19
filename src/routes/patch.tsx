@@ -222,16 +222,19 @@ make -j2`}</Code>
           </p>
           <p>Start the private chain and its wallet (paste in one go):</p>
           <Code>{`cd ~/texitcoin
+rm -rf ~/txc-regtest
 mkdir -p ~/txc-regtest
 cat > ~/txc-regtest/texitcoin.conf <<'EOF'
 regtest=1
 txindex=1
 server=1
+rpcallowip=127.0.0.1
+fallbackfee=0.0001
+
+[regtest]
 rpcport=15749
 rpcuser=txcregtest
 rpcpassword=regtest-only-not-secret
-rpcallowip=127.0.0.1
-fallbackfee=0.0001
 EOF
 ./src/texitcoind -regtest -datadir=$HOME/txc-regtest -daemon
 sleep 5
