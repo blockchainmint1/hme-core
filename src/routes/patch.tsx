@@ -240,10 +240,10 @@ EOF
 sleep 5
 CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
 $CLI createwallet regtest`}</Code>
-          <p>Mine 101 blocks — this gives the funder address spendable coins:</p>
+          <p>Mine 101 blocks to a legacy address — Omni requires this address format for sender coin selection:</p>
           <Code>{`cd ~/texitcoin
 CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
-FROM=$($CLI getnewaddress "funder")
+FROM=$($CLI getnewaddress "omni-funder" "legacy")
 echo "$FROM" > ~/regtest-from.txt
 $CLI generatetoaddress 101 "$FROM"
 $CLI getbalance`}</Code>
