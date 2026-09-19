@@ -853,7 +853,11 @@ diff --git a/src/omnicore/wallettxbuilder.cpp b/src/omnicore/wallettxbuilder.cpp
 +    }
 +
 +    CAmount nFeeRet = 0;
-+    int nChangePosInOut = -1;
++    // Pin the change output to the very end, after all receiver outputs. The
++    // payload's output indices point at receiver positions, so change must
++    // never land in front of them (upstream uses random placement + retry;
++    // pinning is deterministic and needs no retry loop).
++    int nChangePosInOut = static_cast<int>(vecRecipients.size());
 +    bilingual_str strFailReason;
 +    auto wtxNew = iWallet->createTransaction(vecRecipients, coinControl, true /* sign */, nChangePosInOut, nFeeRet, strFailReason, false, minFee);
 +
