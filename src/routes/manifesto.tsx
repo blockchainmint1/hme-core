@@ -4,13 +4,13 @@ import { LegalPage } from "@/components/LegalPage";
 export const Route = createFileRoute("/manifesto")({
   head: () => ({
     meta: [
-      { title: "Manifesto | TXC Core Workspace" },
+      { title: "Manifesto | TXC Core" },
       {
         name: "description",
         content:
           "Why TEXITcoin core exists: honest money, verifiable code, and a token layer that can actually pay people.",
       },
-      { property: "og:title", content: "Manifesto | TXC Core Workspace" },
+      { property: "og:title", content: "Manifesto | TXC Core" },
       {
         property: "og:description",
         content:

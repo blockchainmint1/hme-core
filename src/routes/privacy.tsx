@@ -4,13 +4,13 @@ import { LegalPage } from "@/components/LegalPage";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy | TXC Core Workspace" },
+      { title: "Privacy Policy | TXC Core" },
       {
         name: "description",
         content:
-          "How the TXC Core Workspace handles the small amount of data it stores for TEXITcoin core contributors.",
+          "How the TXC Core handles the small amount of data it stores for TEXITcoin core contributors.",
       },
-      { property: "og:title", content: "Privacy Policy | TXC Core Workspace" },
+      { property: "og:title", content: "Privacy Policy | TXC Core" },
       {
         property: "og:description",
         content: "What we store, why, and what we do not collect.",
