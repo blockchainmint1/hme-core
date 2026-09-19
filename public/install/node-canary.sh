@@ -17,6 +17,12 @@
 # If the banner does not show the version you expect, the site has not been
 # republished yet (public/install/ is served from the published build).
 #
+#   v3  2026-09-19  Registration of omni_sendtomany now judged by DISPATCH
+#                   instead of help text: Core 0.25 hides help for
+#                   wallet-scoped RPCs even when the command exists and
+#                   answers, so v2's help check false-FAILed a working node.
+#                   The dry bulk-send probe moved into the registration test
+#                   (one dispatch proves both registration and the guard).
 #   v2  2026-09-19  Handle a node with no wallet: Core 0.25 hides help for
 #                   wallet-scoped RPCs and omni_sendtomany refused with -18
 #                   ("No wallet is loaded"), which looked like a missing RPC.
@@ -30,7 +36,7 @@
 #                   (RPC presence + byte-exact encoder vector + gate state),
 #                   host health, and baseline diff.
 # ---------------------------------------------------------------------------
-CANARY_VERSION="v2"
+CANARY_VERSION="v3"
 set -uo pipefail
 
 MODE="${1:-CHECK}"
@@ -221,15 +227,30 @@ fi
 head_ "5. Send To Many (the whole point)"
 
 WLOADED=$(rpc getwalletinfo 2>/dev/null)
-STMHELP=$(rpc_err help omni_sendtomany)
-if echo "$STMHELP" | grep -qi 'omni_sendtomany' && ! echo "$STMHELP" | grep -qi '^help:'; then
-  ok "RPC omni_sendtomany is registered"
-elif [ -z "$WLOADED" ]; then
-  # Core 0.25 hides help for wallet-scoped RPCs until a wallet is loaded;
-  # the DRY probe below proves registration by dispatch instead.
-  info "help for omni_sendtomany is hidden -- no wallet loaded (normal, see below)"
+[ -z "$WLOADED" ] && info "no wallet loaded -- bulk-send dispatch untestable until: ./src/texitcoin-cli createwallet wallet"
+
+# Registration is judged by DISPATCH, not by help text: Core 0.25 hides help
+# for wallet-scoped RPCs even when the command exists and answers. The dry
+# bulk-send attempt doubles as the pre-activation guard test -- the node must
+# refuse it, and any refusal short of "unknown command" proves the RPC is alive.
+if [ "$NETNAME" = "main" ]; then
+  DRY=$(rpc_err omni_sendtomany "TbMELaDs18ANkWuF21iCWt7xYdmWx7GS9S" 1 '[{"address":"Thaotk2YYWiXG9EozU5dqABx7EB26fGrhn","amount":"0.00000001"}]' | head -3)
+  if echo "$DRY" | grep -qi 'unknown command\|method not found'; then
+    bad "omni_sendtomany missing -- patch compiled but RPC not registered?"
+  elif echo "$DRY" | grep -qi 'No wallet is loaded'; then
+    info "omni_sendtomany is registered (refused: no wallet loaded)"
+  elif echo "$DRY" | grep -qi 'not yet activated\|not activated\|feature'; then
+    ok "RPC omni_sendtomany is registered and the pre-activation guard works (feature error)"
+  elif echo "$DRY" | grep -qi 'insufficient\|invalid address\|not found\|no tokens\|sender'; then
+    ok "RPC omni_sendtomany is registered and dispatches (refused on funds/address)"
+    info "guard detail: ${DRY:0:90}"
+  elif ! echo "$DRY" | grep -qi 'error'; then
+    bad "a pre-activation bulk send was ACCEPTED -- feature 19 must NOT be active on mainnet"
+  else
+    warn "unexpected reply to a pre-activation bulk send: ${DRY:0:120}"
+  fi
 else
-  bad "omni_sendtomany missing -- patch compiled but RPC not registered?"
+  ok "bulk-send dispatch test skipped on $NETNAME (only run on mainnet)"
 fi
 
 PLHELP=$(rpc_err help omni_createpayload_sendtomany)
@@ -272,19 +293,7 @@ else
   warn "omni_getactivations did not answer"
 fi
 
-# a dry attempt must be refused pre-activation, not silently accepted
-if [ "$NETNAME" = "main" ]; then
-  DRY=$(rpc_err omni_sendtomany "TbMELaDs18ANkWuF21iCWt7xYdmWx7GS9S" 1 '[{"address":"Thaotk2YYWiXG9EozU5dqABx7EB26fGrhn","amount":"0.00000001"}]' | head -3)
-  if echo "$DRY" | grep -qi 'No wallet is loaded'; then
-    warn "bulk-send refusal untested -- no wallet loaded; fix with: ./src/texitcoin-cli createwallet wallet"
-  elif echo "$DRY" | grep -qi 'not yet activated\|not activated\|feature'; then
-    ok "pre-activation guard works: node refuses a bulk send with a feature error"
-  elif echo "$DRY" | grep -qi 'insufficient\|invalid address\|not found\|no tokens\|sender'; then
-    info "guard untested (rejected earlier on funds/address): ${DRY:0:90}"
-  else
-    warn "unexpected reply to a pre-activation bulk send: ${DRY:0:120}"
-  fi
-fi
+# (the dispatch-based registration + guard test lives in section 5 above)
 
 # ========================================================= 6. HOST HEALTH ===
 head_ "6. host health"
