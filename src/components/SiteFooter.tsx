@@ -36,6 +36,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/canary" className="text-muted-foreground hover:text-foreground">
+                Node canary
+              </Link>
+            </li>
+            <li>
               <a
                 href="https://texitcoin.org/build"
                 target="_blank"

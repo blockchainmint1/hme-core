@@ -247,6 +247,22 @@ $CLI omni_getbalance "$B" $PROP`}</Code>
             hashes prove the patch is inert until feature 19 goes live.
           </p>
         </Step>
+
+        <Step n="06" title="Monitor it — the node canary">
+          <p>
+            Once the node is up, stop eyeballing log files. One paste gives you a single
+            verdict covering the build, the daemon, consensus with the network, the Omni
+            parser, the new RPCs, the encoder vector, the activation gate and host health:
+          </p>
+          <Code>{`curl -fsSL "https://core.honest.money/install/node-canary.sh?v=$(date +%s)" | bash`}</Code>
+          <p>
+            Read-only — it never sends coins or changes node state.{" "}
+            <Link to="/canary" className="text-brass hover:text-foreground">
+              Full canary documentation
+            </Link>
+            , including baseline mode and how to read a FAIL.
+          </p>
+        </Step>
       </div>
       <SiteFooter />
     </div>

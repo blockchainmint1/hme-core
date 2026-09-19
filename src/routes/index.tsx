@@ -176,6 +176,9 @@ function Home() {
               <Link to="/patch">The patch &amp; build guide</Link>
             </Button>
             <Button asChild variant="outline">
+              <Link to="/canary">The node canary</Link>
+            </Button>
+            <Button asChild variant="outline">
               <a
                 href="https://github.com/blockchainmint1/texitcoin"
                 target="_blank"
