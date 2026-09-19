@@ -96,10 +96,31 @@ function PatchPage() {
           <p>
             The test node lives at <code>node-omni.texitcoin.org</code> (52.55.22.141,
             t3.medium, Ubuntu 24.04). Only port 22 is open — that is correct; the node
-            reaches the network outbound and RPC stays local. SSH in from your machine:
+            reaches the network outbound and RPC stays local.
           </p>
-          <Code>{`ssh ubuntu@node-omni.texitcoin.org`}</Code>
-          <p>
+          <p className="mt-2">
+            Connect with <strong>EC2 Instance Connect</strong> — no SSH keys needed:
+          </p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>
+              Open the AWS Console → EC2 → Instances, select this instance (the one
+              behind node-omni.texitcoin.org).
+            </li>
+            <li>
+              Click <strong>Connect</strong> → "EC2 Instance Connect" tab →{" "}
+              <strong>Connect</strong> (keep the default username shown).
+            </li>
+            <li>
+              A browser terminal opens, already signed in as <code>ubuntu</code>.
+              Everything below is pasted there.
+            </li>
+          </ol>
+          <p className="mt-2">
+            First, confirm you are on the right box — this should print the box's public
+            IP (52.55.22.141) and hostname:
+          </p>
+          <Code>{`curl -s ifconfig.me && echo "" && hostname`}</Code>
+          <p className="mt-2">
             t3.medium has 4 GB RAM and the build can spike past it. Add swap first, then
             the build dependencies. Paste this whole block in one go:
           </p>
