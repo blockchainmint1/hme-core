@@ -65,10 +65,10 @@ function BackportPage() {
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <Link to="/" className="font-display text-sm tracking-tight text-foreground">
-            TXC <span className="text-primary">Core</span> Workspace
+            TXC <span className="text-primary">Core</span>
           </Link>
           <Link to="/" className="text-mono-label text-muted-foreground hover:text-foreground">
-            Back to board
+            Back to TXC Core
           </Link>
         </div>
       </header>

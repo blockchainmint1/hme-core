@@ -6,8 +6,9 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <div className="h-px w-24 ember-rule" />
-          <p className="mt-5 font-display text-lg text-foreground">TXC Core Workspace</p>
+          <p className="mt-5 font-display text-lg text-foreground">TXC Core</p>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+            The public log of TEXITcoin network updates, code changes, and node work.
             Part of the{" "}
             <a
               href="https://honest.money"
@@ -25,8 +26,13 @@ export function SiteFooter() {
           <p className="text-mono-label text-muted-foreground">Project</p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <Link to="/" className="text-muted-foreground hover:text-foreground">
-                Upgrade board
+              <Link to="/backport" className="text-muted-foreground hover:text-foreground">
+                Send To Many spec
+              </Link>
+            </li>
+            <li>
+              <Link to="/patch" className="text-muted-foreground hover:text-foreground">
+                Patch &amp; build guide
               </Link>
             </li>
             <li>

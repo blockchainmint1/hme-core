@@ -79,18 +79,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TXC Core Workspace" },
+      { title: "TXC Core — TEXITcoin Network Updates, Code Changes & Nodes" },
       {
         name: "description",
         content:
-          "Coordination workspace for TEXITcoin core and the Omni layer 2 bulk transfer upgrade.",
+          "The public home of TEXITcoin core development: network updates, code changes, and node operations — starting with the Omni layer bulk transfer upgrade.",
       },
       { name: "author", content: "TEXITcoin contributors" },
-      { property: "og:title", content: "TXC Core Workspace" },
+      { property: "og:title", content: "TXC Core — TEXITcoin Network Updates, Code Changes & Nodes" },
       {
         property: "og:description",
         content:
-          "Coordination workspace for TEXITcoin core and the Omni layer 2 bulk transfer upgrade.",
+          "Follow TEXITcoin core development in the open: protocol upgrades, code changes, and how to build and run nodes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

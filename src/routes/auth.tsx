@@ -12,13 +12,13 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Contributor Sign In | TXC Core Workspace" },
+      { title: "Contributor Sign In | TXC Core" },
       {
         name: "description",
         content:
           "Sign in to the TEXITcoin core workspace to track the Omni layer 2 bulk transfer upgrade.",
       },
-      { property: "og:title", content: "Contributor Sign In | TXC Core Workspace" },
+      { property: "og:title", content: "Contributor Sign In | TXC Core" },
       {
         property: "og:description",
         content: "Access the TEXITcoin core and Omni upgrade board.",
@@ -83,7 +83,7 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center px-6 py-16">
       <div className="w-full max-w-sm">
         <Link to="/" className="text-mono-label text-muted-foreground hover:text-foreground">
-          ← TXC Core Workspace
+          ← TXC Core
         </Link>
 
         <div className="panel mt-6 p-7">

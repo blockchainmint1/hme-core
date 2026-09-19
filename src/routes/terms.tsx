@@ -4,13 +4,13 @@ import { LegalPage } from "@/components/LegalPage";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Use | TXC Core Workspace" },
+      { title: "Terms of Use | TXC Core" },
       {
         name: "description",
         content:
-          "Terms of use for the TXC Core Workspace, the coordination space for TEXITcoin core and Omni layer 2 development.",
+          "Terms of use for the TXC Core, the coordination space for TEXITcoin core and Omni layer 2 development.",
       },
-      { property: "og:title", content: "Terms of Use | TXC Core Workspace" },
+      { property: "og:title", content: "Terms of Use | TXC Core" },
       {
         property: "og:description",
         content: "Terms of use for the TEXITcoin core development workspace.",
@@ -27,7 +27,7 @@ function Terms() {
     <LegalPage title="Terms of Use" updated="Last updated: August 2026">
       <h2>1. What this is</h2>
       <p>
-        TXC Core Workspace is a working tool for people building and maintaining TEXITcoin
+        TXC Core is a working tool for people building and maintaining TEXITcoin
         core and its Omni layer 2. It is not a wallet, an exchange, a custodian, or a
         financial service. Nothing here is investment advice.
       </p>
