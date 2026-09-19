@@ -212,33 +212,74 @@ make -j2`}</Code>
         </Step>
 
         <Step n="04" title="Prove it on regtest first">
-          <p>Do not point this at mainnet until regtest is green.</p>
-          <Code>{`src/texitcoind -regtest -daemon -server
-CLI="src/texitcoin-cli -regtest"
-
-# 1. the RPCs exist (wallet-scoped)
-$CLI help omni_sendtomany
-$CLI help omni_createpayload_sendtomany
-
-# 2. encoder matches the known-good upstream vector
-$CLI omni_createpayload_sendtomany 31 \\
-  '[{"output":2,"amount":"10.5"},{"output":3,"amount":"0.5"},{"output":5,"amount":"15.0"}]'
-# -> 000000070000001f0302000000003e95ba80030000000002faf080050000000059682f00
-
-# 3. real send: issue tokens, then pay two receivers in one tx
-$CLI omni_sendissuancemanaged "$FROM" 2 1 0 "Test" "" "STM" "" ""
-$CLI generatetoaddress 1 "$FROM"
-$CLI omni_sendgrant "$FROM" "$FROM" $PROP "1000"
-$CLI generatetoaddress 1 "$FROM"
-$CLI omni_sendtomany "$FROM" $PROP \\
-  '[{"address":"'$A'","amount":"10"},{"address":"'$B'","amount":"25"}]'
-$CLI generatetoaddress 1 "$FROM"
-$CLI omni_getbalance "$A" $PROP
-$CLI omni_getbalance "$B" $PROP`}</Code>
           <p>
-            Regtest has <code>MSC_SEND_TO_MANY_BLOCK = 0</code>, so type 7 is live from
-            genesis there. Mainnet is set to <code>999999999</code> — it will reject type
-            7 with <code>-86022</code> until you deliberately broadcast{" "}
+            Do not point this at mainnet until regtest is green. Regtest is the same
+            binary running a private pretend chain — minutes, free, and it runs on the
+            same box next to the mainnet node without touching it. Regtest has{" "}
+            <code>MSC_SEND_TO_MANY_BLOCK = 0</code>, so type 7 is live from genesis
+            there; mainnet stays gated at <code>999999999</code> until an activation is
+            deliberately broadcast.
+          </p>
+          <p>Start the private chain and its wallet (paste in one go):</p>
+          <Code>{`cd ~/texitcoin
+mkdir -p ~/txc-regtest
+cat > ~/txc-regtest/texitcoin.conf <<'EOF'
+regtest=1
+txindex=1
+server=1
+rpcport=15749
+rpcuser=txcregtest
+rpcpassword=regtest-only-not-secret
+rpcallowip=127.0.0.1
+fallbackfee=0.0001
+EOF
+./src/texitcoind -regtest -datadir=$HOME/txc-regtest -daemon
+sleep 5
+CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
+$CLI createwallet regtest`}</Code>
+          <p>Mine 101 blocks — this gives the funder address spendable coins:</p>
+          <Code>{`cd ~/texitcoin
+CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
+FROM=$($CLI getnewaddress "funder")
+echo "$FROM" > ~/regtest-from.txt
+$CLI generatetoaddress 101 "$FROM"
+$CLI getbalance`}</Code>
+          <p>
+            <code>getbalance</code> should print 50. Now create a test token — a fixed
+            issuance of 1,000,000 indivisible units:
+          </p>
+          <Code>{`cd ~/texitcoin
+CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
+FROM=$(cat ~/regtest-from.txt)
+TX=$($CLI omni_sendissuance_fixed "$FROM" 2 1 0 "STM" "" "TestTokens" "" "" "1000000")
+$CLI generatetoaddress 1 "$FROM"
+PROP=$($CLI omni_gettransaction "$TX" | grep -o '"propertyid"[ :]*[0-9]*' | grep -o '[0-9]*')
+echo "PROPERTY ID: $PROP"
+echo "$PROP" > ~/regtest-prop.txt`}</Code>
+          <p>Then the real test — one transaction paying three addresses:</p>
+          <Code>{`cd ~/texitcoin
+CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
+FROM=$(cat ~/regtest-from.txt)
+PROP=$(cat ~/regtest-prop.txt)
+A=$($CLI getnewaddress "receiver-a")
+B=$($CLI getnewaddress "receiver-b")
+C=$($CLI getnewaddress "receiver-c")
+$CLI omni_sendtomany "$FROM" "$PROP" \\
+  '[{"address":"'$A'","amount":"100"},{"address":"'$B'","amount":"50"},{"address":"'$C'","amount":"25"}]'
+$CLI generatetoaddress 1 "$FROM"
+$CLI omni_getbalance "$A" "$PROP"
+$CLI omni_getbalance "$B" "$PROP"
+$CLI omni_getbalance "$C" "$PROP"`}</Code>
+          <p>
+            The three balances should read exactly <strong>100 / 50 / 25</strong> — that
+            is Send To Many proven end to end, tokens actually landing on multiple
+            addresses from one transaction. When finished,{" "}
+            <code>$CLI stop</code> (with the same CLI prefix) shuts down only the
+            regtest node; the mainnet node keeps running.
+          </p>
+          <p>
+            Mainnet rejects type 7 with <code>-86022</code> until you deliberately
+            broadcast{" "}
             <code>omni_sendactivation &lt;addr&gt; 19 &lt;block&gt; &lt;minclientver&gt;</code>.
           </p>
         </Step>
