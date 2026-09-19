@@ -92,15 +92,43 @@ function PatchPage() {
           </Link>
         </div>
 
+        <Step n="00" title="Prep the box — node-omni.texitcoin.org">
+          <p>
+            The test node lives at <code>node-omni.texitcoin.org</code> (52.55.22.141,
+            t3.medium, Ubuntu 24.04). Only port 22 is open — that is correct; the node
+            reaches the network outbound and RPC stays local. SSH in from your machine:
+          </p>
+          <Code>{`ssh ubuntu@node-omni.texitcoin.org`}</Code>
+          <p>
+            t3.medium has 4 GB RAM and the build can spike past it. Add swap first, then
+            the build dependencies. Paste this whole block in one go:
+          </p>
+          <Code>{`sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && \\
+  sudo mkswap /swapfile && sudo swapon /swapfile && \\
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+sudo apt-get update && sudo apt-get install -y \\
+  build-essential libtool autotools-dev automake pkg-config bsdmainutils \\
+  python3 libssl-dev libevent-dev libboost-all-dev libsqlite3-dev \\
+  libminiupnpc-dev libzmq3-dev git curl`}</Code>
+          <p>
+            Everything below runs on that box. When you refer to it anywhere, use the
+            hostname — the IP can change if the instance is stopped and restarted.
+          </p>
+        </Step>
+
         <Step n="01" title="Apply it">
           <p>
             Work on a branch. The patch applies with standard paths (<code>-p1</code>).
+            On the box, start in your home directory:
           </p>
-          <Code>{`git clone https://github.com/blockchainmint1/texitcoin
+          <Code>{`cd ~
+wget https://PUBLISHED-URL/patches/send-to-many.patch
+git clone https://github.com/blockchainmint1/texitcoin
 cd texitcoin
 git checkout -b feature/send-to-many
-git apply --check send-to-many.patch   # dry run, should print nothing
-git apply send-to-many.patch
+git apply --check ../send-to-many.patch   # dry run, should print nothing
+git apply ../send-to-many.patch
 git commit -am "omni: backport Send To Many (tx type 7)"`}</Code>
           <p>
             If <code>--check</code> complains, master has moved; send me the reject output
