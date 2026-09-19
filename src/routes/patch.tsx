@@ -254,7 +254,7 @@ $CLI getbalance`}</Code>
           <Code>{`cd ~/texitcoin
 CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
 FROM=$(cat ~/regtest-from.txt)
-TX=$($CLI omni_sendissuance_fixed "$FROM" 2 1 0 "STM" "" "TestTokens" "" "" "1000000")
+TX=$($CLI omni_sendissuancefixed "$FROM" 2 1 0 "STM" "" "TestTokens" "" "" "1000000")
 $CLI generatetoaddress 1 "$FROM"
 PROP=$($CLI omni_gettransaction "$TX" | grep -o '"propertyid"[ :]*[0-9]*' | grep -o '[0-9]*')
 echo "PROPERTY ID: $PROP"
