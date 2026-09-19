@@ -144,7 +144,7 @@ sudo apt-get update && sudo apt-get install -y \\
             On the box, start in your home directory:
           </p>
           <Code>{`cd ~
-wget https://PUBLISHED-URL/patches/send-to-many.patch
+wget https://core.honest.money/patches/send-to-many.patch
 git clone https://github.com/blockchainmint1/texitcoin
 cd texitcoin
 git checkout -b feature/send-to-many
