@@ -151,8 +151,17 @@ collect() {
   LOAD15="$(awk '{print $3}' /proc/loadavg)"
   BUILDDATE=""
   [ -n "$DAEMON" ] && BUILDDATE="$(date -u -r "$DAEMON" '+%Y-%m-%d' 2>/dev/null)"
-  SERVICE_STATE="$(systemctl is-active texitcoind 2>/dev/null)"
-  [ -z "$SERVICE_STATE" ] && SERVICE_STATE="unknown"
+  SERVICE_UNIT=""
+  SERVICE_STATE="unknown"
+  for u in texitcoind texitcoin txc coind; do
+    st="$(systemctl is-active "$u" 2>/dev/null)"
+    [ -z "$st" ] && continue
+    [ "$SERVICE_STATE" = "unknown" ] && { SERVICE_STATE="$st"; SERVICE_UNIT="$u"; }
+    if [ "$st" = "active" ]; then SERVICE_STATE="active"; SERVICE_UNIT="$u"; break; fi
+  done
+  if [ "$SERVICE_STATE" != "active" ] && pgrep -x texitcoind >/dev/null 2>&1; then
+    SERVICE_STATE="running"; SERVICE_UNIT="process (no systemd unit found)"
+  fi
   LOGERR=0
   DEBUGLOG=""
   for l in "$DATADIR/debug.log" "$DATADIR/texitcoin/debug.log" /var/log/texitcoind/debug.log; do
