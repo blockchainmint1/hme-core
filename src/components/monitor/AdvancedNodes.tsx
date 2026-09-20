@@ -2,7 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { fmtAgo, fmtInt } from "@/lib/monitor-types";
-import { KNOWN_NODES, latestPerNode, nodeReportsQuery, reportState } from "@/lib/node-reports";
+import {
+  KNOWN_NODES,
+  latestPerNode,
+  matchesKnownNode,
+  nodeReportsQuery,
+  reportState,
+} from "@/lib/node-reports";
 
 function dot(color: string) {
   return <span className={`inline-block h-2 w-2 rounded-full ${color}`} />;
