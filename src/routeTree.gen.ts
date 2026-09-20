@@ -14,9 +14,17 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackportRouteImport } from './routes/backport'
 import { Route as CanaryRouteImport } from './routes/canary'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
+import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
 import { Route as PatchRouteImport } from './routes/patch'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
+import { Route as MonitorChainRouteImport } from './routes/monitor/chain'
+import { Route as MonitorEcosystemRouteImport } from './routes/monitor/ecosystem'
+import { Route as MonitorMiningRouteImport } from './routes/monitor/mining'
+import { Route as MonitorNodesRouteImport } from './routes/monitor/nodes'
+import { Route as MonitorPayoutsRouteImport } from './routes/monitor/payouts'
+import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,6 +51,11 @@ const ManifestoRoute = ManifestoRouteImport.update({
   path: '/manifesto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MonitorRouteRoute = MonitorRouteRouteImport.update({
+  id: '/monitor',
+  path: '/monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatchRoute = PatchRouteImport.update({
   id: '/patch',
   path: '/patch',
@@ -58,9 +71,45 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MonitorIndexRoute = MonitorIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MonitorRouteRoute,
+} as any)
+const MonitorChainRoute = MonitorChainRouteImport.update({
+  id: '/chain',
+  path: '/chain',
+  getParentRoute: () => MonitorRouteRoute,
+} as any)
+const MonitorEcosystemRoute = MonitorEcosystemRouteImport.update({
+  id: '/ecosystem',
+  path: '/ecosystem',
+  getParentRoute: () => MonitorRouteRoute,
+} as any)
+const MonitorMiningRoute = MonitorMiningRouteImport.update({
+  id: '/mining',
+  path: '/mining',
+  getParentRoute: () => MonitorRouteRoute,
+} as any)
+const MonitorNodesRoute = MonitorNodesRouteImport.update({
+  id: '/nodes',
+  path: '/nodes',
+  getParentRoute: () => MonitorRouteRoute,
+} as any)
+const MonitorPayoutsRoute = MonitorPayoutsRouteImport.update({
+  id: '/payouts',
+  path: '/payouts',
+  getParentRoute: () => MonitorRouteRoute,
+} as any)
+const ApiPublicHooksPollRoute = ApiPublicHooksPollRouteImport.update({
+  id: '/api/public/hooks/poll',
+  path: '/api/public/hooks/poll',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/canary': typeof CanaryRoute
@@ -68,6 +117,13 @@ export interface FileRoutesByFullPath {
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/monitor/chain': typeof MonitorChainRoute
+  '/monitor/ecosystem': typeof MonitorEcosystemRoute
+  '/monitor/mining': typeof MonitorMiningRoute
+  '/monitor/nodes': typeof MonitorNodesRoute
+  '/monitor/payouts': typeof MonitorPayoutsRoute
+  '/monitor/': typeof MonitorIndexRoute
+  '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,10 +134,18 @@ export interface FileRoutesByTo {
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/monitor/chain': typeof MonitorChainRoute
+  '/monitor/ecosystem': typeof MonitorEcosystemRoute
+  '/monitor/mining': typeof MonitorMiningRoute
+  '/monitor/nodes': typeof MonitorNodesRoute
+  '/monitor/payouts': typeof MonitorPayoutsRoute
+  '/monitor': typeof MonitorIndexRoute
+  '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/canary': typeof CanaryRoute
@@ -89,11 +153,19 @@ export interface FileRoutesById {
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/monitor/chain': typeof MonitorChainRoute
+  '/monitor/ecosystem': typeof MonitorEcosystemRoute
+  '/monitor/mining': typeof MonitorMiningRoute
+  '/monitor/nodes': typeof MonitorNodesRoute
+  '/monitor/payouts': typeof MonitorPayoutsRoute
+  '/monitor/': typeof MonitorIndexRoute
+  '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/monitor'
     | '/auth'
     | '/backport'
     | '/canary'
@@ -101,6 +173,13 @@ export interface FileRouteTypes {
     | '/patch'
     | '/privacy'
     | '/terms'
+    | '/monitor/chain'
+    | '/monitor/ecosystem'
+    | '/monitor/mining'
+    | '/monitor/nodes'
+    | '/monitor/payouts'
+    | '/monitor/'
+    | '/api/public/hooks/poll'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,9 +190,17 @@ export interface FileRouteTypes {
     | '/patch'
     | '/privacy'
     | '/terms'
+    | '/monitor/chain'
+    | '/monitor/ecosystem'
+    | '/monitor/mining'
+    | '/monitor/nodes'
+    | '/monitor/payouts'
+    | '/monitor'
+    | '/api/public/hooks/poll'
   id:
     | '__root__'
     | '/'
+    | '/monitor'
     | '/auth'
     | '/backport'
     | '/canary'
@@ -121,10 +208,18 @@ export interface FileRouteTypes {
     | '/patch'
     | '/privacy'
     | '/terms'
+    | '/monitor/chain'
+    | '/monitor/ecosystem'
+    | '/monitor/mining'
+    | '/monitor/nodes'
+    | '/monitor/payouts'
+    | '/monitor/'
+    | '/api/public/hooks/poll'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MonitorRouteRoute: typeof MonitorRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BackportRoute: typeof BackportRoute
   CanaryRoute: typeof CanaryRoute
@@ -132,6 +227,7 @@ export interface RootRouteChildren {
   PatchRoute: typeof PatchRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -171,6 +267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManifestoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/monitor': {
+      id: '/monitor'
+      path: '/monitor'
+      fullPath: '/monitor'
+      preLoaderRoute: typeof MonitorRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patch': {
       id: '/patch'
       path: '/patch'
@@ -192,11 +295,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/monitor/': {
+      id: '/monitor/'
+      path: '/'
+      fullPath: '/monitor/'
+      preLoaderRoute: typeof MonitorIndexRouteImport
+      parentRoute: typeof MonitorRouteRoute
+    }
+    '/monitor/chain': {
+      id: '/monitor/chain'
+      path: '/chain'
+      fullPath: '/monitor/chain'
+      preLoaderRoute: typeof MonitorChainRouteImport
+      parentRoute: typeof MonitorRouteRoute
+    }
+    '/monitor/ecosystem': {
+      id: '/monitor/ecosystem'
+      path: '/ecosystem'
+      fullPath: '/monitor/ecosystem'
+      preLoaderRoute: typeof MonitorEcosystemRouteImport
+      parentRoute: typeof MonitorRouteRoute
+    }
+    '/monitor/mining': {
+      id: '/monitor/mining'
+      path: '/mining'
+      fullPath: '/monitor/mining'
+      preLoaderRoute: typeof MonitorMiningRouteImport
+      parentRoute: typeof MonitorRouteRoute
+    }
+    '/monitor/nodes': {
+      id: '/monitor/nodes'
+      path: '/nodes'
+      fullPath: '/monitor/nodes'
+      preLoaderRoute: typeof MonitorNodesRouteImport
+      parentRoute: typeof MonitorRouteRoute
+    }
+    '/monitor/payouts': {
+      id: '/monitor/payouts'
+      path: '/payouts'
+      fullPath: '/monitor/payouts'
+      preLoaderRoute: typeof MonitorPayoutsRouteImport
+      parentRoute: typeof MonitorRouteRoute
+    }
+    '/api/public/hooks/poll': {
+      id: '/api/public/hooks/poll'
+      path: '/api/public/hooks/poll'
+      fullPath: '/api/public/hooks/poll'
+      preLoaderRoute: typeof ApiPublicHooksPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface MonitorRouteRouteChildren {
+  MonitorChainRoute: typeof MonitorChainRoute
+  MonitorEcosystemRoute: typeof MonitorEcosystemRoute
+  MonitorMiningRoute: typeof MonitorMiningRoute
+  MonitorNodesRoute: typeof MonitorNodesRoute
+  MonitorPayoutsRoute: typeof MonitorPayoutsRoute
+  MonitorIndexRoute: typeof MonitorIndexRoute
+}
+
+const MonitorRouteRouteChildren: MonitorRouteRouteChildren = {
+  MonitorChainRoute: MonitorChainRoute,
+  MonitorEcosystemRoute: MonitorEcosystemRoute,
+  MonitorMiningRoute: MonitorMiningRoute,
+  MonitorNodesRoute: MonitorNodesRoute,
+  MonitorPayoutsRoute: MonitorPayoutsRoute,
+  MonitorIndexRoute: MonitorIndexRoute,
+}
+
+const MonitorRouteRouteWithChildren = MonitorRouteRoute._addFileChildren(
+  MonitorRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MonitorRouteRoute: MonitorRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BackportRoute: BackportRoute,
   CanaryRoute: CanaryRoute,
@@ -204,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   PatchRoute: PatchRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

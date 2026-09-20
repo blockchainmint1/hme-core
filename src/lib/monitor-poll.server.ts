@@ -1,0 +1,231 @@
+import type { CheckMethod, MonitorTarget } from "./monitor-types";
+
+export interface ProbeResult {
+  ok: boolean;
+  status_code: number | null;
+  latency_ms: number;
+  error: string | null;
+  metrics: Record<string, unknown>;
+}
+
+const TIMEOUT_MS = 8000;
+
+/**
+ * Targets may store `env:TXC_RPC_ADDRESS` instead of a literal URL so the
+ * private node address never reaches the browser. Resolved server-side only.
+ */
+export function resolveUrl(url: string): string {
+  if (!url.startsWith("env:")) return url;
+  const name = url.slice(4);
+  const value = process.env[name];
+  if (!value) throw new Error(`missing secret ${name}`);
+  return value.startsWith("http") ? value : `http://${value}`;
+}
+
+/** Credentials are stored per asset, e.g. TXC_RPC_USER / ISK_RPC_USER. */
+function rpcAuthHeader(asset = "TXC"): Record<string, string> {
+  const prefix = asset.toUpperCase();
+  const user = process.env[`${prefix}_RPC_USER`];
+  const pass = process.env[`${prefix}_RPC_PASSWORD`] ?? process.env[`${prefix}_RPC_PASS`];
+  if (!user || !pass) return {};
+  return { authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString("base64")}` };
+}
+
+async function withTimeout(input: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal, redirect: "follow" });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function rpcCall(
+  url: string,
+  method: string,
+  params: unknown[] = [],
+  asset = "TXC",
+): Promise<{ result: unknown; status: number }> {
+  const res = await withTimeout(resolveUrl(url), {
+    method: "POST",
+    headers: { "content-type": "application/json", ...rpcAuthHeader(asset) },
+    body: JSON.stringify({ jsonrpc: "1.0", id: "hm-monitor", method, params }),
+  });
+  const text = await res.text();
+  let parsed: { result?: unknown; error?: { message?: string } } | null = null;
+  try {
+    parsed = JSON.parse(text) as { result?: unknown; error?: { message?: string } };
+  } catch {
+    throw new Error(`non-JSON response (${res.status})`);
+  }
+  if (parsed?.error) throw new Error(parsed.error.message ?? "rpc error");
+  return { result: parsed?.result ?? null, status: res.status };
+}
+
+function pickMetrics(kind: string, result: unknown): Record<string, unknown> {
+  if (result === null || typeof result !== "object") return { value: result };
+  const r = result as Record<string, unknown>;
+  const keep = [
+    "blocks",
+    "headers",
+    "bestblockhash",
+    "difficulty",
+    "verificationprogress",
+    "chain",
+    "size",
+    "bytes",
+    "mempoolminfee",
+    "connections",
+    "version",
+    "subversion",
+    "protocolversion",
+    "hashrate",
+    "networkhashps",
+    "workers",
+    "miners",
+    "hashps",
+    "pooledtx",
+    "maxmempool",
+    "usage",
+    "mempoolsize",
+  ];
+  const out: Record<string, unknown> = {};
+  for (const k of keep) if (k in r) out[k] = r[k];
+  return Object.keys(out).length > 0 ? out : (r as Record<string, unknown>);
+}
+
+export async function probeTarget(target: MonitorTarget): Promise<ProbeResult> {
+  return probeTargetInner(target);
+}
+
+/**
+ * TEXITcoin's node exposes no mining RPCs, so derive network hashrate from
+ * observed block spacing: hashrate = difficulty * 2^32 / seconds_per_block.
+ */
+export async function estimateChainStats(
+  url: string,
+  height: number | null,
+  difficulty: number | null,
+  asset = "TXC",
+): Promise<Record<string, unknown> | null> {
+  if (height === null || difficulty === null || height < 120) return null;
+  const span = 60;
+  const [tipHash, pastHash] = await Promise.all([
+    rpcCall(url, "getblockhash", [height], asset),
+    rpcCall(url, "getblockhash", [height - span], asset),
+  ]);
+  const [tip, past] = await Promise.all([
+    rpcCall(url, "getblock", [tipHash.result], asset),
+    rpcCall(url, "getblock", [pastHash.result], asset),
+  ]);
+  const tipTime = toNumber((tip.result as Record<string, unknown> | null)?.["time"]);
+  const pastTime = toNumber((past.result as Record<string, unknown> | null)?.["time"]);
+  if (tipTime === null || pastTime === null || tipTime <= pastTime) return null;
+  const secondsPerBlock = (tipTime - pastTime) / span;
+  return {
+    networkhashps: (difficulty * 2 ** 32) / secondsPerBlock,
+    seconds_per_block: Math.round(secondsPerBlock),
+    tip_time: tipTime,
+  };
+}
+
+async function probeTargetInner(target: MonitorTarget): Promise<ProbeResult> {
+  const started = Date.now();
+  const method: CheckMethod = target.method;
+  try {
+    if (method === "rpc") {
+      const rpcMethod = target.rpc_method ?? "getblockchaininfo";
+      const asset = target.asset ?? "TXC";
+      const { result, status } = await rpcCall(target.url, rpcMethod, [], asset);
+      const metrics = pickMetrics(target.kind, result);
+      // Chain RPCs: fold in hashrate + connection count for the snapshot.
+      if (target.kind === "rpc" || target.kind === "node") {
+        const [conns, chainStats] = await Promise.allSettled([
+          rpcCall(target.url, "getconnectioncount", [], asset),
+          estimateChainStats(
+            target.url,
+            toNumber(metrics["blocks"]),
+            toNumber(metrics["difficulty"]),
+            asset,
+          ),
+        ]);
+        if (conns.status === "fulfilled") metrics["connections"] = conns.value.result;
+        if (chainStats.status === "fulfilled" && chainStats.value) {
+          Object.assign(metrics, chainStats.value);
+        }
+      }
+      return {
+        ok: true,
+        status_code: status,
+        latency_ms: Date.now() - started,
+        error: null,
+        metrics,
+      };
+    }
+
+    if (method === "http_json") {
+      const res = await withTimeout(resolveUrl(target.url), {
+        method: "GET",
+        headers: { accept: "application/json" },
+      });
+      const text = await res.text();
+      let metrics: Record<string, unknown> = {};
+      try {
+        const json: unknown = JSON.parse(text);
+        metrics = pickMetrics(target.kind, json);
+      } catch {
+        metrics = { note: "non-JSON body" };
+      }
+      return {
+        ok: res.ok,
+        status_code: res.status,
+        latency_ms: Date.now() - started,
+        error: res.ok ? null : `HTTP ${res.status}`,
+        metrics,
+      };
+    }
+
+    let res = await withTimeout(resolveUrl(target.url), { method: "HEAD" });
+    if (res.status === 405 || res.status === 501) {
+      res = await withTimeout(resolveUrl(target.url), { method: "GET" });
+    }
+    return {
+      ok: res.ok,
+      status_code: res.status,
+      latency_ms: Date.now() - started,
+      error: res.ok ? null : `HTTP ${res.status}`,
+      metrics: {},
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return {
+      ok: false,
+      status_code: null,
+      latency_ms: Date.now() - started,
+      error: message.slice(0, 400),
+      metrics: {},
+    };
+  }
+}
+
+/** Ask an RPC endpoint for its peers and return any new host:port candidates. */
+export async function discoverPeers(url: string, asset = "TXC"): Promise<string[]> {
+  try {
+    const { result } = await rpcCall(url, "getpeerinfo", [], asset);
+    if (!Array.isArray(result)) return [];
+    return result
+      .map((peer) => {
+        const p = peer as Record<string, unknown>;
+        return typeof p["addr"] === "string" ? p["addr"] : null;
+      })
+      .filter((addr): addr is string => Boolean(addr));
+  } catch {
+    return [];
+  }
+}
+
+export function toNumber(value: unknown): number | null {
+  const n = typeof value === "string" ? Number(value) : typeof value === "number" ? value : NaN;
+  return Number.isFinite(n) ? n : null;
+}

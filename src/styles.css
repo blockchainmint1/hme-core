@@ -172,3 +172,47 @@
     transparent
   );
 }
+
+/* Ecosystem monitor tokens + utilities */
+@theme inline {
+  --color-up: var(--up);
+  --color-warn: var(--warn);
+  --color-down: var(--down);
+  --color-grid: var(--grid);
+}
+
+:root {
+  --up: oklch(0.72 0.14 155);
+  --warn: oklch(0.79 0.14 78);
+  --down: oklch(0.62 0.2 25);
+  --grid: oklch(0.3 0.016 62);
+}
+
+@utility label-xs {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes txc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+@utility live-dot {
+  animation: txc-pulse 1.8s ease-in-out infinite;
+}

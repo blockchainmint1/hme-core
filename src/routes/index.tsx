@@ -57,6 +57,13 @@ function Home() {
             >
               Patch &amp; build
             </Link>
+            <Link
+              to="/monitor"
+              className="text-mono-label text-brass hover:text-foreground"
+            >
+              Monitor
+            </Link>
+
 
             <a
 
