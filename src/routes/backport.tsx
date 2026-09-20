@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/backport")({
   head: () => ({
@@ -264,9 +263,6 @@ omni_sendtomany "fromaddress" propertyid [{"address": "...", "amount": "..."}, .
           </a>
           .
         </p>
-      </main>
-
-      <SiteFooter />
-    </div>
+      </main>    </div>
   );
 }

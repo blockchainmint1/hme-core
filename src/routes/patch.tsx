@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/patch")({
   head: () => ({
@@ -373,8 +372,6 @@ vSeeds.emplace_back("node-txc.honest.money");`}</Code>
             nodes, which is exactly the set that matters for activation coordination.
           </p>
         </Step>
-      </div>
-      <SiteFooter />
-    </div>
+      </div>    </div>
   );
 }

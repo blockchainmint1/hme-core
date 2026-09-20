@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { SiteFooter } from "@/components/SiteFooter";
 import { UpgradeBoard } from "@/components/UpgradeBoard";
 import { NotesPanel } from "@/components/NotesPanel";
 import { NodeProbe } from "@/components/NodeProbe";
@@ -220,10 +219,7 @@ function Home() {
             </Button>
           </section>
         )}
-      </main>
-
-      <SiteFooter />
-    </div>
+      </main>    </div>
   );
 }
 

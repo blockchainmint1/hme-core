@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/canary")({
   head: () => ({
@@ -188,8 +187,6 @@ curl -fsSL https://core.honest.money/install/node-canary.sh | bash`}</Code>
             healthy took four chains down for ninety minutes.
           </p>
         </Section>
-      </div>
-      <SiteFooter />
-    </div>
+      </div>    </div>
   );
 }
