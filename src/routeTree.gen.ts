@@ -25,6 +25,7 @@ import { Route as MonitorEcosystemRouteImport } from './routes/monitor/ecosystem
 import { Route as MonitorMiningRouteImport } from './routes/monitor/mining'
 import { Route as MonitorNodesRouteImport } from './routes/monitor/nodes'
 import { Route as MonitorPayoutsRouteImport } from './routes/monitor/payouts'
+import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,12 @@ const MonitorPayoutsRoute = MonitorPayoutsRouteImport.update({
   path: '/payouts',
   getParentRoute: () => MonitorRouteRoute,
 } as any)
+const ApiPublicHooksNodeReportRoute =
+  ApiPublicHooksNodeReportRouteImport.update({
+    id: '/api/public/hooks/node-report',
+    path: '/api/public/hooks/node-report',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksPollRoute = ApiPublicHooksPollRouteImport.update({
   id: '/api/public/hooks/poll',
   path: '/api/public/hooks/poll',
@@ -130,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/': typeof MonitorIndexRoute
+  '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
 export interface FileRoutesByTo {
@@ -148,6 +156,7 @@ export interface FileRoutesByTo {
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor': typeof MonitorIndexRoute
+  '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
 export interface FileRoutesById {
@@ -168,6 +177,7 @@ export interface FileRoutesById {
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/': typeof MonitorIndexRoute
+  '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
 export interface FileRouteTypes {
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/'
+    | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor'
+    | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
   id:
     | '__root__'
@@ -226,6 +238,7 @@ export interface FileRouteTypes {
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/'
+    | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
   fileRoutesById: FileRoutesById
 }
@@ -240,6 +253,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
+  ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
 }
 
@@ -357,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MonitorPayoutsRouteImport
       parentRoute: typeof MonitorRouteRoute
     }
+    '/api/public/hooks/node-report': {
+      id: '/api/public/hooks/node-report'
+      path: '/api/public/hooks/node-report'
+      fullPath: '/api/public/hooks/node-report'
+      preLoaderRoute: typeof ApiPublicHooksNodeReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/poll': {
       id: '/api/public/hooks/poll'
       path: '/api/public/hooks/poll'
@@ -400,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
+  ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
 }
 export const routeTree = rootRouteImport
