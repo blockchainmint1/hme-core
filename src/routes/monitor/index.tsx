@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { AdvancedNodes } from "@/components/monitor/AdvancedNodes";
 import { AssetTabs } from "@/components/monitor/AssetTabs";
 import { GroupSection } from "@/components/monitor/GroupSection";
 import { StatCard } from "@/components/monitor/StatCard";
@@ -124,6 +125,7 @@ function Overview() {
         statuses={byKind("rpc")}
         emptyHint="No RPC endpoints configured yet."
       />
+      <AdvancedNodes />
       <GroupSection
         title={KIND_LABELS.node}
         statuses={byKind("node")}
