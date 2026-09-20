@@ -69,7 +69,7 @@ export interface DailyPayout {
 }
 
 export const KIND_LABELS: Record<TargetKind, string> = {
-  node: "Nodes",
+  node: "Other Nodes",
   rpc: "RPC Endpoints",
   pool: "Mining Pool",
   mining_site: "Mining Sites",

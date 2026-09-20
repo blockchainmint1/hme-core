@@ -6,6 +6,7 @@ import { GroupSection } from "@/components/monitor/GroupSection";
 import { StatCard } from "@/components/monitor/StatCard";
 import { useAssetFilter, useMonitor } from "@/components/monitor/useMonitor";
 import { KIND_LABELS, fmtAgo, fmtBytes, fmtHashrate, fmtInt } from "@/lib/monitor-types";
+import { isAdvancedNodeTarget } from "@/lib/node-reports";
 
 const title = "honest.money Ecosystem Monitor — TXC, ISK & ZCU Network Status";
 const description =
@@ -128,8 +129,8 @@ function Overview() {
       <AdvancedNodes />
       <GroupSection
         title={KIND_LABELS.node}
-        statuses={byKind("node")}
-        emptyHint="No nodes tracked yet — peer discovery will populate this once an RPC endpoint responds."
+        statuses={byKind("node").filter((s) => !isAdvancedNodeTarget(s.target))}
+        emptyHint="No other nodes tracked yet — peer discovery will populate this once an RPC endpoint responds."
       />
       <GroupSection title={KIND_LABELS.mempool} statuses={byKind("mempool")} />
       <GroupSection title={KIND_LABELS.pool} statuses={byKind("pool")} />

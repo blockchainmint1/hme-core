@@ -115,9 +115,28 @@ export const KNOWN_NODES: Record<
   "stratum.pool.texitcoin.org": {
     label: "stratum.pool.texitcoin.org",
     role: "Mining pool (yiimp) / full node",
+    ip: "100.51.160.163",
     aliases: ["node-pool", "pool.texitcoin.org"],
   },
 };
+
+/** Every identifier our advanced nodes answer as — used to keep them out of the public node lists. */
+const ADVANCED_NODE_IDS = new Set(
+  Object.values(KNOWN_NODES).flatMap((k) =>
+    [k.label, k.ip, ...(k.aliases ?? [])]
+      .filter((v): v is string => typeof v === "string" && v.length > 0)
+      .map((v) => v.toLowerCase()),
+  ),
+);
+
+/** True when a monitored target is one of our own machines (already shown under Advanced Nodes). */
+export function isAdvancedNodeTarget(t: { name: string; url: string }): boolean {
+  const hay = `${t.name} ${t.url}`.toLowerCase();
+  for (const id of ADVANCED_NODE_IDS) {
+    if (hay.includes(id)) return true;
+  }
+  return false;
+}
 
 /** True when a report clearly belongs to a known node (ip, hostname, moniker or alias). */
 export function matchesKnownNode(
