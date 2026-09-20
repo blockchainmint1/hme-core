@@ -2,7 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { fmtAgo, fmtInt } from "@/lib/monitor-types";
-import { KNOWN_NODES, latestPerNode, nodeReportsQuery, reportState } from "@/lib/node-reports";
+import {
+  KNOWN_NODES,
+  latestPerNode,
+  matchesKnownNode,
+  nodeReportsQuery,
+  reportState,
+} from "@/lib/node-reports";
 
 function dot(color: string) {
   return <span className={`inline-block h-2 w-2 rounded-full ${color}`} />;
@@ -21,11 +27,7 @@ export function AdvancedNodes({ heading = "Advanced Nodes" }: { heading?: string
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {Object.values(KNOWN_NODES).map((k) => {
-          const rep = rows.find(
-            (r) =>
-              (k.ip && r.public_ip === k.ip) ||
-              (r.node_name ?? r.hostname ?? r.node_key).toLowerCase() === k.label.toLowerCase(),
-          );
+          const rep = rows.find((r) => matchesKnownNode(k, r));
           return (
             <div key={k.label} className="panel p-4">
               <div className="flex items-center gap-2">
