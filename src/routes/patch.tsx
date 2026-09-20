@@ -341,6 +341,38 @@ $CLI omni_getbalance "$C" "$PROP"`}</Code>
             saved to <code>~/peer-survey-&lt;date&gt;.txt</code>.
           </p>
         </Step>
+
+        <Step n="08" title="The built-in node list — adding new seed nodes">
+          <p>
+            A fresh node with an empty address book finds the network from a short list
+            baked into the code. In <code>src/chainparams.cpp</code> that list is today
+            just two entries:
+          </p>
+          <Code>{`vSeeds.emplace_back("node1.texitcoin.org");
+vSeeds.emplace_back("node2.texitcoin.org");`}</Code>
+          <p>
+            To add more (node3 and the honest.money node), edit that block so it reads:
+          </p>
+          <Code>{`vSeeds.emplace_back("node1.texitcoin.org");
+vSeeds.emplace_back("node2.texitcoin.org");
+vSeeds.emplace_back("node3.texitcoin.org");
+vSeeds.emplace_back("node-txc.honest.money");`}</Code>
+          <p>
+            Seed hosts must accept inbound connections on port <code>15740</code>;
+            anything firewalled is useless as a seed. The change only affects nodes that
+            start with no known peers — existing nodes keep using their saved address
+            book. To point a node at extra peers <em>right now</em>, without rebuilding,
+            add <code>addnode=</code> lines to its <code>texitcoin.conf</code> and
+            restart.
+          </p>
+          <p>
+            <strong className="text-foreground">Why so many probes go unanswered.</strong>{" "}
+            Most addresses your node gossips about are ordinary wallets behind home
+            routers — outbound only, no open port. They are on the network, they just
+            cannot be called back. The survey therefore counts the reachable public
+            nodes, which is exactly the set that matters for activation coordination.
+          </p>
+        </Step>
       </div>
       <SiteFooter />
     </div>
