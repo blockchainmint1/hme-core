@@ -17,6 +17,7 @@ import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
 import { Route as PatchRouteImport } from './routes/patch'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VersionsRouteImport } from './routes/versions'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
@@ -69,6 +70,11 @@ const PatchRoute = PatchRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
+  '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
+  '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
+  '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/patch'
     | '/privacy'
+    | '/setup'
     | '/terms'
     | '/versions'
     | '/monitor/chain'
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/patch'
     | '/privacy'
+    | '/setup'
     | '/terms'
     | '/versions'
     | '/monitor/chain'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/patch'
     | '/privacy'
+    | '/setup'
     | '/terms'
     | '/versions'
     | '/monitor/chain'
@@ -287,6 +299,7 @@ export interface RootRouteChildren {
   ManifestoRoute: typeof ManifestoRoute
   PatchRoute: typeof PatchRoute
   PrivacyRoute: typeof PrivacyRoute
+  SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
@@ -350,6 +363,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -481,6 +501,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestoRoute: ManifestoRoute,
   PatchRoute: PatchRoute,
   PrivacyRoute: PrivacyRoute,
+  SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
