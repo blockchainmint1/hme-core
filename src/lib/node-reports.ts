@@ -106,6 +106,12 @@ export const KNOWN_NODES: Record<
     role: "Send To Many test box",
     ip: "52.55.22.141",
   },
+  "node-mempool.texitcoin.org": {
+    label: "node-mempool.texitcoin.org",
+    role: "Mempool viewer / full node",
+    ip: "98.85.45.100",
+    aliases: ["node-mempool", "ip-172-31-31-107", "185.158.133.1"],
+  },
 };
 
 /** True when a report clearly belongs to a known node (ip, hostname, moniker or alias). */

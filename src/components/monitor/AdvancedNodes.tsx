@@ -22,8 +22,8 @@ export function AdvancedNodes({ heading = "Advanced Nodes" }: { heading?: string
     <section className="mt-8">
       <h2 className="font-display text-2xl">{heading}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        The four machines baked into the software, plus the Send To Many test box. Click any node for
-        its full health page.
+        Machines we run ourselves — seeds, the main RPC node, the Send To Many test box and the
+        mempool viewer. Click any node for its full health page.
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {Object.values(KNOWN_NODES).map((k) => {
