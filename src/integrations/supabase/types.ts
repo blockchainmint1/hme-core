@@ -272,6 +272,95 @@ export type Database = {
           },
         ]
       }
+      node_reports: {
+        Row: {
+          asset: string
+          blocks: number | null
+          connections: number | null
+          disk_free: string | null
+          disk_pct: number | null
+          failures: number | null
+          feature19_active: boolean | null
+          has_send_to_many: boolean | null
+          headers: number | null
+          hostname: string | null
+          id: number
+          load1: number | null
+          mem_available_mb: number | null
+          node_key: string
+          node_name: string | null
+          omni_block: number | null
+          omni_version: string | null
+          public_ip: string | null
+          raw: string | null
+          reported_at: string
+          subversion: string | null
+          uptime: string | null
+          verdict: string | null
+          warnings: number | null
+        }
+        Insert: {
+          asset?: string
+          blocks?: number | null
+          connections?: number | null
+          disk_free?: string | null
+          disk_pct?: number | null
+          failures?: number | null
+          feature19_active?: boolean | null
+          has_send_to_many?: boolean | null
+          headers?: number | null
+          hostname?: string | null
+          id?: number
+          load1?: number | null
+          mem_available_mb?: number | null
+          node_key: string
+          node_name?: string | null
+          omni_block?: number | null
+          omni_version?: string | null
+          public_ip?: string | null
+          raw?: string | null
+          reported_at?: string
+          subversion?: string | null
+          uptime?: string | null
+          verdict?: string | null
+          warnings?: number | null
+        }
+        Update: {
+          asset?: string
+          blocks?: number | null
+          connections?: number | null
+          disk_free?: string | null
+          disk_pct?: number | null
+          failures?: number | null
+          feature19_active?: boolean | null
+          has_send_to_many?: boolean | null
+          headers?: number | null
+          hostname?: string | null
+          id?: number
+          load1?: number | null
+          mem_available_mb?: number | null
+          node_key?: string
+          node_name?: string | null
+          omni_block?: number | null
+          omni_version?: string | null
+          public_ip?: string | null
+          raw?: string | null
+          reported_at?: string
+          subversion?: string | null
+          uptime?: string | null
+          verdict?: string | null
+          warnings?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "node_reports_asset_fkey"
+            columns: ["asset"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+        ]
+      }
       upgrade_tasks: {
         Row: {
           area: string
