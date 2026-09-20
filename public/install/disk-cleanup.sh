@@ -54,7 +54,7 @@ else
     TOTAL=$((TOTAL + ${KB:-0}))
     line "$SZ  $c"
   done
-  line "-> about $((TOTAL / 1024 / 1024)) GB recoverable"
+  line "-> about $((TOTAL / 1024)).$((( TOTAL % 1024 ) * 10 / 1024)) GB recoverable"
 fi
 echo
 
