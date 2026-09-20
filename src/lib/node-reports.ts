@@ -79,7 +79,7 @@ export const KNOWN_NODES: Record<
   "node1.texitcoin.org": {
     label: "node1.texitcoin.org",
     role: "Hardcoded seed",
-    ip: "100.26.246.45",
+    ip: "34.197.46.139",
     hardcoded: true,
   },
   "node2.texitcoin.org": {
