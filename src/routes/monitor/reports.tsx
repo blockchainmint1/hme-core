@@ -120,8 +120,16 @@ function ReportsPage() {
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <div>{r.node_name ?? r.node_key}</div>
-                    <div className="num text-xs text-muted-foreground">{r.public_ip ?? ""}</div>
+                    <Link
+                      to="/monitor/node/$key"
+                      params={{ key: r.node_key }}
+                      className="underline decoration-dotted underline-offset-4"
+                    >
+                      {r.node_name ?? r.node_key}
+                    </Link>
+                    <div className="num text-xs text-muted-foreground">
+                      {knownNodeFor(r)?.role ?? r.public_ip ?? ""}
+                    </div>
                   </td>
                   <td className="num px-3 py-2">{r.asset}</td>
                   <td className="num px-3 py-2">{r.subversion ?? "--"}</td>
