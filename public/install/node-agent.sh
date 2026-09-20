@@ -338,7 +338,7 @@ post() {
   "service_state": "${SERVICE_STATE}",
   "log_errors": $(nn "$LOGERR"),
   "agent_version": "${AGENT_VERSION}",
-  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}", "service_unit": "${SERVICE_UNIT}" },
+  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}", "service_unit": "${SERVICE_UNIT}", "node_kind": "${NODE_KIND}", "chain_id": "${CHAINID:-}", "geth_port": "${GETH_PORT}" },
   "verdict": "${VERDICT}",
   "failures": ${FAILS},
   "warnings": ${WARNS}
@@ -357,11 +357,19 @@ case "$MODE" in
     echo " version   : ${SUBVER:-unknown}   built ${BUILDDATE:-?}"
     echo " service   : ${SERVICE_STATE}"
     echo " height    : ${BLOCKS:-?} / headers ${HEADERS:-?} (lag ${SYNCLAG})"
-    echo " omni      : ${OMNIVER:-not loaded} at block ${OMNIBLOCK:-?}"
-    echo " consensus : ${CONSENSUS:-unavailable}"
+    if [ "$NODE_KIND" = "geth" ]; then
+      echo " chain id  : ${CHAINID:-?}   rpc port ${GETH_PORT:-none}"
+    else
+      echo " omni      : ${OMNIVER:-not loaded} at block ${OMNIBLOCK:-?}"
+      echo " consensus : ${CONSENSUS:-unavailable}"
+    fi
     echo " peers     : ${CONNS:-?} (in ${PEERS_IN:-?} / out ${PEERS_OUT:-?})"
-    echo " mempool   : ${MPCOUNT:-?} tx, ${MPBYTES:-?} bytes"
-    echo " bulk send : ${STM}   feature 19 active: ${F19}"
+    if [ "$NODE_KIND" = "geth" ]; then
+      echo " syncing   : ${IS_SYNCING:-?}"
+    else
+      echo " mempool   : ${MPCOUNT:-?} tx, ${MPBYTES:-?} bytes"
+      echo " bulk send : ${STM}   feature 19 active: ${F19}"
+    fi
     echo " chain size: ${SIZEDISK:-?} bytes"
     echo " disk      : ${DISKPCT:-?}% used, ${DISKFREE:-?} free"
     echo " memory    : ${MEMAVAIL:-?} MB free of ${MEMTOTAL:-?} MB, swap ${SWAPUSED:-?} MB"
