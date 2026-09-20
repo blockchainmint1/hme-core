@@ -16,8 +16,23 @@ export const Route = createFileRoute("/api/public/spinner/s/$id")({
           return new Response("Not found\n", { status: 404, headers: CORS });
         }
 
+        // The generated client types refresh from the database out of band; use a
+        // minimal untyped surface for this table so the route compiles either way.
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin
+        const db = supabaseAdmin as unknown as {
+          from(table: string): {
+            select(columns: string): {
+              eq(column: string, value: string): {
+                maybeSingle(): Promise<{
+                  data: { script: string; expires_at: string | null } | null;
+                  error: { message: string } | null;
+                }>;
+              };
+            };
+          };
+        };
+
+        const { data, error } = await db
           .from("spinner_install_links")
           .select("script, expires_at")
           .eq("id", id)

@@ -44,8 +44,17 @@ export const Route = createFileRoute("/api/public/spinner/link")({
         const script = generateInstallSh(config);
         const id = randomBytes(9).toString("base64url"); // ~12 chars, unguessable
 
+        // The generated client types refresh from the database out of band; use a
+        // minimal untyped surface for this table so the route compiles either way.
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { error } = await supabaseAdmin.from("spinner_install_links").insert({
+        const db = supabaseAdmin as unknown as {
+          from(table: string): {
+            insert(values: Record<string, unknown>): Promise<{ error: { message: string } | null }>;
+            delete(): { lt(column: string, value: string): Promise<unknown> };
+          };
+        };
+
+        const { error } = await db.from("spinner_install_links").insert({
           id,
           chain: config.chain,
           label: config.moniker,
@@ -57,7 +66,7 @@ export const Route = createFileRoute("/api/public/spinner/link")({
         }
 
         // Opportunistic cleanup of expired links.
-        await supabaseAdmin
+        await db
           .from("spinner_install_links")
           .delete()
           .lt("expires_at", new Date().toISOString());
