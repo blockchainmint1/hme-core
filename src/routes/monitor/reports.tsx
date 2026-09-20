@@ -1,0 +1,209 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import { fmtAgo, fmtInt } from "@/lib/monitor-types";
+
+const title = "Node Self-Reports — TEXITcoin, Iskander, ZeroChill";
+const description =
+  "Every node that runs the honest.money reporting agent posts its own version, block height, peer count, disk space and Send To Many readiness here every 15 minutes.";
+
+export const Route = createFileRoute("/monitor/reports")({
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ReportsPage,
+});
+
+interface NodeReport {
+  id: number;
+  node_key: string;
+  node_name: string | null;
+  asset: string;
+  hostname: string | null;
+  public_ip: string | null;
+  subversion: string | null;
+  omni_version: string | null;
+  blocks: number | null;
+  connections: number | null;
+  omni_block: number | null;
+  has_send_to_many: boolean | null;
+  feature19_active: boolean | null;
+  disk_pct: number | null;
+  disk_free: string | null;
+  uptime: string | null;
+  verdict: string | null;
+  failures: number | null;
+  warnings: number | null;
+  reported_at: string;
+}
+
+const reportsQuery = queryOptions({
+  queryKey: ["monitor", "node-reports"],
+  refetchInterval: 60_000,
+  queryFn: async (): Promise<NodeReport[]> => {
+    const { data, error } = await supabase
+      .from("node_reports")
+      .select("*")
+      .order("reported_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as NodeReport[];
+  },
+});
+
+const INSTALL = `curl -fsSL "https://core.honest.money/install/node-agent.sh?v=$(date +%s)" -o /tmp/agent.sh && sudo bash /tmp/agent.sh install`;
+
+function dot(color: string) {
+  return <span className={`inline-block h-2 w-2 rounded-full ${color}`} />;
+}
+
+function ReportsPage() {
+  const { data: reports = [], isLoading } = useQuery(reportsQuery);
+
+  // one row per node: the newest report wins
+  const latest = new Map<string, NodeReport>();
+  for (const r of reports) if (!latest.has(r.node_key)) latest.set(r.node_key, r);
+  const rows = [...latest.values()];
+
+  const stale = (r: NodeReport) => Date.now() - new Date(r.reported_at).getTime() > 45 * 60 * 1000;
+  const upgraded = rows.filter((r) => r.has_send_to_many).length;
+
+  return (
+    <div>
+      <h1 className="font-display text-4xl leading-none sm:text-5xl">Node Reports</h1>
+      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+        Nodes we control report their own health here every 15 minutes: which release they run,
+        whether the token layer is loaded, how many peers they see, how much disk is left, and
+        whether they carry the Send To Many upgrade.
+      </p>
+
+      <div className="panel mt-6 p-4">
+        <div className="label-xs">install the reporter on a node</div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Open the box (AWS Console &rarr; Connect &rarr; EC2 Instance Connect) and paste this one
+          line. It only reads; it never touches wallets, settings or the chain.
+        </p>
+        <pre className="mt-3 overflow-x-auto rounded border border-border bg-muted/40 p-3 text-xs">
+          {INSTALL}
+        </pre>
+        <p className="mt-2 text-xs text-muted-foreground">
+          To stop a node reporting: <span className="num">sudo bash /tmp/agent.sh uninstall</span>
+        </p>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-6 text-sm">
+        <span>
+          <span className="label-xs">reporting</span>{" "}
+          <span className="num">{rows.length}</span>
+        </span>
+        <span>
+          <span className="label-xs">on the send-to-many build</span>{" "}
+          <span className="num">
+            {upgraded} / {rows.length}
+          </span>
+        </span>
+      </div>
+
+      {isLoading ? (
+        <p className="mt-6 text-sm text-muted-foreground">Loading reports...</p>
+      ) : rows.length === 0 ? (
+        <p className="mt-6 text-sm text-muted-foreground">
+          No node has reported yet. Paste the line above on a node and it will appear here within a
+          minute.
+        </p>
+      ) : (
+        <div className="panel mt-4 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left">
+                {[
+                  "",
+                  "node",
+                  "chain",
+                  "version",
+                  "height",
+                  "omni",
+                  "peers",
+                  "bulk send",
+                  "disk",
+                  "reported",
+                ].map((h) => (
+                  <th key={h} className="label-xs px-3 py-2">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.node_key} className="border-b border-border/60 last:border-0">
+                  <td className="px-3 py-2">
+                    {dot(
+                      stale(r) || r.verdict === "fail"
+                        ? "bg-down"
+                        : r.verdict === "warn"
+                          ? "bg-warn"
+                          : "bg-up",
+                    )}
+                  </td>
+                  <td className="px-3 py-2">
+                    <div>{r.node_name ?? r.node_key}</div>
+                    <div className="num text-xs text-muted-foreground">{r.public_ip ?? ""}</div>
+                  </td>
+                  <td className="num px-3 py-2">{r.asset}</td>
+                  <td className="num px-3 py-2">{r.subversion ?? "--"}</td>
+                  <td className="num px-3 py-2">{fmtInt(r.blocks)}</td>
+                  <td className="num px-3 py-2">
+                    {r.omni_block ? fmtInt(r.omni_block) : <span className="text-warn">none</span>}
+                  </td>
+                  <td className="num px-3 py-2">{fmtInt(r.connections)}</td>
+                  <td className="num px-3 py-2">
+                    {r.has_send_to_many ? (
+                      <span className="text-up">yes</span>
+                    ) : (
+                      <span className="text-warn">no</span>
+                    )}
+                  </td>
+                  <td
+                    className={`num px-3 py-2 ${
+                      (r.disk_pct ?? 0) >= 85 ? "text-warn" : ""
+                    }`}
+                  >
+                    {r.disk_pct ? `${r.disk_pct}%` : "--"}
+                    {r.disk_free ? ` (${r.disk_free} free)` : ""}
+                  </td>
+                  <td className="num px-3 py-2 text-muted-foreground">
+                    {fmtAgo(r.reported_at)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="panel mt-6 p-4">
+        <div className="label-xs">disk running low on a node?</div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This clears old backups, build folders, package caches and rotated logs. It never touches
+          the blockchain, wallets or settings, and the node keeps running throughout.
+        </p>
+        <pre className="mt-3 overflow-x-auto rounded border border-border bg-muted/40 p-3 text-xs">
+          {`curl -fsSL "https://core.honest.money/install/disk-cleanup.sh?v=$(date +%s)" -o /tmp/cleanup.sh && bash /tmp/cleanup.sh`}
+        </pre>
+        <p className="mt-2 text-xs text-muted-foreground">
+          That first run only looks. To actually free the space:{" "}
+          <span className="num">sudo bash /tmp/cleanup.sh clean</span>
+        </p>
+      </div>
+    </div>
+  );
+}
