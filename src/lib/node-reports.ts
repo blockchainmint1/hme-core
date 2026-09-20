@@ -74,7 +74,7 @@ export const nodeReportsQuery = queryOptions({
 /** Machines we own and treat as core infrastructure. */
 export const KNOWN_NODES: Record<
   string,
-  { label: string; role: string; ip?: string; hardcoded?: boolean }
+  { label: string; role: string; ip?: string; hardcoded?: boolean; aliases?: string[] }
 > = {
   "node1.texitcoin.org": {
     label: "node1.texitcoin.org",
