@@ -234,7 +234,7 @@ post() {
   "service_state": "${SERVICE_STATE}",
   "log_errors": $(nn "$LOGERR"),
   "agent_version": "${AGENT_VERSION}",
-  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}" },
+  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}", "service_unit": "${SERVICE_UNIT}" },
   "verdict": "${VERDICT}",
   "failures": ${FAILS},
   "warnings": ${WARNS}
