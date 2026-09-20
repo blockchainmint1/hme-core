@@ -45,11 +45,13 @@ function generateZcuBootstrapSh(c: NodeConfig): string {
     : "localhost,127.0.0.1";
   const zcuCaddyEmail = c.caddyEmail.trim();
 
-  const bootnodes = [
-    `${g.enodes.node1}@${g.peers[0].public}:${p2pPort}`,
-    `${g.enodes.node2}@${g.peers[1].public}:${p2pPort}`,
-    `${g.enodes.node3}@${g.peers[2].public}:${p2pPort}`,
-  ].join(",");
+  const bootnodes = g.peers
+    .map((peer) => {
+      const enode = g.enodes[peer.name];
+      return enode ? `${enode}@${peer.public}:${p2pPort}` : "";
+    })
+    .filter(Boolean)
+    .join(",");
 
   const extIpLine = autoExtIp
     ? `EXTIP=$(curl -fsS https://api.ipify.org)`
