@@ -316,11 +316,11 @@ function computeHealth(
   });
 }
 
-const STATE_STYLES: Record<AssetHealth["state"], { label: string; className: string }> = {
-  ok: { label: "all systems up", className: "text-up" },
-  degraded: { label: "partial outage", className: "text-warn" },
-  down: { label: "down", className: "text-down" },
-  unknown: { label: "no data yet", className: "text-muted-foreground" },
+const STATE_STYLES: Record<AssetHealth["state"], { label: string; className: string; dotBg: string }> = {
+  ok: { label: "all systems up", className: "text-up", dotBg: "bg-up" },
+  degraded: { label: "partial outage", className: "text-warn", dotBg: "bg-warn" },
+  down: { label: "down", className: "text-down", dotBg: "bg-down" },
+  unknown: { label: "no data yet", className: "text-muted-foreground", dotBg: "bg-muted-foreground" },
 };
 
 function EcosystemHealth() {
