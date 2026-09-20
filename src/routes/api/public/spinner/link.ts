@@ -42,7 +42,10 @@ export const Route = createFileRoute("/api/public/spinner/link")({
 
         const config = parsed.data as NodeConfig;
         const script = generateInstallSh(config);
-        const id = randomBytes(9).toString("base64url"); // ~12 chars, unguessable
+        // Lowercase letters + digits only: browser consoles (Hetzner) render
+        // underscores like hyphens and need shift for capitals, which breaks pastes.
+        const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
+        const id = Array.from(randomBytes(14), (b) => alphabet[b % alphabet.length]).join("");
 
         // The generated client types refresh from the database out of band; use a
         // minimal untyped surface for this table so the route compiles either way.
