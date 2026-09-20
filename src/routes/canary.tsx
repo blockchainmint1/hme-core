@@ -76,7 +76,7 @@ const CHECKS: Array<[string, string]> = [
 
 function CanaryPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div>
       <div className="mx-auto max-w-3xl px-6 py-16">
         <Link to="/" className="text-mono-label text-brass hover:text-foreground">
           ← TXC Core
