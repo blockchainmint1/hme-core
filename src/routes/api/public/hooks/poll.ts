@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { probeTarget, discoverPeers, toNumber } from "@/lib/monitor-poll.server";
+import { probeTarget, discoverPeers, toNumber, isEvmMethod } from "@/lib/monitor-poll.server";
 import type { MonitorTarget } from "@/lib/monitor-types";
 
 async function runPoll() {
@@ -48,7 +48,7 @@ async function runPoll() {
       best_block_hash: typeof chain["bestblockhash"] === "string" ? chain["bestblockhash"] : null,
       difficulty: toNumber(chain["difficulty"]),
       network_hashrate: toNumber(chain["networkhashps"] ?? chain["hashps"]),
-      mempool_tx_count: toNumber(mem["size"]),
+      mempool_tx_count: toNumber(mem["size"] ?? mem["pending"] ?? chain["size"]),
       mempool_bytes: toNumber(mem["bytes"]),
       connections: toNumber(chain["connections"]),
       source_target_id: chainProbe?.target.id ?? mempoolProbe?.target.id ?? null,
@@ -57,7 +57,10 @@ async function runPoll() {
 
   // Peer discovery: any peer address a healthy RPC reports that we don't track yet.
   let discovered = 0;
-  const rpcTargets = list.filter((t) => t.method === "rpc" && t.kind !== "mempool");
+  // EVM (ZCU) peers come from admin_peers, which public RPCs don't expose — skip them.
+  const rpcTargets = list.filter(
+    (t) => t.method === "rpc" && t.kind !== "mempool" && !isEvmMethod(t.rpc_method),
+  );
   const known = new Set(list.map((t) => t.url));
   for (const rpcTarget of rpcTargets) {
     const peers = await discoverPeers(rpcTarget.url, rpcTarget.asset ?? "TXC");
