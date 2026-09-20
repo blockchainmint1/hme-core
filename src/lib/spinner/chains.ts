@@ -6,7 +6,7 @@ export interface ChainSpec {
   id: ChainId;
   short: string; // TXC / ISK / ZCU
   shortLower: string; // txc
-  displayName: string; // TexitCoin / Iskander Coin / Zero Chill Units
+  displayName: string; // TEXITcoin / Iskander Coin / Zero Chill Units
   kind: "bitcoin" | "geth";
   binPrefix: string; // texitcoin
   daemonBin: string; // texitcoind
@@ -59,7 +59,7 @@ export const CHAIN_SPECS: Record<ChainId, ChainSpec> = {
     id: "txc",
     short: "TXC",
     shortLower: "txc",
-    displayName: "TexitCoin",
+    displayName: "TEXITcoin",
     kind: "bitcoin",
     binPrefix: "texitcoin",
     daemonBin: "texitcoind",
