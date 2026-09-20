@@ -75,7 +75,7 @@ function ReportsPage() {
         <span>
           <span className="label-xs">on the send-to-many build</span>{" "}
           <span className="num">
-            {upgraded} / {rows.length}
+            {upgraded} / {chainRows.length}
           </span>
         </span>
       </div>
