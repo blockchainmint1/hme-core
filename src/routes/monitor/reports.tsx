@@ -77,6 +77,45 @@ function ReportsPage() {
         </span>
       </div>
 
+      <h2 className="mt-8 font-display text-2xl">Nodes we control</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        The four machines baked into the software, plus the Send To Many test box. Click any node for
+        its full health page.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {Object.values(KNOWN_NODES).map((k) => {
+          const rep = rows.find(
+            (r) =>
+              (k.ip && r.public_ip === k.ip) ||
+              (r.node_name ?? r.hostname ?? r.node_key).toLowerCase() === k.label.toLowerCase(),
+          );
+          return (
+            <div key={k.label} className="panel p-4">
+              <div className="flex items-center gap-2">
+                {dot(!rep ? "bg-muted" : reportState(rep) === "up" ? "bg-up" : reportState(rep) === "warn" ? "bg-warn" : "bg-down")}
+                {rep ? (
+                  <Link
+                    to="/monitor/node/$key"
+                    params={{ key: rep.node_key }}
+                    className="underline decoration-dotted underline-offset-4"
+                  >
+                    {k.label}
+                  </Link>
+                ) : (
+                  <span>{k.label}</span>
+                )}
+              </div>
+              <div className="label-xs mt-1">{k.role}</div>
+              <div className="num mt-2 text-xs text-muted-foreground">
+                {rep
+                  ? `${rep.subversion ?? "?"} · block ${fmtInt(rep.blocks)} · ${fmtInt(rep.connections)} peers · reported ${fmtAgo(rep.reported_at)}`
+                  : "not reporting yet — paste the install line above on this box"}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">Loading reports...</p>
       ) : rows.length === 0 ? (
