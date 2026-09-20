@@ -30,6 +30,15 @@ function bool(v: unknown): boolean | null {
   return null;
 }
 
+function unixTime(v: unknown): string | null {
+  const n = num(v);
+  if (n !== null && n > 1_000_000_000) return new Date(n * 1000).toISOString();
+  const s = str(v, 60);
+  if (!s) return null;
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 export const Route = createFileRoute("/api/public/hooks/node-report")({
   server: {
     handlers: {
@@ -86,6 +95,38 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
           failures: int(body["failures"]),
           warnings: int(body["warnings"]),
           raw: str(body["raw"], 20000),
+          // deeper health (agent v2)
+          difficulty: num(body["difficulty"]),
+          network_hashrate: num(body["network_hashrate"]),
+          mempool_tx_count: int(body["mempool_tx_count"]),
+          mempool_bytes: int(body["mempool_bytes"]),
+          verification_progress: num(body["verification_progress"]),
+          chain_tip_time: unixTime(body["chain_tip_unix"] ?? body["chain_tip_time"]),
+          sync_lag: int(body["sync_lag"]),
+          size_on_disk: int(body["size_on_disk"]),
+          pruned: bool(body["pruned"]),
+          txindex: bool(body["txindex"]),
+          omni_consensus_hash: str(body["omni_consensus_hash"], 80),
+          peers_in: int(body["peers_in"]),
+          peers_out: int(body["peers_out"]),
+          banned_count: int(body["banned_count"]),
+          cpu_count: int(body["cpu_count"]),
+          mem_total_mb: int(body["mem_total_mb"]),
+          swap_used_mb: int(body["swap_used_mb"]),
+          load5: num(body["load5"]),
+          load15: num(body["load15"]),
+          datadir: str(body["datadir"], 200),
+          conf_path: str(body["conf_path"], 200),
+          binary_path: str(body["binary_path"], 200),
+          build_date: str(body["build_date"], 40),
+          service_state: str(body["service_state"], 40),
+          log_errors: int(body["log_errors"]),
+          listen_port: int(body["listen_port"]),
+          agent_version: str(body["agent_version"], 20),
+          extra:
+            body["extra"] && typeof body["extra"] === "object" && !Array.isArray(body["extra"])
+              ? (body["extra"] as Record<string, unknown>)
+              : {},
         });
 
         if (error) {
