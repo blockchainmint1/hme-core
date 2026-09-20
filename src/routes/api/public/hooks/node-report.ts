@@ -125,7 +125,7 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
           agent_version: str(body["agent_version"], 20),
           extra:
             body["extra"] && typeof body["extra"] === "object" && !Array.isArray(body["extra"])
-              ? (body["extra"] as Record<string, unknown>)
+              ? JSON.parse(JSON.stringify(body["extra"]))
               : {},
         });
 
