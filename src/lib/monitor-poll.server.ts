@@ -151,6 +151,75 @@ export async function estimateChainStats(
   };
 }
 
+/**
+ * EVM probe for ZCU: chain id (must be 90031273), tip height + hash, peer count,
+ * txpool depth and gas price. Any single call failing is recorded, not fatal.
+ */
+async function probeEvm(
+  target: MonitorTarget,
+  asset: string,
+  started: number,
+): Promise<ProbeResult> {
+  const call = (m: string, p: unknown[] = []) => rpcCall(target.url, m, p, asset);
+  const tip = await call("eth_getBlockByNumber", ["latest", false]);
+  const block = (tip.result ?? {}) as Record<string, unknown>;
+  const metrics: Record<string, unknown> = {
+    blocks: hexToNumber(block["number"]),
+    bestblockhash: typeof block["hash"] === "string" ? block["hash"] : null,
+    difficulty: hexToNumber(block["difficulty"]),
+    gas_used: hexToNumber(block["gasUsed"]),
+    gas_limit: hexToNumber(block["gasLimit"]),
+    tip_time: hexToNumber(block["timestamp"]),
+  };
+
+  const [chainId, peers, pool, gas, syncing] = await Promise.allSettled([
+    call("eth_chainId"),
+    call("net_peerCount"),
+    call("txpool_status"),
+    call("eth_gasPrice"),
+    call("eth_syncing"),
+  ]);
+  if (chainId.status === "fulfilled") metrics["chain_id"] = hexToNumber(chainId.value.result);
+  if (peers.status === "fulfilled") metrics["connections"] = hexToNumber(peers.value.result);
+  if (gas.status === "fulfilled") metrics["gas_price"] = hexToNumber(gas.value.result);
+  if (syncing.status === "fulfilled") metrics["syncing"] = syncing.value.result !== false;
+  if (pool.status === "fulfilled") {
+    const status = (pool.value.result ?? {}) as Record<string, unknown>;
+    const pending = hexToNumber(status["pending"]);
+    const queued = hexToNumber(status["queued"]);
+    if (pending !== null) metrics["pending"] = pending;
+    if (queued !== null) metrics["queued"] = queued;
+    if (pending !== null || queued !== null) metrics["size"] = (pending ?? 0) + (queued ?? 0);
+  }
+
+  // Derive network hashrate from observed block spacing, same as the PoW chains.
+  const height = metrics["blocks"];
+  const difficulty = metrics["difficulty"];
+  if (typeof height === "number" && typeof difficulty === "number" && height > 60) {
+    const past = await Promise.allSettled([
+      call("eth_getBlockByNumber", [`0x${(height - 60).toString(16)}`, false]),
+    ]);
+    if (past[0].status === "fulfilled") {
+      const pb = (past[0].value.result ?? {}) as Record<string, unknown>;
+      const pastTime = hexToNumber(pb["timestamp"]);
+      const tipTime = metrics["tip_time"];
+      if (pastTime !== null && typeof tipTime === "number" && tipTime > pastTime) {
+        const secondsPerBlock = (tipTime - pastTime) / 60;
+        metrics["seconds_per_block"] = Math.round(secondsPerBlock);
+        metrics["networkhashps"] = difficulty / secondsPerBlock;
+      }
+    }
+  }
+
+  return {
+    ok: metrics["blocks"] !== null,
+    status_code: tip.status,
+    latency_ms: Date.now() - started,
+    error: metrics["blocks"] === null ? "no block height returned" : null,
+    metrics,
+  };
+}
+
 async function probeTargetInner(target: MonitorTarget): Promise<ProbeResult> {
   const started = Date.now();
   const method: CheckMethod = target.method;
