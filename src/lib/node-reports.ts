@@ -118,6 +118,12 @@ export const KNOWN_NODES: Record<
     ip: "100.51.160.163",
     aliases: ["node-pool", "pool.texitcoin.org"],
   },
+  "rpc.zerochill.com": {
+    label: "rpc.zerochill.com",
+    role: "ZCU public RPC (geth + nginx)",
+    ip: "34.203.169.66",
+    aliases: ["zcu-rpc", "ip-10-7-3-195"],
+  },
 };
 
 /** Every identifier our advanced nodes answer as — used to keep them out of the public node lists. */
