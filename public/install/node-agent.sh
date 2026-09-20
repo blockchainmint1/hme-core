@@ -19,7 +19,7 @@
 # ------------------------------------------------------------------
 set -uo pipefail
 
-AGENT_VERSION="2.2"
+AGENT_VERSION="2.3"
 ENDPOINT="${ENDPOINT:-https://core.honest.money/api/public/hooks/node-report}"
 SCRIPT_URL="${SCRIPT_URL:-https://core.honest.money/install/node-agent.sh}"
 AGENT_PATH="/usr/local/bin/txc-node-agent.sh"
@@ -40,12 +40,12 @@ done
 DATADIR="${TXC_DATADIR:-}"
 CONF="${TXC_CONF:-}"
 if [ -z "$DATADIR" ]; then
-  for d in /var/lib/texitcoind "$HOME/.texitcoin"; do
+  for d in /var/lib/texitcoind /var/lib/texitcoin "$HOME/.texitcoin"; do
     [ -d "$d" ] && DATADIR="$d" && break
   done
 fi
 if [ -z "$CONF" ]; then
-  for f in /etc/texitcoin/texitcoin.conf "$DATADIR/texitcoin.conf" "$HOME/.texitcoin/texitcoin.conf"; do
+  for f in /etc/texitcoin/texitcoin.conf "$DATADIR/texitcoin.conf" /var/lib/texitcoin/texitcoin.conf "$HOME/.texitcoin/texitcoin.conf"; do
     [ -f "$f" ] && CONF="$f" && break
   done
 fi
@@ -129,7 +129,12 @@ collect() {
   STM=false
   if [ -n "$CLI" ]; then
     STMPROBE="$( "$CLI" "${ARGS[@]}" omni_createpayload_sendtomany 2>&1 | head -3 )"
-    if [ -n "$STMPROBE" ] && ! echo "$STMPROBE" | grep -qi 'unknown command\|method not found\|code":-32601\|couldn.t connect\|timed out'; then
+    # Positive proof required: the daemon answering with real usage text for the
+    # command (its "Arguments" section). Anything else -- unknown command, auth
+    # failure, connection failure, empty output -- means NOT installed.
+    if echo "$STMPROBE" | grep -qi 'omni_createpayload_sendtomany' \
+       && echo "$STMPROBE" | grep -qi 'argument' \
+       && ! echo "$STMPROBE" | grep -qi 'unknown command\|method not found\|code":-32601'; then
       STM=true
     fi
   fi
@@ -271,10 +276,16 @@ case "$MODE" in
     ;;
   install)
     curl -fsSL "$SCRIPT_URL" -o "$AGENT_PATH" && chmod +x "$AGENT_PATH"
-    LINE="*/15 * * * * NODE_NAME=${NODE_NAME:-$(hostname)} bash $AGENT_PATH report >/dev/null 2>&1"
+    # Carry whatever we detected (or were handed) into the cron line so the
+    # 15-minute reports use the same conf/datadir as this install run.
+    ENVV="NODE_NAME=${NODE_NAME:-$(hostname)}"
+    [ -n "${ASSET:-}" ] && ENVV="$ENVV ASSET=$ASSET"
+    [ -n "$CONF" ] && ENVV="$ENVV TXC_CONF=$CONF"
+    [ -n "$DATADIR" ] && ENVV="$ENVV TXC_DATADIR=$DATADIR"
+    LINE="*/15 * * * * $ENVV bash $AGENT_PATH report >/dev/null 2>&1"
     ( crontab -l 2>/dev/null | grep -v txc-node-agent ; echo "$LINE" ) | crontab -
     echo "Installed. This node now reports every 15 minutes."
-    NODE_NAME="${NODE_NAME:-$(hostname)}" bash "$AGENT_PATH" report
+    env $ENVV bash "$AGENT_PATH" report
     ;;
   uninstall)
     crontab -l 2>/dev/null | grep -v txc-node-agent | crontab -

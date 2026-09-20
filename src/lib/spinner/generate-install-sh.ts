@@ -749,7 +749,7 @@ ${c.phoneHome ? `
 # Best-effort: failure does NOT abort the install.
 log "Installing the node reporting agent"
 if curl -fsSL --max-time 20 "${MONITOR_AGENT_URL}?v=\$(date +%s)" -o /tmp/txc-node-agent.sh; then
-  NODE_NAME="${c.moniker}" ASSET="${spec.short}" bash /tmp/txc-node-agent.sh install \\
+  NODE_NAME="${c.moniker}" ASSET="${spec.short}" TXC_CONF="$DATA_DIR/${spec.confName}" TXC_DATADIR="$DATA_DIR" bash /tmp/txc-node-agent.sh install \\
     && log "Node registered with the Monitor" \\
     || warn "Monitor agent install failed (non-fatal) — run it by hand later"
 else
