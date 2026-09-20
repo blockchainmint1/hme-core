@@ -324,15 +324,26 @@ function EcosystemHealth() {
                 </div>
               </dl>
               {asset.site_url ? (
-                <a
-                  href={asset.site_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 inline-block text-mono-label text-brass hover:text-foreground"
-                >
+                <p className="mt-4 text-mono-label text-brass group-hover:text-foreground">
                   {asset.site_url.replace(/^https?:\/\//, "")} ↗
-                </a>
+                </p>
               ) : null}
+            </>
+          );
+
+          return asset.site_url ? (
+            <a
+              key={asset.symbol}
+              href={asset.site_url}
+              target="_blank"
+              rel="noreferrer"
+              className="group block"
+            >
+              <div className="panel h-full p-5 transition-colors group-hover:border-brass">{body}</div>
+            </a>
+          ) : (
+            <div key={asset.symbol} className="panel h-full p-5">
+              {body}
             </div>
           );
         })}
