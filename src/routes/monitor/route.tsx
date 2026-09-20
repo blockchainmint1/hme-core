@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 const LINKS: Array<[string, string]> = [
   ["/monitor", "Overview"],
   ["/monitor/nodes", "Nodes & RPC"],
+  ["/monitor/reports", "Node Reports"],
   ["/monitor/mining", "Mining"],
   ["/monitor/chain", "Chain"],
   ["/monitor/payouts", "Payouts"],
