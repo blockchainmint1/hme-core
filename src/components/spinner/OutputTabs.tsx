@@ -12,6 +12,60 @@ import { CodeBlock } from "./CodeBlock";
 import { downloadText } from "@/lib/spinner/download";
 import { GENESIS_JSON, STATIC_NODES_JSON, METAMASK } from "@/lib/spinner/zcu";
 
+function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "save" }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const create = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/public/spinner/link", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(config),
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error ?? "Could not create the short link");
+      setUrl(`${window.location.origin}${data.url}`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not create the short link");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cmd = url
+    ? mode === "run"
+      ? `curl -fsSL '${url}' | sudo bash`
+      : `curl -fsSL '${url}' -o /root/bootstrap-zcu-node.sh && sudo chmod 0700 /root/bootstrap-zcu-node.sh && echo "Saved /root/bootstrap-zcu-node.sh"`
+    : "";
+
+  return (
+    <div className="border border-border rounded-lg p-4 bg-background/40">
+      <h3 className="text-sm font-medium text-foreground mb-1">
+        Clunky console? Use the short paste
+      </h3>
+      <p className="text-xs text-muted-foreground mb-4">
+        Some browser consoles (like Hetzner's) make pasting long text painful. This
+        saves your ready-made installer behind a one-time short link, so the paste is
+        a single short line. Links expire after 7 days.
+      </p>
+      {url ? (
+        <CodeBlock code={cmd} language="curl" />
+      ) : (
+        <button
+          type="button"
+          onClick={create}
+          disabled={busy}
+          className="py-2.5 px-5 bg-primary text-background font-bold rounded-lg hover:bg-primary/90 disabled:opacity-60 transition-colors uppercase tracking-widest text-xs"
+        >
+          {busy ? "Creating…" : "Create short link"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 type TabId = "installer" | "script" | "update" | "build" | "checklist" | "conf";
 
 export function OutputTabs({ config }: { config: NodeConfig }) {
@@ -79,6 +133,7 @@ export function OutputTabs({ config }: { config: NodeConfig }) {
                   </p>
                   <CodeBlock code={oneliner} language="curl" />
                 </div>
+                <ShortLinkBlock config={config} mode="save" />
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     type="button"
@@ -119,6 +174,7 @@ export function OutputTabs({ config }: { config: NodeConfig }) {
                   )}
                   <CodeBlock code={oneliner} language="curl" />
                 </div>
+                <ShortLinkBlock config={config} mode="run" />
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     type="button"
