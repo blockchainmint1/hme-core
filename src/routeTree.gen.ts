@@ -26,6 +26,7 @@ import { Route as MonitorMiningRouteImport } from './routes/monitor/mining'
 import { Route as MonitorNodesRouteImport } from './routes/monitor/nodes'
 import { Route as MonitorPayoutsRouteImport } from './routes/monitor/payouts'
 import { Route as MonitorReportsRouteImport } from './routes/monitor/reports'
+import { Route as MonitorNodeKeyRouteImport } from './routes/monitor/node.$key'
 import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
 
@@ -114,6 +115,11 @@ const MonitorReportsRoute = MonitorReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => MonitorRouteRoute,
 } as any)
+const MonitorNodeKeyRoute = MonitorNodeKeyRouteImport.update({
+  id: '/node/$key',
+  path: '/node/$key',
+  getParentRoute: () => MonitorRouteRoute,
+} as any)
 const ApiPublicHooksNodeReportRoute =
   ApiPublicHooksNodeReportRouteImport.update({
     id: '/api/public/hooks/node-report',
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
   '/monitor/': typeof MonitorIndexRoute
+  '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
   '/monitor': typeof MonitorIndexRoute
+  '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
   '/monitor/': typeof MonitorIndexRoute
+  '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
 }
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/monitor/payouts'
     | '/monitor/reports'
     | '/monitor/'
+    | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
   fileRoutesByTo: FileRoutesByTo
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/monitor/payouts'
     | '/monitor/reports'
     | '/monitor'
+    | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
   id:
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/monitor/payouts'
     | '/monitor/reports'
     | '/monitor/'
+    | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
   fileRoutesById: FileRoutesById
@@ -390,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MonitorReportsRouteImport
       parentRoute: typeof MonitorRouteRoute
     }
+    '/monitor/node/$key': {
+      id: '/monitor/node/$key'
+      path: '/node/$key'
+      fullPath: '/monitor/node/$key'
+      preLoaderRoute: typeof MonitorNodeKeyRouteImport
+      parentRoute: typeof MonitorRouteRoute
+    }
     '/api/public/hooks/node-report': {
       id: '/api/public/hooks/node-report'
       path: '/api/public/hooks/node-report'
@@ -415,6 +434,7 @@ interface MonitorRouteRouteChildren {
   MonitorPayoutsRoute: typeof MonitorPayoutsRoute
   MonitorReportsRoute: typeof MonitorReportsRoute
   MonitorIndexRoute: typeof MonitorIndexRoute
+  MonitorNodeKeyRoute: typeof MonitorNodeKeyRoute
 }
 
 const MonitorRouteRouteChildren: MonitorRouteRouteChildren = {
@@ -425,6 +445,7 @@ const MonitorRouteRouteChildren: MonitorRouteRouteChildren = {
   MonitorPayoutsRoute: MonitorPayoutsRoute,
   MonitorReportsRoute: MonitorReportsRoute,
   MonitorIndexRoute: MonitorIndexRoute,
+  MonitorNodeKeyRoute: MonitorNodeKeyRoute,
 }
 
 const MonitorRouteRouteWithChildren = MonitorRouteRoute._addFileChildren(
