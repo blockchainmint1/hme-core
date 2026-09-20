@@ -8,6 +8,6 @@ export function generateRpcPassword(length = 32): string {
     for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 2 ** 32);
   }
   let out = "";
-  for (let i = 0; i < length; i++) out += charset[bytes[i] % charset.length];
+  for (let i = 0; i < length; i++) out += charset[(bytes[i] ?? 0) % charset.length];
   return out;
 }
