@@ -198,34 +198,7 @@ function Answer({ q, children }: { q: string; children: ReactNode }) {
 
 function VersionsPage() {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="font-display text-sm tracking-tight">
-            Honest <span className="text-primary">Money</span>
-          </Link>
-          <nav className="flex items-center gap-5">
-            <Link to="/backport" className="text-mono-label text-brass hover:text-foreground">
-              Spec
-            </Link>
-            <Link to="/patch" className="text-mono-label text-brass hover:text-foreground">
-              Patch &amp; build
-            </Link>
-            <Link to="/monitor" className="text-mono-label text-brass hover:text-foreground">
-              Monitor
-            </Link>
-            <a
-              href="https://github.com/blockchainmint1/texitcoin/releases"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden text-mono-label text-muted-foreground hover:text-foreground sm:block"
-            >
-              Releases
-            </a>
-          </nav>
-        </div>
-      </header>
-
+    <div>
       <main className="mx-auto max-w-4xl px-6 pt-16">
         <div className="h-px w-24 ember-rule" />
         <h1 className="mt-6 font-display text-3xl leading-tight text-foreground sm:text-4xl">
