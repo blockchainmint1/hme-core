@@ -356,8 +356,14 @@ function EcosystemHealth() {
                     <p className="mt-1 text-sm text-muted-foreground">{asset.tagline}</p>
                   ) : null}
                 </div>
-                <span className="text-mono-label whitespace-nowrap text-right">
-                  <span className={`live-dot ${style.className}`} />
+                <span className="flex items-center gap-2 whitespace-nowrap">
+                  <span className="relative inline-flex h-2.5 w-2.5 shrink-0">
+                    <span
+                      className={`h-2.5 w-2.5 rounded-full ${style.dotBg} ${
+                        state === "ok" ? "live-dot" : ""
+                      }`}
+                    />
+                  </span>
                   <span className={style.className}>{style.label}</span>
                 </span>
               </div>
