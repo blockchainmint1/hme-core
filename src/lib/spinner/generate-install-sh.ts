@@ -741,25 +741,17 @@ echo "  curl -u \$RPC_USER:\$RPC_PASS -H 'content-type: text/plain' \\"
 echo "    --data '{\\"jsonrpc\\":\\"1.0\\",\\"method\\":\\"getblockchaininfo\\",\\"params\\":[]}' \\"
 echo "    http://127.0.0.1:\$RPC_PORT/"
 ${c.phoneHome ? `
-# --- Phone home to the spinner's Node Watcher -----------------------------
-# Best-effort: failure does NOT abort the install. Sends {chain, moniker,
-# public IP, p2p port, version} so the node appears on the Watcher page.
-log "Registering node with the watcher at ${WATCHER_URL}"
-PUB_IP=\$(curl -fsSL --max-time 5 https://api.ipify.org || echo "")
-NODE_VER=\$(/usr/local/bin/${spec.daemonBin} --version 2>/dev/null | head -n1 || echo "")
-if [[ -n "\$PUB_IP" ]]; then
-  curl -fsSL --max-time 8 -X POST "${WATCHER_URL}" \
-    -H 'content-type: application/json' \
-    --data "$(jq -nc \
-      --arg chain "${spec.id}" \
-      --arg moniker "${c.moniker}" \
-      --arg host "\$PUB_IP" \
-      --argjson port ${c.p2pPort} \
-      --arg version "\$NODE_VER" \
-      '{chain:\$chain, moniker:\$moniker, host:\$host, p2p_port:\$port, version:\$version}')" \
-    >/dev/null && log "Registered with watcher" || warn "Watcher registration failed (non-fatal)"
+# --- Put this node on the Honest Money Monitor -----------------------------
+# Installs the node reporting agent: it posts a full health report to
+# ${MONITOR_AGENT_URL.replace("/install/node-agent.sh", "")} now and every 15 minutes after.
+# Best-effort: failure does NOT abort the install.
+log "Installing the node reporting agent"
+if curl -fsSL --max-time 20 "${MONITOR_AGENT_URL}?v=\$(date +%s)" -o /tmp/txc-node-agent.sh; then
+  NODE_NAME="${c.moniker}" ASSET="${spec.short}" bash /tmp/txc-node-agent.sh install \\
+    && log "Node registered with the Monitor" \\
+    || warn "Monitor agent install failed (non-fatal) — run it by hand later"
 else
-  warn "Could not determine public IP — skipping watcher registration"
+  warn "Could not download the Monitor agent — skipping (non-fatal)"
 fi
 ` : ""}
 `;
