@@ -1,0 +1,336 @@
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { NodeConfig } from "@/lib/spinner/types";
+import { getChainSpec } from "@/lib/spinner/chains";
+import { generateConf } from "@/lib/spinner/generate-conf";
+import { generateInstallSh } from "@/lib/spinner/generate-install-sh";
+import { generateUpdateSh } from "@/lib/spinner/generate-update-sh";
+import { generateOneliner } from "@/lib/spinner/generate-oneliner";
+import { generateChecklist } from "@/lib/spinner/generate-checklist";
+import { generateBuildSh } from "@/lib/spinner/generate-build-sh";
+import { CodeBlock } from "./CodeBlock";
+import { downloadText } from "@/lib/spinner/download";
+import { GENESIS_JSON, STATIC_NODES_JSON, METAMASK } from "@/lib/spinner/zcu";
+
+type TabId = "installer" | "script" | "update" | "build" | "checklist" | "conf";
+
+export function OutputTabs({ config }: { config: NodeConfig }) {
+  const spec = getChainSpec(config.chain);
+  const isGeth = spec.kind === "geth";
+
+  const bitcoinTabs: { id: TabId; label: string }[] = [
+    { id: "installer", label: "Installer" },
+    { id: "script", label: "install.sh" },
+    { id: "update", label: "update.sh" },
+    { id: "build", label: "Build binary" },
+    { id: "checklist", label: "Checklist" },
+    { id: "conf", label: spec.confName },
+  ];
+
+  const gethTabs: { id: TabId; label: string }[] = [
+    { id: "installer", label: "Bootstrap" },
+    { id: "script", label: "bootstrap.sh" },
+    { id: "update", label: "update.sh" },
+    { id: "build", label: "Build geth" },
+    { id: "checklist", label: "Checklist" },
+    { id: "conf", label: "genesis.json" },
+  ];
+
+  const TABS = isGeth ? gethTabs : bitcoinTabs;
+  const [tab, setTab] = useState<TabId>("installer");
+
+  const oneliner = useMemo(() => generateOneliner(config), [config]);
+  const script = useMemo(() => generateInstallSh(config), [config]);
+  const update = useMemo(() => generateUpdateSh(config), [config]);
+  const build = useMemo(() => generateBuildSh(config), [config]);
+  const conf = useMemo(() => generateConf(config), [config]);
+  const checklist = useMemo(() => generateChecklist(config), [config]);
+
+  return (
+    <div className="bg-card border border-border rounded-xl overflow-hidden flex flex-col">
+      <div className="flex border-b border-border bg-background/40 overflow-x-auto">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`px-5 py-3.5 text-[11px] font-bold uppercase tracking-widest whitespace-nowrap border-b-2 transition-colors ${
+              tab === t.id
+                ? "text-primary border-primary"
+                : "text-muted-foreground border-transparent hover:text-foreground"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="p-6">
+        {tab === "installer" && (
+          <div className="space-y-5">
+            {isGeth ? (
+              <>
+                <div>
+                  <h3 className="text-sm font-medium text-foreground mb-1">Download the staged installer</h3>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    Run this once on your fresh Ubuntu 22.04 or 24.04 droplet to save the installer,
+                    then use the Checklist tab to run and verify one stage at a time. The build stage
+                    runs in tmux, so it survives an SSH disconnect and keeps its visible output.
+                  </p>
+                  <CodeBlock code={oneliner} language="curl" />
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={() => downloadText("bootstrap-zcu-node.sh", script, "text/x-shellscript")}
+                    className="flex-1 py-3 bg-primary text-background font-bold rounded-lg hover:bg-primary/90 transition-colors uppercase tracking-widest text-sm"
+                  >
+                    Download bootstrap.sh
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(oneliner);
+                      toast.success("Bootstrap commands copied");
+                    }}
+                    className="flex-1 py-3 border border-border text-foreground font-bold rounded-lg hover:bg-secondary transition-colors uppercase tracking-widest text-sm"
+                  >
+                    Copy commands
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h3 className="text-sm font-medium text-foreground mb-1">Paste-to-shell Installer</h3>
+                  <p className="text-xs text-muted-foreground mb-4">
+                    Paste into your fresh Ubuntu 22.04 or 24.04 shell. It sends this small config block
+                    to the installer endpoint, streams back install.sh, and logs failures on the box at{" "}
+                    <span className="text-primary font-mono">/var/log/{spec.shortLower}-spinner-install.log</span>.
+                  </p>
+                  {spec.officialPeers.length > 0 && (
+                    <p className="text-xs text-muted-foreground mb-4">
+                      Mainnet builds connect to{" "}
+                      <span className="font-mono text-foreground/80">
+                        {spec.officialPeers.join(", ")}
+                      </span>{" "}
+                      out of the box.
+                    </p>
+                  )}
+                  <CodeBlock code={oneliner} language="curl" />
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={() => downloadText("install.sh", script, "text/x-shellscript")}
+                    className="flex-1 py-3 bg-primary text-background font-bold rounded-lg hover:bg-primary/90 transition-colors uppercase tracking-widest text-sm"
+                  >
+                    Download install.sh
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(oneliner);
+                      toast.success("Installer commands copied");
+                    }}
+                    className="flex-1 py-3 border border-border text-foreground font-bold rounded-lg hover:bg-secondary transition-colors uppercase tracking-widest text-sm"
+                  >
+                    Copy commands
+                  </button>
+                </div>
+                <div className="text-[11px] text-muted-foreground font-mono leading-relaxed bg-background/40 border border-border/50 rounded-lg p-3">
+                  Heads up: upstream doesn't publish SHA256 checksums for the release zip yet, so
+                  install.sh skips signature verification (marked with a TODO). Pin a known-good URL
+                  before piping to bash in production.
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {tab === "script" && (
+          <CodeBlock
+            code={script}
+            language="bash"
+            downloadName={isGeth ? "bootstrap-zcu-node.sh" : "install.sh"}
+            downloadMime="text/x-shellscript"
+          />
+        )}
+
+        {tab === "update" && (
+          <div className="space-y-4">
+            {isGeth ? (
+              <div className="text-xs text-muted-foreground leading-relaxed">
+                <p className="mb-2">
+                  Pull the latest source commit, rebuild <span className="font-mono text-foreground/80">geth</span>,
+                  and restart the systemd service. The datadir, genesis, and auth keys are left untouched.
+                </p>
+              </div>
+            ) : (
+              <div className="text-xs text-muted-foreground leading-relaxed">
+                <p className="mb-2">
+                  <span className="text-foreground font-medium">No, you don't need to wipe the box.</span>{" "}
+                  This script swaps the binaries in{" "}
+                  <span className="font-mono text-foreground/80">/usr/local/bin</span> in place and
+                  leaves your data dir, wallet, and{" "}
+                  <span className="font-mono text-foreground/80">texitcoin.conf</span> untouched. It
+                  stops the systemd service before the swap and starts it again after.
+                </p>
+                <p className="mb-2">
+                  It honors the same release-mode settings as above — set a specific{" "}
+                  <span className="font-mono text-foreground/80">releaseTag</span> (e.g.{" "}
+                  <span className="font-mono text-foreground/80">v0.25.2</span>) to pin the upgrade,
+                  or leave it blank with the "Install latest" toggle on to grab the newest release.
+                </p>
+                <p>
+                  Re-running <span className="font-mono text-foreground/80">install.sh</span> also
+                  works — it's idempotent — but rewrites the conf and re-runs the firewall/systemd
+                  steps, which is more than you need for a simple upgrade.
+                </p>
+              </div>
+            )}
+            <CodeBlock
+              code={update}
+              language="bash"
+              downloadName="update.sh"
+              downloadMime="text/x-shellscript"
+            />
+          </div>
+        )}
+
+        {tab === "build" && (
+          <div className="space-y-4">
+            {isGeth ? (
+              <div className="text-xs text-muted-foreground leading-relaxed space-y-2">
+                <p>
+                  <span className="text-foreground font-medium">No published release zip for ZCU yet.</span>{" "}
+                  Run this on a clean Ubuntu 22.04 or 24.04 amd64 box to build{" "}
+                  <span className="font-mono text-foreground/80">zcu-geth</span> from source. It
+                  clones <span className="font-mono text-foreground/80">{spec.geth?.sourceRepo}</span>,
+                  checks out commit{" "}
+                  <span className="font-mono text-foreground/80">{spec.geth?.gethCommit.slice(0, 8)}</span>,
+                  runs <span className="font-mono text-foreground/80">make geth</span>, and installs
+                  the binary to <span className="font-mono text-foreground/80">{spec.geth?.root}/bin/geth</span>.
+                </p>
+                <p>
+                  The full bootstrap script already does this automatically; use this script only if
+                  you want to build separately or rebuild after a source change.
+                </p>
+              </div>
+            ) : (
+              <div className="text-xs text-muted-foreground leading-relaxed space-y-2">
+                <p>
+                  <span className="text-foreground font-medium">
+                    No prebuilt zip for the tag you want?
+                  </span>{" "}
+                  Run this on a clean Ubuntu 22.04 or 24.04 amd64 box (a separate
+                  builder VM is ideal — installs ~1 GB of -dev packages). It
+                  clones{" "}
+                  <span className="font-mono text-foreground/80">
+                    {spec.releaseRepo}
+                  </span>{" "}
+                  at the tag, runs the standard autotools build
+                  (<span className="font-mono text-foreground/80">autogen → configure → make</span>),
+                  and packages{" "}
+                  <span className="font-mono text-foreground/80">{spec.daemonBin}</span>,{" "}
+                  <span className="font-mono text-foreground/80">{spec.cliBin}</span>,{" "}
+                  <span className="font-mono text-foreground/80">{spec.txBin}</span>, and{" "}
+                  <span className="font-mono text-foreground/80">{spec.walletBin}</span>{" "}
+                  into a zip with the exact internal layout{" "}
+                  <span className="font-mono text-foreground/80">install.sh</span> expects.
+                </p>
+                <p>
+                  Set <span className="font-mono text-foreground/80">RELEASE_TAG</span>{" "}
+                  at the top of the script (or leave it blank to build the newest
+                  tag in the repo). Compile takes ~5–20 min depending on the box —
+                  2 vCPU / 4 GB is the practical floor.
+                </p>
+                <p>
+                  When it's done, upload the zip as a release asset on{" "}
+                  <span className="font-mono text-foreground/80">{spec.releaseRepo}</span>{" "}
+                  (the script prints the exact{" "}
+                  <span className="font-mono text-foreground/80">gh release upload</span>{" "}
+                  command). After that, the installer's "Specific tag" or
+                  "Install latest" mode picks it up automatically — no further
+                  changes to install.sh.
+                </p>
+              </div>
+            )}
+            <CodeBlock
+              code={build}
+              language="bash"
+              downloadName={isGeth ? "build-zcu-geth.sh" : "build.sh"}
+              downloadMime="text/x-shellscript"
+            />
+            {!isGeth && (
+              <div className="text-[11px] text-muted-foreground font-mono leading-relaxed bg-background/40 border border-border/50 rounded-lg p-3">
+                Assumes the upstream tree is a standard Bitcoin-derived autotools
+                project (which {spec.short} is, since it's a TXC/Bitcoin Core fork).
+                If <span className="text-foreground/80">./autogen.sh</span> or{" "}
+                <span className="text-foreground/80">./configure</span> fails,
+                check the repo's <span className="text-foreground/80">INSTALL.md</span>{" "}
+                for chain-specific configure flags and tweak the script.
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "checklist" && (
+          <ol className="space-y-3">
+            {checklist.map((step) => (
+              <li
+                key={step.id}
+                className="border border-border rounded-lg bg-background/40 overflow-hidden"
+              >
+                <div className="flex items-start gap-3 p-4 border-b border-border/50">
+                  <span className="size-6 shrink-0 rounded bg-primary/10 text-primary grid place-items-center text-[11px] font-mono font-bold">
+                    {String(step.id).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-medium text-foreground">{step.title}</h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
+                  </div>
+                </div>
+                <CodeBlock code={step.command} className="rounded-none" />
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {tab === "conf" && (
+          isGeth ? (
+            <div className="space-y-4">
+              <CodeBlock
+                code={GENESIS_JSON}
+                language="config/genesis.json"
+                downloadName="genesis.json"
+              />
+              <CodeBlock
+                code={STATIC_NODES_JSON}
+                language="geth-datadir/static-nodes.json"
+                downloadName="static-nodes.json"
+              />
+              <CodeBlock
+                code={conf}
+                language="config"
+                downloadName="zcu-config-notes.txt"
+              />
+              <CodeBlock
+                code={METAMASK}
+                language="network config"
+                downloadName="zcu-metamask.txt"
+              />
+            </div>
+          ) : (
+            <CodeBlock
+              code={conf}
+              language="conf"
+              downloadName={spec.confName}
+              downloadMime="text/plain"
+            />
+          )
+        )}
+      </div>
+    </div>
+  );
+}

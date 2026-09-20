@@ -9,6 +9,7 @@ const NAV: Array<{ to: string; label: string }> = [
   { to: "/patch", label: "Patch & build" },
   { to: "/canary", label: "Canary" },
   { to: "/monitor", label: "Monitor" },
+  { to: "/setup", label: "Node setup" },
   { to: "/versions", label: "Versions" },
 ];
 

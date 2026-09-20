@@ -17,6 +17,7 @@ import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
 import { Route as PatchRouteImport } from './routes/patch'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VersionsRouteImport } from './routes/versions'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
@@ -29,6 +30,7 @@ import { Route as MonitorReportsRouteImport } from './routes/monitor/reports'
 import { Route as MonitorNodeKeyRouteImport } from './routes/monitor/node.$key'
 import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
+import { Route as ApiPublicSpinnerInstallRouteImport } from './routes/api/public/spinner/install'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -68,6 +70,11 @@ const PatchRoute = PatchRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -131,6 +138,11 @@ const ApiPublicHooksPollRoute = ApiPublicHooksPollRouteImport.update({
   path: '/api/public/hooks/poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSpinnerInstallRoute = ApiPublicSpinnerInstallRouteImport.update({
+  id: '/api/public/spinner/install',
+  path: '/api/public/spinner/install',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -141,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
+  '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -153,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
+  '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -162,6 +176,7 @@ export interface FileRoutesByTo {
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
+  '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -174,6 +189,7 @@ export interface FileRoutesByTo {
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
+  '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -185,6 +201,7 @@ export interface FileRoutesById {
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
+  '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -197,6 +214,7 @@ export interface FileRoutesById {
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
+  '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -209,6 +227,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/patch'
     | '/privacy'
+    | '/setup'
     | '/terms'
     | '/versions'
     | '/monitor/chain'
@@ -221,6 +240,7 @@ export interface FileRouteTypes {
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
+    | '/api/public/spinner/install'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -230,6 +250,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/patch'
     | '/privacy'
+    | '/setup'
     | '/terms'
     | '/versions'
     | '/monitor/chain'
@@ -242,6 +263,7 @@ export interface FileRouteTypes {
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
+    | '/api/public/spinner/install'
   id:
     | '__root__'
     | '/'
@@ -252,6 +274,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/patch'
     | '/privacy'
+    | '/setup'
     | '/terms'
     | '/versions'
     | '/monitor/chain'
@@ -264,6 +287,7 @@ export interface FileRouteTypes {
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
+    | '/api/public/spinner/install'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -275,10 +299,12 @@ export interface RootRouteChildren {
   ManifestoRoute: typeof ManifestoRoute
   PatchRoute: typeof PatchRoute
   PrivacyRoute: typeof PrivacyRoute
+  SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
+  ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -337,6 +363,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -423,6 +456,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/spinner/install': {
+      id: '/api/public/spinner/install'
+      path: '/api/public/spinner/install'
+      fullPath: '/api/public/spinner/install'
+      preLoaderRoute: typeof ApiPublicSpinnerInstallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -461,10 +501,12 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestoRoute: ManifestoRoute,
   PatchRoute: PatchRoute,
   PrivacyRoute: PrivacyRoute,
+  SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
+  ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
