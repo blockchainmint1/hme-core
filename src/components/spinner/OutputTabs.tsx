@@ -34,13 +34,15 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
     }
   };
 
-  // No pipes, no quotes, no backslashes: some browser consoles (Hetzner) mangle
-  // those characters when pasting. Two plain lines instead.
+  // Hetzner's console keyboard mangles ':', '|', quotes and backslashes on paste,
+  // so the command below uses none of them. curl -L follows the http -> https
+  // redirect, so the scheme can be dropped entirely.
+  const bare = url ? url.replace(/^https?:\/\//, "") : "";
   const file = mode === "run" ? "/root/spin.sh" : "/root/bootstrap-zcu-node.sh";
   const cmd = url
     ? mode === "run"
-      ? `curl -fsSL -o ${file} ${url}\nsudo bash ${file}`
-      : `curl -fsSL -o ${file} ${url}\nsudo chmod 0700 ${file}`
+      ? `curl -fsSL -o ${file} ${bare}\nsudo bash ${file}`
+      : `curl -fsSL -o ${file} ${bare}\nsudo chmod 0700 ${file}`
     : "";
 
   return (
@@ -50,9 +52,10 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
       </h3>
       <p className="text-xs text-muted-foreground mb-4">
         Some browser consoles (like Hetzner's) mangle long pastes and special
-        characters. This saves your ready-made installer behind a short link, then
-        gives you two short lines with no quotes, pipes or slashes. Paste line one,
-        press Enter, then paste line two. Links expire after 7 days.
+        characters like colons, quotes and pipes. This saves your ready-made
+        installer behind a short link and gives you two plain lines that use none
+        of those characters. Paste line one, press Enter, then paste line two.
+        Links expire after 7 days.
       </p>
       {url ? (
         <CodeBlock code={cmd} language="curl" />
