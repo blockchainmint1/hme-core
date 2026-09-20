@@ -349,8 +349,8 @@ export function ConfigForm({ config, setConfig }: Props) {
               onChange={(v) => setConfig((p) => ({ ...p, enableCaddy: v }))}
             />
             <Toggle
-              label="Phone home to the Node Watcher"
-              hint="After install, POSTs {chain, moniker, public IP, P2P port, version} to the spinner so this node shows up on the /watcher page. Best-effort — failure does not abort install. Sends nothing private."
+              label="Add this node to the Monitor"
+              hint="After install, drops the reporting agent on the box so the node posts its health (version, height, peers, disk, Send To Many) to Monitor → Node Reports now and every 15 minutes. Best-effort — failure does not abort install. Sends nothing private."
               checked={config.phoneHome}
               onChange={(v) => setConfig((p) => ({ ...p, phoneHome: v }))}
             />

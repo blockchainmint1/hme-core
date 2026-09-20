@@ -30,7 +30,7 @@ export interface NodeConfig {
   enableCaddy: boolean;
   caddyDomain: string;
   caddyEmail: string;
-  phoneHome: boolean; // POST node info to the spinner's watcher on install
+  phoneHome: boolean; // install the Honest Money monitor reporting agent
   // ZCU (geth) specific
   zcuDataDir: string;
   zcuAutoExtIp: boolean;
