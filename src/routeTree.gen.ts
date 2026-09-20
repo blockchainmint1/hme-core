@@ -18,6 +18,7 @@ import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
 import { Route as PatchRouteImport } from './routes/patch'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VersionsRouteImport } from './routes/versions'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
 import { Route as MonitorChainRouteImport } from './routes/monitor/chain'
 import { Route as MonitorEcosystemRouteImport } from './routes/monitor/ecosystem'
@@ -71,6 +72,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VersionsRoute = VersionsRouteImport.update({
+  id: '/versions',
+  path: '/versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MonitorIndexRoute = MonitorIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/versions': typeof VersionsRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/patch'
     | '/privacy'
     | '/terms'
+    | '/versions'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/patch'
     | '/privacy'
     | '/terms'
+    | '/versions'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/patch'
     | '/privacy'
     | '/terms'
+    | '/versions'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
@@ -227,6 +239,7 @@ export interface RootRouteChildren {
   PatchRoute: typeof PatchRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  VersionsRoute: typeof VersionsRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
 }
 
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/versions': {
+      id: '/versions'
+      path: '/versions'
+      fullPath: '/versions'
+      preLoaderRoute: typeof VersionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/monitor/': {
@@ -379,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   PatchRoute: PatchRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  VersionsRoute: VersionsRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
 }
 export const routeTree = rootRouteImport

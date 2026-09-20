@@ -76,6 +76,12 @@ function Home() {
             >
               Monitor
             </Link>
+            <Link
+              to="/versions"
+              className="text-mono-label text-brass hover:text-foreground"
+            >
+              Versions
+            </Link>
 
 
             <a
