@@ -1,8 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
-import { supabase } from "@/integrations/supabase/client";
 import { fmtAgo, fmtInt } from "@/lib/monitor-types";
+import {
+  KNOWN_NODES,
+  knownNodeFor,
+  latestPerNode,
+  nodeReportsQuery,
+  reportState,
+  type NodeReport,
+} from "@/lib/node-reports";
 
 const title = "Node Self-Reports — TEXITcoin, Iskander, ZeroChill";
 const description =
@@ -22,43 +29,6 @@ export const Route = createFileRoute("/monitor/reports")({
   component: ReportsPage,
 });
 
-interface NodeReport {
-  id: number;
-  node_key: string;
-  node_name: string | null;
-  asset: string;
-  hostname: string | null;
-  public_ip: string | null;
-  subversion: string | null;
-  omni_version: string | null;
-  blocks: number | null;
-  connections: number | null;
-  omni_block: number | null;
-  has_send_to_many: boolean | null;
-  feature19_active: boolean | null;
-  disk_pct: number | null;
-  disk_free: string | null;
-  uptime: string | null;
-  verdict: string | null;
-  failures: number | null;
-  warnings: number | null;
-  reported_at: string;
-}
-
-const reportsQuery = queryOptions({
-  queryKey: ["monitor", "node-reports"],
-  refetchInterval: 60_000,
-  queryFn: async (): Promise<NodeReport[]> => {
-    const { data, error } = await supabase
-      .from("node_reports")
-      .select("*")
-      .order("reported_at", { ascending: false })
-      .limit(500);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as unknown as NodeReport[];
-  },
-});
-
 const INSTALL = `curl -fsSL "https://core.honest.money/install/node-agent.sh?v=$(date +%s)" -o /tmp/agent.sh && sudo bash /tmp/agent.sh install`;
 
 function dot(color: string) {
@@ -66,14 +36,10 @@ function dot(color: string) {
 }
 
 function ReportsPage() {
-  const { data: reports = [], isLoading } = useQuery(reportsQuery);
+  const { data: reports = [], isLoading } = useQuery(nodeReportsQuery);
 
-  // one row per node: the newest report wins
-  const latest = new Map<string, NodeReport>();
-  for (const r of reports) if (!latest.has(r.node_key)) latest.set(r.node_key, r);
-  const rows = [...latest.values()];
-
-  const stale = (r: NodeReport) => Date.now() - new Date(r.reported_at).getTime() > 45 * 60 * 1000;
+  const rows = latestPerNode(reports);
+  const stale = (r: NodeReport) => reportState(r) === "down";
   const upgraded = rows.filter((r) => r.has_send_to_many).length;
 
   return (
@@ -110,6 +76,45 @@ function ReportsPage() {
             {upgraded} / {rows.length}
           </span>
         </span>
+      </div>
+
+      <h2 className="mt-8 font-display text-2xl">Nodes we control</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        The four machines baked into the software, plus the Send To Many test box. Click any node for
+        its full health page.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {Object.values(KNOWN_NODES).map((k) => {
+          const rep = rows.find(
+            (r) =>
+              (k.ip && r.public_ip === k.ip) ||
+              (r.node_name ?? r.hostname ?? r.node_key).toLowerCase() === k.label.toLowerCase(),
+          );
+          return (
+            <div key={k.label} className="panel p-4">
+              <div className="flex items-center gap-2">
+                {dot(!rep ? "bg-muted" : reportState(rep) === "up" ? "bg-up" : reportState(rep) === "warn" ? "bg-warn" : "bg-down")}
+                {rep ? (
+                  <Link
+                    to="/monitor/node/$key"
+                    params={{ key: rep.node_key }}
+                    className="underline decoration-dotted underline-offset-4"
+                  >
+                    {k.label}
+                  </Link>
+                ) : (
+                  <span>{k.label}</span>
+                )}
+              </div>
+              <div className="label-xs mt-1">{k.role}</div>
+              <div className="num mt-2 text-xs text-muted-foreground">
+                {rep
+                  ? `${rep.subversion ?? "?"} · block ${fmtInt(rep.blocks)} · ${fmtInt(rep.connections)} peers · reported ${fmtAgo(rep.reported_at)}`
+                  : "not reporting yet — paste the install line above on this box"}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {isLoading ? (
@@ -155,8 +160,16 @@ function ReportsPage() {
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <div>{r.node_name ?? r.node_key}</div>
-                    <div className="num text-xs text-muted-foreground">{r.public_ip ?? ""}</div>
+                    <Link
+                      to="/monitor/node/$key"
+                      params={{ key: r.node_key }}
+                      className="underline decoration-dotted underline-offset-4"
+                    >
+                      {r.node_name ?? r.node_key}
+                    </Link>
+                    <div className="num text-xs text-muted-foreground">
+                      {knownNodeFor(r)?.role ?? r.public_ip ?? ""}
+                    </div>
                   </td>
                   <td className="num px-3 py-2">{r.asset}</td>
                   <td className="num px-3 py-2">{r.subversion ?? "--"}</td>

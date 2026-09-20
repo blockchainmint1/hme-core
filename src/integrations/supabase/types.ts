@@ -274,81 +274,165 @@ export type Database = {
       }
       node_reports: {
         Row: {
+          agent_version: string | null
           asset: string
+          banned_count: number | null
+          binary_path: string | null
           blocks: number | null
+          build_date: string | null
+          chain_tip_time: string | null
+          conf_path: string | null
           connections: number | null
+          cpu_count: number | null
+          datadir: string | null
+          difficulty: number | null
           disk_free: string | null
           disk_pct: number | null
+          extra: Json
           failures: number | null
           feature19_active: boolean | null
           has_send_to_many: boolean | null
           headers: number | null
           hostname: string | null
           id: number
+          listen_port: number | null
           load1: number | null
+          load15: number | null
+          load5: number | null
+          log_errors: number | null
           mem_available_mb: number | null
+          mem_total_mb: number | null
+          mempool_bytes: number | null
+          mempool_tx_count: number | null
+          network_hashrate: number | null
           node_key: string
           node_name: string | null
           omni_block: number | null
+          omni_consensus_hash: string | null
           omni_version: string | null
+          peers_in: number | null
+          peers_out: number | null
+          pruned: boolean | null
           public_ip: string | null
           raw: string | null
           reported_at: string
+          service_state: string | null
+          size_on_disk: number | null
           subversion: string | null
+          swap_used_mb: number | null
+          sync_lag: number | null
+          txindex: boolean | null
           uptime: string | null
           verdict: string | null
+          verification_progress: number | null
           warnings: number | null
         }
         Insert: {
+          agent_version?: string | null
           asset?: string
+          banned_count?: number | null
+          binary_path?: string | null
           blocks?: number | null
+          build_date?: string | null
+          chain_tip_time?: string | null
+          conf_path?: string | null
           connections?: number | null
+          cpu_count?: number | null
+          datadir?: string | null
+          difficulty?: number | null
           disk_free?: string | null
           disk_pct?: number | null
+          extra?: Json
           failures?: number | null
           feature19_active?: boolean | null
           has_send_to_many?: boolean | null
           headers?: number | null
           hostname?: string | null
           id?: number
+          listen_port?: number | null
           load1?: number | null
+          load15?: number | null
+          load5?: number | null
+          log_errors?: number | null
           mem_available_mb?: number | null
+          mem_total_mb?: number | null
+          mempool_bytes?: number | null
+          mempool_tx_count?: number | null
+          network_hashrate?: number | null
           node_key: string
           node_name?: string | null
           omni_block?: number | null
+          omni_consensus_hash?: string | null
           omni_version?: string | null
+          peers_in?: number | null
+          peers_out?: number | null
+          pruned?: boolean | null
           public_ip?: string | null
           raw?: string | null
           reported_at?: string
+          service_state?: string | null
+          size_on_disk?: number | null
           subversion?: string | null
+          swap_used_mb?: number | null
+          sync_lag?: number | null
+          txindex?: boolean | null
           uptime?: string | null
           verdict?: string | null
+          verification_progress?: number | null
           warnings?: number | null
         }
         Update: {
+          agent_version?: string | null
           asset?: string
+          banned_count?: number | null
+          binary_path?: string | null
           blocks?: number | null
+          build_date?: string | null
+          chain_tip_time?: string | null
+          conf_path?: string | null
           connections?: number | null
+          cpu_count?: number | null
+          datadir?: string | null
+          difficulty?: number | null
           disk_free?: string | null
           disk_pct?: number | null
+          extra?: Json
           failures?: number | null
           feature19_active?: boolean | null
           has_send_to_many?: boolean | null
           headers?: number | null
           hostname?: string | null
           id?: number
+          listen_port?: number | null
           load1?: number | null
+          load15?: number | null
+          load5?: number | null
+          log_errors?: number | null
           mem_available_mb?: number | null
+          mem_total_mb?: number | null
+          mempool_bytes?: number | null
+          mempool_tx_count?: number | null
+          network_hashrate?: number | null
           node_key?: string
           node_name?: string | null
           omni_block?: number | null
+          omni_consensus_hash?: string | null
           omni_version?: string | null
+          peers_in?: number | null
+          peers_out?: number | null
+          pruned?: boolean | null
           public_ip?: string | null
           raw?: string | null
           reported_at?: string
+          service_state?: string | null
+          size_on_disk?: number | null
           subversion?: string | null
+          swap_used_mb?: number | null
+          sync_lag?: number | null
+          txindex?: boolean | null
           uptime?: string | null
           verdict?: string | null
+          verification_progress?: number | null
           warnings?: number | null
         }
         Relationships: [

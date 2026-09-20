@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # ------------------------------------------------------------------
-# TEXITcoin node reporter (agent) v1
+# TEXITcoin node reporter (agent) v2
 #
-# Reads a few harmless facts from the node and posts them to
-# https://core.honest.money so the Monitor page can show this box.
+# Reads a set of harmless facts from the node and posts them to
+# https://core.honest.money so the Monitor pages can show this box
+# in full detail.
 #
 # Read-only: never touches wallets, settings, blocks or funds.
 #
@@ -18,6 +19,7 @@
 # ------------------------------------------------------------------
 set -uo pipefail
 
+AGENT_VERSION="2"
 ENDPOINT="${ENDPOINT:-https://core.honest.money/api/public/hooks/node-report}"
 SCRIPT_URL="${SCRIPT_URL:-https://core.honest.money/install/node-agent.sh}"
 AGENT_PATH="/usr/local/bin/txc-node-agent.sh"
@@ -28,6 +30,10 @@ MODE="${1:-report}"
 CLI=""
 for c in /usr/bin/texitcoin-cli /usr/local/bin/texitcoin-cli "$HOME/texitcoin/src/texitcoin-cli" ./src/texitcoin-cli; do
   [ -x "$c" ] && CLI="$c" && break
+done
+DAEMON=""
+for d in /usr/bin/texitcoind /usr/local/bin/texitcoind "$HOME/texitcoin/src/texitcoind"; do
+  [ -x "$d" ] && DAEMON="$d" && break
 done
 
 # ---------- find conf + datadir -----------------------------------------
@@ -62,18 +68,59 @@ collect() {
   NODE_NAME_V="${NODE_NAME:-$HOSTNAME_V}"
   PUBIP="$(curl -s --max-time 5 ifconfig.me 2>/dev/null)"
 
+  # ---- network ----------------------------------------------------------
   NETINFO="$(rpc getnetworkinfo)"
   SUBVER="$(jget "$NETINFO" subversion)"
   CONNS="$(jget "$NETINFO" connections)"
+  PEERS_IN="$(jget "$NETINFO" connections_in)"
+  PEERS_OUT="$(jget "$NETINFO" connections_out)"
+  PROTO="$(jget "$NETINFO" protocolversion)"
 
+  PEERINFO="$(rpc getpeerinfo)"
+  if [ -z "$PEERS_IN" ]; then
+    PEERS_IN="$(printf '%s' "$PEERINFO" | grep -c '"inbound": true')"
+    PEERS_OUT="$(printf '%s' "$PEERINFO" | grep -c '"inbound": false')"
+  fi
+  BANNED="$(rpc listbanned | grep -c 'address')"
+
+  LISTEN_PORT=""
+  if [ -n "$CONF" ]; then
+    LISTEN_PORT="$(grep -E '^[[:space:]]*port[[:space:]]*=' "$CONF" 2>/dev/null | tail -n1 | cut -d= -f2 | tr -d ' ')"
+  fi
+  [ -z "$LISTEN_PORT" ] && LISTEN_PORT=15740
+
+  # ---- chain -----------------------------------------------------------
   CHAININFO="$(rpc getblockchaininfo)"
   BLOCKS="$(jget "$CHAININFO" blocks)"
   HEADERS="$(jget "$CHAININFO" headers)"
+  DIFF="$(jget "$CHAININFO" difficulty)"
+  VPROG="$(jget "$CHAININFO" verificationprogress)"
+  SIZEDISK="$(jget "$CHAININFO" size_on_disk)"
+  PRUNED="$(jget "$CHAININFO" pruned)"
+  MEDIANTIME="$(jget "$CHAININFO" mediantime)"
+  TIPHASH="$(jget "$CHAININFO" bestblockhash)"
+  TIPTIME=""
+  if [ -n "$TIPHASH" ]; then
+    TIPTIME="$(jget "$(rpc getblockheader "$TIPHASH")" time)"
+  fi
+  [ -z "$TIPTIME" ] && TIPTIME="$MEDIANTIME"
+  HASHRATE="$(rpc getnetworkhashps 2>/dev/null | tr -d '\n')"
+  SYNCLAG=0
+  if [ -n "$BLOCKS" ] && [ -n "$HEADERS" ]; then SYNCLAG=$((HEADERS - BLOCKS)); fi
 
+  MEMPOOL="$(rpc getmempoolinfo)"
+  MPCOUNT="$(jget "$MEMPOOL" size)"
+  MPBYTES="$(jget "$MEMPOOL" bytes)"
+
+  TXINDEX=false
+  if [ -n "$CONF" ] && grep -qE '^[[:space:]]*txindex[[:space:]]*=[[:space:]]*1' "$CONF" 2>/dev/null; then TXINDEX=true; fi
+
+  # ---- omni (token layer) ----------------------------------------------
   OMNIINFO="$(rpc omni_getinfo)"
-  OMNIVER="$(jget "$OMNIINFO" omnicoreversion_int)"
-  [ -z "$OMNIVER" ] && OMNIVER="$(jget "$OMNIINFO" omnicoreversion)"
+  OMNIVER="$(jget "$OMNIINFO" omnicoreversion)"
+  [ -z "$OMNIVER" ] && OMNIVER="$(jget "$OMNIINFO" omnicoreversion_int)"
   OMNIBLOCK="$(jget "$OMNIINFO" block)"
+  CONSENSUS="$(jget "$(rpc omni_getcurrentconsensushash)" consensushash)"
 
   STM=false
   if rpc help omni_createpayload_sendtomany | grep -q sendtomany; then STM=true; fi
@@ -81,19 +128,44 @@ collect() {
   F19=false
   if rpc omni_getactivations | grep -q '"featureid": 19'; then F19=true; fi
 
+  # ---- machine ---------------------------------------------------------
   DISKLINE="$(df -h / | awk 'NR==2{print $5" "$4}')"
   DISKPCT="$(printf '%s' "$DISKLINE" | awk '{print $1}' | tr -d '%')"
   DISKFREE="$(printf '%s' "$DISKLINE" | awk '{print $2}')"
   MEMAVAIL="$(free -m | awk '/^Mem:/{print $7}')"
+  MEMTOTAL="$(free -m | awk '/^Mem:/{print $2}')"
+  SWAPUSED="$(free -m | awk '/^Swap:/{print $3}')"
+  CPUS="$(nproc 2>/dev/null)"
   UPTIME_V="$(uptime -p 2>/dev/null || uptime)"
   LOAD1="$(awk '{print $1}' /proc/loadavg)"
+  LOAD5="$(awk '{print $2}' /proc/loadavg)"
+  LOAD15="$(awk '{print $3}' /proc/loadavg)"
+  BUILDDATE=""
+  [ -n "$DAEMON" ] && BUILDDATE="$(date -u -r "$DAEMON" '+%Y-%m-%d' 2>/dev/null)"
+  SERVICE_STATE="$(systemctl is-active texitcoind 2>/dev/null)"
+  [ -z "$SERVICE_STATE" ] && SERVICE_STATE="unknown"
+  LOGERR=0
+  DEBUGLOG=""
+  for l in "$DATADIR/debug.log" "$DATADIR/texitcoin/debug.log" /var/log/texitcoind/debug.log; do
+    [ -f "$l" ] && DEBUGLOG="$l" && break
+  done
+  if [ -n "$DEBUGLOG" ]; then
+    LOGERR="$(tail -n 2000 "$DEBUGLOG" 2>/dev/null | grep -ciE 'error|corrupt|fatal' || true)"
+  fi
 
+  # ---- verdict ---------------------------------------------------------
   FAILS=0; WARNS=0
   [ -z "$SUBVER" ] && FAILS=$((FAILS+1))
   [ -z "$OMNIBLOCK" ] && WARNS=$((WARNS+1))
   [ "$STM" = false ] && WARNS=$((WARNS+1))
   [ -n "$DISKPCT" ] && [ "$DISKPCT" -ge 85 ] && WARNS=$((WARNS+1))
+  [ "$SYNCLAG" -gt 3 ] && WARNS=$((WARNS+1))
+  [ -n "$CONNS" ] && [ "$CONNS" -lt 3 ] && WARNS=$((WARNS+1))
   VERDICT="ok"; [ "$WARNS" -gt 0 ] && VERDICT="warn"; [ "$FAILS" -gt 0 ] && VERDICT="fail"
+}
+
+nn() { # number or null
+  if [ -z "${1:-}" ]; then printf 'null'; else printf '"%s"' "$1"; fi
 }
 
 post() {
@@ -106,17 +178,45 @@ post() {
   "public_ip": "${PUBIP}",
   "subversion": "${SUBVER}",
   "omni_version": "${OMNIVER}",
-  "blocks": "${BLOCKS}",
-  "headers": "${HEADERS}",
-  "connections": "${CONNS}",
-  "omni_block": "${OMNIBLOCK}",
+  "blocks": $(nn "$BLOCKS"),
+  "headers": $(nn "$HEADERS"),
+  "connections": $(nn "$CONNS"),
+  "peers_in": $(nn "$PEERS_IN"),
+  "peers_out": $(nn "$PEERS_OUT"),
+  "banned_count": $(nn "$BANNED"),
+  "listen_port": $(nn "$LISTEN_PORT"),
+  "omni_block": $(nn "$OMNIBLOCK"),
+  "omni_consensus_hash": "${CONSENSUS}",
   "has_send_to_many": ${STM},
   "feature19_active": ${F19},
-  "disk_pct": "${DISKPCT}",
+  "difficulty": $(nn "$DIFF"),
+  "network_hashrate": $(nn "$HASHRATE"),
+  "mempool_tx_count": $(nn "$MPCOUNT"),
+  "mempool_bytes": $(nn "$MPBYTES"),
+  "verification_progress": $(nn "$VPROG"),
+  "chain_tip_unix": $(nn "$TIPTIME"),
+  "sync_lag": $(nn "$SYNCLAG"),
+  "size_on_disk": $(nn "$SIZEDISK"),
+  "pruned": "${PRUNED}",
+  "txindex": ${TXINDEX},
+  "disk_pct": $(nn "$DISKPCT"),
   "disk_free": "${DISKFREE}",
-  "mem_available_mb": "${MEMAVAIL}",
+  "mem_available_mb": $(nn "$MEMAVAIL"),
+  "mem_total_mb": $(nn "$MEMTOTAL"),
+  "swap_used_mb": $(nn "$SWAPUSED"),
+  "cpu_count": $(nn "$CPUS"),
   "uptime": "${UPTIME_V}",
-  "load1": "${LOAD1}",
+  "load1": $(nn "$LOAD1"),
+  "load5": $(nn "$LOAD5"),
+  "load15": $(nn "$LOAD15"),
+  "datadir": "${DATADIR}",
+  "conf_path": "${CONF}",
+  "binary_path": "${DAEMON}",
+  "build_date": "${BUILDDATE}",
+  "service_state": "${SERVICE_STATE}",
+  "log_errors": $(nn "$LOGERR"),
+  "agent_version": "${AGENT_VERSION}",
+  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}" },
   "verdict": "${VERDICT}",
   "failures": ${FAILS},
   "warnings": ${WARNS}
@@ -131,13 +231,21 @@ case "$MODE" in
   report)
     collect
     echo "--------------------------------------------------"
-    echo " node     : ${NODE_NAME_V} (${PUBIP})"
-    echo " version  : ${SUBVER:-unknown}"
-    echo " height   : ${BLOCKS:-?} / omni ${OMNIBLOCK:-not loaded}"
-    echo " peers    : ${CONNS:-?}"
-    echo " bulk send: ${STM}   feature 19 active: ${F19}"
-    echo " disk     : ${DISKPCT:-?}% used, ${DISKFREE:-?} free"
-    echo " verdict  : ${VERDICT} (${FAILS} fail, ${WARNS} warn)"
+    echo " node      : ${NODE_NAME_V} (${PUBIP})"
+    echo " version   : ${SUBVER:-unknown}   built ${BUILDDATE:-?}"
+    echo " service   : ${SERVICE_STATE}"
+    echo " height    : ${BLOCKS:-?} / headers ${HEADERS:-?} (lag ${SYNCLAG})"
+    echo " omni      : ${OMNIVER:-not loaded} at block ${OMNIBLOCK:-?}"
+    echo " consensus : ${CONSENSUS:-unavailable}"
+    echo " peers     : ${CONNS:-?} (in ${PEERS_IN:-?} / out ${PEERS_OUT:-?})"
+    echo " mempool   : ${MPCOUNT:-?} tx, ${MPBYTES:-?} bytes"
+    echo " bulk send : ${STM}   feature 19 active: ${F19}"
+    echo " chain size: ${SIZEDISK:-?} bytes"
+    echo " disk      : ${DISKPCT:-?}% used, ${DISKFREE:-?} free"
+    echo " memory    : ${MEMAVAIL:-?} MB free of ${MEMTOTAL:-?} MB, swap ${SWAPUSED:-?} MB"
+    echo " load      : ${LOAD1} ${LOAD5} ${LOAD15} on ${CPUS:-?} cpus"
+    echo " log errors: ${LOGERR} in last 2000 lines"
+    echo " verdict   : ${VERDICT} (${FAILS} fail, ${WARNS} warn)"
     echo "--------------------------------------------------"
     echo "posting to core.honest.money ..."
     post

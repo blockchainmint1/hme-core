@@ -1,0 +1,152 @@
+import { queryOptions } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+
+export interface NodeReport {
+  id: number;
+  node_key: string;
+  node_name: string | null;
+  asset: string;
+  hostname: string | null;
+  public_ip: string | null;
+  subversion: string | null;
+  omni_version: string | null;
+  blocks: number | null;
+  headers: number | null;
+  connections: number | null;
+  omni_block: number | null;
+  has_send_to_many: boolean | null;
+  feature19_active: boolean | null;
+  disk_pct: number | null;
+  disk_free: string | null;
+  mem_available_mb: number | null;
+  uptime: string | null;
+  load1: number | null;
+  verdict: string | null;
+  failures: number | null;
+  warnings: number | null;
+  reported_at: string;
+  // deeper health (agent v2)
+  difficulty: number | null;
+  network_hashrate: number | null;
+  mempool_tx_count: number | null;
+  mempool_bytes: number | null;
+  verification_progress: number | null;
+  chain_tip_time: string | null;
+  sync_lag: number | null;
+  size_on_disk: number | null;
+  pruned: boolean | null;
+  txindex: boolean | null;
+  omni_consensus_hash: string | null;
+  peers_in: number | null;
+  peers_out: number | null;
+  banned_count: number | null;
+  cpu_count: number | null;
+  mem_total_mb: number | null;
+  swap_used_mb: number | null;
+  load5: number | null;
+  load15: number | null;
+  datadir: string | null;
+  conf_path: string | null;
+  binary_path: string | null;
+  build_date: string | null;
+  service_state: string | null;
+  log_errors: number | null;
+  listen_port: number | null;
+  agent_version: string | null;
+  extra: Record<string, unknown> | null;
+}
+
+export const nodeReportsQuery = queryOptions({
+  queryKey: ["monitor", "node-reports"],
+  refetchInterval: 60_000,
+  queryFn: async (): Promise<NodeReport[]> => {
+    const { data, error } = await supabase
+      .from("node_reports")
+      .select("*")
+      .order("reported_at", { ascending: false })
+      .limit(1000);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as NodeReport[];
+  },
+});
+
+/** Machines we own and treat as core infrastructure. */
+export const KNOWN_NODES: Record<
+  string,
+  { label: string; role: string; ip?: string; hardcoded?: boolean }
+> = {
+  "node1.texitcoin.org": {
+    label: "node1.texitcoin.org",
+    role: "Hardcoded seed",
+    ip: "100.26.246.45",
+    hardcoded: true,
+  },
+  "node2.texitcoin.org": {
+    label: "node2.texitcoin.org",
+    role: "Hardcoded seed",
+    ip: "3.81.34.55",
+    hardcoded: true,
+  },
+  "node3.texitcoin.org": {
+    label: "node3.texitcoin.org",
+    role: "Hardcoded seed",
+    ip: "54.243.8.200",
+    hardcoded: true,
+  },
+  "node-txc.honest.money": {
+    label: "node-txc.honest.money",
+    role: "Hardcoded seed / main RPC",
+    ip: "157.230.248.194",
+    hardcoded: true,
+  },
+  "node-omni.texitcoin.org": {
+    label: "node-omni.texitcoin.org",
+    role: "Send To Many test box",
+    ip: "52.55.22.141",
+  },
+};
+
+export function knownNodeFor(r: NodeReport) {
+  const byIp = Object.values(KNOWN_NODES).find((k) => k.ip && k.ip === r.public_ip);
+  if (byIp) return byIp;
+  const name = (r.node_name ?? r.hostname ?? r.node_key).toLowerCase();
+  return KNOWN_NODES[name];
+}
+
+export function reportState(r: NodeReport): "up" | "warn" | "down" {
+  const stale = Date.now() - new Date(r.reported_at).getTime() > 45 * 60 * 1000;
+  if (stale || r.verdict === "fail") return "down";
+  if (r.verdict === "warn") return "warn";
+  return "up";
+}
+
+export function latestPerNode(reports: NodeReport[]): NodeReport[] {
+  const latest = new Map<string, NodeReport>();
+  for (const r of reports) if (!latest.has(r.node_key)) latest.set(r.node_key, r);
+  return [...latest.values()];
+}
+
+export function fmtBytes(n: number | null): string {
+  if (n === null || !Number.isFinite(n)) return "--";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let v = n;
+  let i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+export function fmtHashrate(n: number | null): string {
+  if (n === null || !Number.isFinite(n)) return "--";
+  const units = ["H/s", "KH/s", "MH/s", "GH/s", "TH/s", "PH/s"];
+  let v = n;
+  let i = 0;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i += 1;
+  }
+  return `${v.toFixed(2)} ${units[i]}`;
+}
