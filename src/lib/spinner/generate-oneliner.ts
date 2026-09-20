@@ -1,7 +1,7 @@
 import type { NodeConfig } from "./types";
 import { getChainSpec } from "./chains";
 
-export const INSTALLER_HOST = "https://spinner.texitcoin.org/api/public/spinner/install";
+export const INSTALLER_HOST = "https://core.honest.money/api/public/spinner/install";
 
 export function generateOneliner(c: NodeConfig): string {
   const spec = getChainSpec(c.chain);

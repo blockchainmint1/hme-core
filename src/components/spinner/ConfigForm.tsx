@@ -314,7 +314,7 @@ export function ConfigForm({ config, setConfig }: Props) {
                   step={50}
                   value={config.pruneSizeMB}
                   onChange={(e) => setConfig((p) => ({ ...p, pruneSizeMB: Number(e.target.value) }))}
-                  className="w-full accent-accent-sky"
+                  className="w-full accent-primary"
                 />
               </div>
             )}
