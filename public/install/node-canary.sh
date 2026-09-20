@@ -17,6 +17,11 @@
 # If the banner does not show the version you expect, the site has not been
 # republished yet (public/install/ is served from the published build).
 #
+#   v4  2026-09-20  Support packaged installs that start the daemon with
+#                   -conf=/etc/texitcoin/texitcoin.conf: set TXC_CONF to that
+#                   path and every CLI call passes -conf so rpcuser/rpcpassword
+#                   are found (fixes false "Could not locate RPC credentials"
+#                   on systemd-style production nodes).
 #   v3  2026-09-19  Registration of omni_sendtomany now judged by DISPATCH
 #                   instead of help text: Core 0.25 hides help for
 #                   wallet-scoped RPCs even when the command exists and
@@ -36,13 +41,15 @@
 #                   (RPC presence + byte-exact encoder vector + gate state),
 #                   host health, and baseline diff.
 # ---------------------------------------------------------------------------
-CANARY_VERSION="v3"
+CANARY_VERSION="v4"
 set -uo pipefail
 
 MODE="${1:-CHECK}"
 WATCH_MINS="${2:-10}"
 
 DATADIR="${TXC_DATADIR:-$HOME/.texitcoin}"
+CONF_ARGS=()
+[ -n "${TXC_CONF:-}" ] && CONF_ARGS=(-conf="$TXC_CONF")
 STATE="$HOME/.node-canary"
 BASE="$STATE/baseline.env"
 REFERENCE_HEIGHT_URL="${TXC_REF_HEIGHT_URL:-https://pool-hme.lovable.app/api/blocks/tip/height}"
