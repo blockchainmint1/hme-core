@@ -26,7 +26,7 @@ export const Route = createFileRoute("/monitor/nodes")({
 function NodesPage() {
   const [asset, setAsset] = useAssetFilter();
   const { assets, statuses } = useMonitor(asset);
-  const nodes = statuses.filter((s) => s.target.kind === "node");
+  const nodes = statuses.filter((s) => s.target.kind === "node" && !isAdvancedNodeTarget(s.target));
   const rpc = statuses.filter((s) => s.target.kind === "rpc");
   const discovered = nodes.filter((s) => s.target.auto_discovered);
   const heights = statuses
@@ -55,7 +55,7 @@ function NodesPage() {
 
       <GroupSection title="RPC Endpoints" statuses={rpc} emptyHint="No RPC endpoints configured yet." />
       <GroupSection
-        title="Nodes"
+        title="Other Nodes"
         description="Nodes marked 'discovered' were reported as peers by a healthy node. They stay paused until verified."
         statuses={nodes}
         emptyHint="No nodes tracked yet."
