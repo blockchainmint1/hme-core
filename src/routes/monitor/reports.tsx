@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fmtAgo, fmtInt } from "@/lib/monitor-types";
 import {
+  KNOWN_NODES,
   knownNodeFor,
   latestPerNode,
   nodeReportsQuery,
