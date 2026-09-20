@@ -1,0 +1,32 @@
+ALTER TABLE public.node_reports
+  ADD COLUMN IF NOT EXISTS difficulty numeric,
+  ADD COLUMN IF NOT EXISTS network_hashrate numeric,
+  ADD COLUMN IF NOT EXISTS mempool_tx_count integer,
+  ADD COLUMN IF NOT EXISTS mempool_bytes bigint,
+  ADD COLUMN IF NOT EXISTS verification_progress numeric,
+  ADD COLUMN IF NOT EXISTS chain_tip_time timestamptz,
+  ADD COLUMN IF NOT EXISTS sync_lag integer,
+  ADD COLUMN IF NOT EXISTS size_on_disk bigint,
+  ADD COLUMN IF NOT EXISTS pruned boolean,
+  ADD COLUMN IF NOT EXISTS txindex boolean,
+  ADD COLUMN IF NOT EXISTS omni_consensus_hash text,
+  ADD COLUMN IF NOT EXISTS peers_in integer,
+  ADD COLUMN IF NOT EXISTS peers_out integer,
+  ADD COLUMN IF NOT EXISTS banned_count integer,
+  ADD COLUMN IF NOT EXISTS cpu_count integer,
+  ADD COLUMN IF NOT EXISTS mem_total_mb integer,
+  ADD COLUMN IF NOT EXISTS swap_used_mb integer,
+  ADD COLUMN IF NOT EXISTS load5 numeric,
+  ADD COLUMN IF NOT EXISTS load15 numeric,
+  ADD COLUMN IF NOT EXISTS datadir text,
+  ADD COLUMN IF NOT EXISTS conf_path text,
+  ADD COLUMN IF NOT EXISTS binary_path text,
+  ADD COLUMN IF NOT EXISTS build_date text,
+  ADD COLUMN IF NOT EXISTS service_state text,
+  ADD COLUMN IF NOT EXISTS log_errors integer,
+  ADD COLUMN IF NOT EXISTS listen_port integer,
+  ADD COLUMN IF NOT EXISTS agent_version text,
+  ADD COLUMN IF NOT EXISTS extra jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+CREATE INDEX IF NOT EXISTS node_reports_key_time_idx
+  ON public.node_reports (node_key, reported_at DESC);
