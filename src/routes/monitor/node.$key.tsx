@@ -13,7 +13,7 @@ import {
 
 const title = "Node deep health — honest.money core";
 const description =
-  "Everything a node we control tells us about itself: release, token-layer state, sync, peers, mempool, disk, memory, load and Send To Many readiness, with its own reporting history.";
+  "Everything an Advanced Node tells us about itself: release, token-layer state, sync, peers, mempool, disk, memory, load and Send To Many readiness, with its own reporting history.";
 
 export const Route = createFileRoute("/monitor/node/$key")({
   head: () => ({
