@@ -19,7 +19,7 @@
 # ------------------------------------------------------------------
 set -uo pipefail
 
-AGENT_VERSION="2.3"
+AGENT_VERSION="2.4"
 ENDPOINT="${ENDPOINT:-https://core.honest.money/api/public/hooks/node-report}"
 SCRIPT_URL="${SCRIPT_URL:-https://core.honest.money/install/node-agent.sh}"
 AGENT_PATH="/usr/local/bin/txc-node-agent.sh"
@@ -126,16 +126,18 @@ collect() {
   # (help lies: "unknown command: omni_createpayload_sendtomany" contains the
   # command name, so a text match would wrongly report it as installed.)
   # A no-argument call is pure encoding -- nothing is broadcast, nothing spent.
+  # An installed build rejects the empty call with -32602 (wrong number of
+  # arguments) or returns its usage text; an uninstalled build returns
+  # -32601 / "unknown command"; a connection or auth failure returns neither.
   STM=false
   if [ -n "$CLI" ]; then
     STMPROBE="$( "$CLI" "${ARGS[@]}" omni_createpayload_sendtomany 2>&1 | head -3 )"
-    # Positive proof required: the daemon answering with real usage text for the
-    # command (its "Arguments" section). Anything else -- unknown command, auth
-    # failure, connection failure, empty output -- means NOT installed.
-    if echo "$STMPROBE" | grep -qi 'omni_createpayload_sendtomany' \
-       && echo "$STMPROBE" | grep -qi 'argument' \
-       && ! echo "$STMPROBE" | grep -qi 'unknown command\|method not found\|code":-32601'; then
-      STM=true
+    if echo "$STMPROBE" | grep -q -- '-32602' \
+       || { echo "$STMPROBE" | grep -qi 'omni_createpayload_sendtomany' \
+            && echo "$STMPROBE" | grep -qi 'argument'; }; then
+      if ! echo "$STMPROBE" | grep -qi 'unknown command\|method not found\|code":-32601'; then
+        STM=true
+      fi
     fi
   fi
 
