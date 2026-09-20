@@ -108,11 +108,23 @@ export const KNOWN_NODES: Record<
   },
 };
 
+/** True when a report clearly belongs to a known node (ip, hostname, moniker or alias). */
+export function matchesKnownNode(
+  k: (typeof KNOWN_NODES)[string],
+  r: NodeReport | undefined,
+): boolean {
+  if (!r) return false;
+  const ids = [r.public_ip, r.node_name, r.hostname, r.node_key]
+    .filter((v): v is string => typeof v === "string" && v.length > 0)
+    .map((v) => v.toLowerCase());
+  const wanted = [k.label, k.ip, ...(k.aliases ?? [])]
+    .filter((v): v is string => typeof v === "string" && v.length > 0)
+    .map((v) => v.toLowerCase());
+  return ids.some((id) => wanted.includes(id));
+}
+
 export function knownNodeFor(r: NodeReport) {
-  const byIp = Object.values(KNOWN_NODES).find((k) => k.ip && k.ip === r.public_ip);
-  if (byIp) return byIp;
-  const name = (r.node_name ?? r.hostname ?? r.node_key).toLowerCase();
-  return KNOWN_NODES[name];
+  return Object.values(KNOWN_NODES).find((k) => matchesKnownNode(k, r));
 }
 
 export function reportState(r: NodeReport): "up" | "warn" | "down" {
