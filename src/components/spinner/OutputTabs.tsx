@@ -49,9 +49,10 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
         Clunky console? Use the short paste
       </h3>
       <p className="text-xs text-muted-foreground mb-4">
-        Some browser consoles (like Hetzner's) make pasting long text painful. This
-        saves your ready-made installer behind a one-time short link, so the paste is
-        a single short line. Links expire after 7 days.
+        Some browser consoles (like Hetzner's) mangle long pastes and special
+        characters. This saves your ready-made installer behind a short link, then
+        gives you two short lines with no quotes, pipes or slashes. Paste line one,
+        press Enter, then paste line two. Links expire after 7 days.
       </p>
       {url ? (
         <CodeBlock code={cmd} language="curl" />
