@@ -19,7 +19,7 @@
 # ------------------------------------------------------------------
 set -uo pipefail
 
-AGENT_VERSION="2.4"
+AGENT_VERSION="2.5"
 ENDPOINT="${ENDPOINT:-https://core.honest.money/api/public/hooks/node-report}"
 SCRIPT_URL="${SCRIPT_URL:-https://core.honest.money/install/node-agent.sh}"
 AGENT_PATH="/usr/local/bin/txc-node-agent.sh"
@@ -63,10 +63,108 @@ jget() { # jget <json> <key>  -- tiny scalar extractor, no jq needed
   printf '%s' "$1" | tr -d '\n' | sed -n "s/.*\"$2\"[[:space:]]*:[[:space:]]*\"\{0,1\}\([^\",}]*\).*/\1/p" | head -n1
 }
 
+# ---------- geth (ZCU / EVM) collector ------------------------------------
+# Used when there is no texitcoin-cli but a geth-compatible node is up.
+NODE_KIND="txc"
+GETH_PORT=""
+CHAINID=""
+
+collect_geth() {
+  NODE_KIND="geth"
+  HOSTNAME_V="$(hostname 2>/dev/null)"
+  NODE_NAME_V="${NODE_NAME:-$HOSTNAME_V}"
+  PUBIP="$(curl -s --max-time 5 ifconfig.me 2>/dev/null)"
+
+  for p in "${GETH_PORT_OVERRIDE:-}" 8747 8545 8647; do
+    [ -z "$p" ] && continue
+    if curl -s --max-time 3 -X POST "http://127.0.0.1:$p" -H 'content-type: application/json' \
+        -d '{"jsonrpc":"2.0","id":1,"method":"web3_clientVersion","params":[]}' | grep -q '"result"'; then
+      GETH_PORT="$p"; break
+    fi
+  done
+
+  gr() {
+    [ -z "$GETH_PORT" ] && return 1
+    curl -s --max-time 5 -X POST "http://127.0.0.1:$GETH_PORT" \
+      -H 'content-type: application/json' \
+      -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}"
+  }
+
+  SUBVER="$(jget "$(gr web3_clientVersion '[]')" result)"
+  CHAINID_HEX="$(jget "$(gr eth_chainId '[]')" result)"
+  CHAINID=""; [ -n "$CHAINID_HEX" ] && CHAINID=$((16#${CHAINID_HEX#0x}))
+  BLOCKS_HEX="$(jget "$(gr eth_blockNumber '[]')" result)"
+  BLOCKS=""; [ -n "$BLOCKS_HEX" ] && BLOCKS=$((16#${BLOCKS_HEX#0x}))
+  HEADERS="$BLOCKS"
+  CONNS_HEX="$(jget "$(gr net_peerCount '[]')" result)"
+  CONNS=""; [ -n "$CONNS_HEX" ] && CONNS=$((16#${CONNS_HEX#0x}))
+  PEERS_IN=""; PEERS_OUT=""; PROTO=""; BANNED=""; LISTEN_PORT=""
+  DIFF=""; HASHRATE=""; MPCOUNT=""; MPBYTES=""
+  PRUNED="false"; TXINDEX=false; MEDIANTIME=""; TIPHASH=""
+
+  SYNCING_HEX="$(jget "$(gr eth_syncing '[]')" result)"
+  IS_SYNCING=true
+  [ "$SYNCING_HEX" = "false" ] && IS_SYNCING=false
+  VPROG=""; [ "$IS_SYNCING" = false ] && VPROG="1"
+  SYNCLAG=0; [ "$IS_SYNCING" = true ] && SYNCLAG=1
+
+  TIPTIME="$(jget "$(gr eth_getBlockByNumber '["latest",false]')" timestamp)"
+  [ -n "$TIPTIME" ] && TIPTIME=$((16#${TIPTIME#0x}))
+
+  # geth data directory (for chain size), if we can spot it
+  GETHDIR="$(pgrep -a geth 2>/dev/null | grep -oE '\--datadir[= ][^ ]+' | head -n1 | sed 's/^--datadir[= ]//')"
+  [ -z "$GETHDIR" ] && [ -d "$HOME/.ethereum" ] && GETHDIR="$HOME/.ethereum"
+  SIZEDISK=""
+  if [ -n "$GETHDIR" ]; then SIZEDISK="$(du -sb "$GETHDIR" 2>/dev/null | awk '{print $1}')"; fi
+  DATADIR="$GETHDIR"; CONF=""; DAEMON="$(command -v geth 2>/dev/null)"
+  BUILDDATE=""; [ -n "$DAEMON" ] && BUILDDATE="$(date -u -r "$DAEMON" '+%Y-%m-%d' 2>/dev/null)"
+
+  OMNIVER=""; OMNIBLOCK=""; CONSENSUS=""; STM=false; F19=false
+
+  # ---- machine ---------------------------------------------------------
+  DISKLINE="$(df -h / | awk 'NR==2{print $5" "$4}')"
+  DISKPCT="$(printf '%s' "$DISKLINE" | awk '{print $1}' | tr -d '%')"
+  DISKFREE="$(printf '%s' "$DISKLINE" | awk '{print $2}')"
+  MEMAVAIL="$(free -m | awk '/^Mem:/{print $7}')"
+  MEMTOTAL="$(free -m | awk '/^Mem:/{print $2}')"
+  SWAPUSED="$(free -m | awk '/^Swap:/{print $3}')"
+  CPUS="$(nproc 2>/dev/null)"
+  UPTIME_V="$(uptime -p 2>/dev/null || uptime)"
+  LOAD1="$(awk '{print $1}' /proc/loadavg)"
+  LOAD5="$(awk '{print $2}' /proc/loadavg)"
+  LOAD15="$(awk '{print $3}' /proc/loadavg)"
+  SERVICE_UNIT=""
+  SERVICE_STATE="unknown"
+  for u in geth zcu-node zcu eth-node; do
+    st="$(systemctl is-active "$u" 2>/dev/null)"
+    [ -z "$st" ] && continue
+    [ "$SERVICE_STATE" = "unknown" ] && { SERVICE_STATE="$st"; SERVICE_UNIT="$u"; }
+    if [ "$st" = "active" ]; then SERVICE_STATE="active"; SERVICE_UNIT="$u"; break; fi
+  done
+  if [ "$SERVICE_STATE" != "active" ] && pgrep -x geth >/dev/null 2>&1; then
+    SERVICE_STATE="running"; SERVICE_UNIT="process (no systemd unit found)"
+  fi
+  LOGERR=0
+
+  # ---- verdict ---------------------------------------------------------
+  FAILS=0; WARNS=0
+  [ -z "$SUBVER" ] && FAILS=$((FAILS+1))
+  [ "$IS_SYNCING" = true ] && WARNS=$((WARNS+1))
+  [ -n "$DISKPCT" ] && [ "$DISKPCT" -ge 85 ] && WARNS=$((WARNS+1))
+  [ -n "$CONNS" ] && [ "$CONNS" -lt 2 ] && WARNS=$((WARNS+1))
+  VERDICT="ok"; [ "$WARNS" -gt 0 ] && VERDICT="warn"; [ "$FAILS" -gt 0 ] && VERDICT="fail"
+}
+
 collect() {
   HOSTNAME_V="$(hostname 2>/dev/null)"
   NODE_NAME_V="${NODE_NAME:-$HOSTNAME_V}"
   PUBIP="$(curl -s --max-time 5 ifconfig.me 2>/dev/null)"
+
+  # No TEXITcoin node? If a geth is answering, report that instead.
+  if [ -z "$CLI" ] && { [ "${FORCE_GETH:-}" = "1" ] || pgrep -x geth >/dev/null 2>&1; }; then
+    collect_geth
+    return
+  fi
 
   # ---- network ----------------------------------------------------------
   NETINFO="$(rpc getnetworkinfo)"
@@ -241,7 +339,7 @@ post() {
   "service_state": "${SERVICE_STATE}",
   "log_errors": $(nn "$LOGERR"),
   "agent_version": "${AGENT_VERSION}",
-  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}", "service_unit": "${SERVICE_UNIT}" },
+  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}", "service_unit": "${SERVICE_UNIT}", "node_kind": "${NODE_KIND}", "chain_id": "${CHAINID:-}", "geth_port": "${GETH_PORT}" },
   "verdict": "${VERDICT}",
   "failures": ${FAILS},
   "warnings": ${WARNS}
@@ -260,11 +358,19 @@ case "$MODE" in
     echo " version   : ${SUBVER:-unknown}   built ${BUILDDATE:-?}"
     echo " service   : ${SERVICE_STATE}"
     echo " height    : ${BLOCKS:-?} / headers ${HEADERS:-?} (lag ${SYNCLAG})"
-    echo " omni      : ${OMNIVER:-not loaded} at block ${OMNIBLOCK:-?}"
-    echo " consensus : ${CONSENSUS:-unavailable}"
+    if [ "$NODE_KIND" = "geth" ]; then
+      echo " chain id  : ${CHAINID:-?}   rpc port ${GETH_PORT:-none}"
+    else
+      echo " omni      : ${OMNIVER:-not loaded} at block ${OMNIBLOCK:-?}"
+      echo " consensus : ${CONSENSUS:-unavailable}"
+    fi
     echo " peers     : ${CONNS:-?} (in ${PEERS_IN:-?} / out ${PEERS_OUT:-?})"
-    echo " mempool   : ${MPCOUNT:-?} tx, ${MPBYTES:-?} bytes"
-    echo " bulk send : ${STM}   feature 19 active: ${F19}"
+    if [ "$NODE_KIND" = "geth" ]; then
+      echo " syncing   : ${IS_SYNCING:-?}"
+    else
+      echo " mempool   : ${MPCOUNT:-?} tx, ${MPBYTES:-?} bytes"
+      echo " bulk send : ${STM}   feature 19 active: ${F19}"
+    fi
     echo " chain size: ${SIZEDISK:-?} bytes"
     echo " disk      : ${DISKPCT:-?}% used, ${DISKFREE:-?} free"
     echo " memory    : ${MEMAVAIL:-?} MB free of ${MEMTOTAL:-?} MB, swap ${SWAPUSED:-?} MB"
