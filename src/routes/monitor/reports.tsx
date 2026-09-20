@@ -1,8 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 
-import { supabase } from "@/integrations/supabase/client";
 import { fmtAgo, fmtInt } from "@/lib/monitor-types";
+import {
+  knownNodeFor,
+  latestPerNode,
+  nodeReportsQuery,
+  reportState,
+  type NodeReport,
+} from "@/lib/node-reports";
 
 const title = "Node Self-Reports — TEXITcoin, Iskander, ZeroChill";
 const description =
@@ -22,43 +28,6 @@ export const Route = createFileRoute("/monitor/reports")({
   component: ReportsPage,
 });
 
-interface NodeReport {
-  id: number;
-  node_key: string;
-  node_name: string | null;
-  asset: string;
-  hostname: string | null;
-  public_ip: string | null;
-  subversion: string | null;
-  omni_version: string | null;
-  blocks: number | null;
-  connections: number | null;
-  omni_block: number | null;
-  has_send_to_many: boolean | null;
-  feature19_active: boolean | null;
-  disk_pct: number | null;
-  disk_free: string | null;
-  uptime: string | null;
-  verdict: string | null;
-  failures: number | null;
-  warnings: number | null;
-  reported_at: string;
-}
-
-const reportsQuery = queryOptions({
-  queryKey: ["monitor", "node-reports"],
-  refetchInterval: 60_000,
-  queryFn: async (): Promise<NodeReport[]> => {
-    const { data, error } = await supabase
-      .from("node_reports")
-      .select("*")
-      .order("reported_at", { ascending: false })
-      .limit(500);
-    if (error) throw new Error(error.message);
-    return (data ?? []) as unknown as NodeReport[];
-  },
-});
-
 const INSTALL = `curl -fsSL "https://core.honest.money/install/node-agent.sh?v=$(date +%s)" -o /tmp/agent.sh && sudo bash /tmp/agent.sh install`;
 
 function dot(color: string) {
@@ -66,14 +35,10 @@ function dot(color: string) {
 }
 
 function ReportsPage() {
-  const { data: reports = [], isLoading } = useQuery(reportsQuery);
+  const { data: reports = [], isLoading } = useQuery(nodeReportsQuery);
 
-  // one row per node: the newest report wins
-  const latest = new Map<string, NodeReport>();
-  for (const r of reports) if (!latest.has(r.node_key)) latest.set(r.node_key, r);
-  const rows = [...latest.values()];
-
-  const stale = (r: NodeReport) => Date.now() - new Date(r.reported_at).getTime() > 45 * 60 * 1000;
+  const rows = latestPerNode(reports);
+  const stale = (r: NodeReport) => reportState(r) === "down";
   const upgraded = rows.filter((r) => r.has_send_to_many).length;
 
   return (
