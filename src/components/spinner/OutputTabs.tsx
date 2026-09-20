@@ -34,13 +34,15 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
     }
   };
 
-  // No pipes, no quotes, no backslashes: some browser consoles (Hetzner) mangle
-  // those characters when pasting. Two plain lines instead.
+  // Hetzner's console keyboard mangles ':', '|', quotes and backslashes on paste,
+  // so the command below uses none of them. curl -L follows the http -> https
+  // redirect, so the scheme can be dropped entirely.
+  const bare = url ? url.replace(/^https?:\/\//, "") : "";
   const file = mode === "run" ? "/root/spin.sh" : "/root/bootstrap-zcu-node.sh";
   const cmd = url
     ? mode === "run"
-      ? `curl -fsSL -o ${file} ${url}\nsudo bash ${file}`
-      : `curl -fsSL -o ${file} ${url}\nsudo chmod 0700 ${file}`
+      ? `curl -fsSL -o ${file} ${bare}\nsudo bash ${file}`
+      : `curl -fsSL -o ${file} ${bare}\nsudo chmod 0700 ${file}`
     : "";
 
   return (
