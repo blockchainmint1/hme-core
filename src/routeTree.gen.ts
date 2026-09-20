@@ -31,6 +31,8 @@ import { Route as MonitorNodeKeyRouteImport } from './routes/monitor/node.$key'
 import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
 import { Route as ApiPublicSpinnerInstallRouteImport } from './routes/api/public/spinner/install'
+import { Route as ApiPublicSpinnerLinkRouteImport } from './routes/api/public/spinner/link'
+import { Route as ApiPublicSpinnerSIdRouteImport } from './routes/api/public/spinner/s.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -143,6 +145,16 @@ const ApiPublicSpinnerInstallRoute = ApiPublicSpinnerInstallRouteImport.update({
   path: '/api/public/spinner/install',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSpinnerLinkRoute = ApiPublicSpinnerLinkRouteImport.update({
+  id: '/api/public/spinner/link',
+  path: '/api/public/spinner/link',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSpinnerSIdRoute = ApiPublicSpinnerSIdRouteImport.update({
+  id: '/api/public/spinner/s/$id',
+  path: '/api/public/spinner/s/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -167,6 +179,8 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
+  '/api/public/spinner/link': typeof ApiPublicSpinnerLinkRoute
+  '/api/public/spinner/s/$id': typeof ApiPublicSpinnerSIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -190,6 +204,8 @@ export interface FileRoutesByTo {
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
+  '/api/public/spinner/link': typeof ApiPublicSpinnerLinkRoute
+  '/api/public/spinner/s/$id': typeof ApiPublicSpinnerSIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -215,6 +231,8 @@ export interface FileRoutesById {
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
+  '/api/public/spinner/link': typeof ApiPublicSpinnerLinkRoute
+  '/api/public/spinner/s/$id': typeof ApiPublicSpinnerSIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -241,6 +259,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
+    | '/api/public/spinner/link'
+    | '/api/public/spinner/s/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -264,6 +284,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
+    | '/api/public/spinner/link'
+    | '/api/public/spinner/s/$id'
   id:
     | '__root__'
     | '/'
@@ -288,6 +310,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
+    | '/api/public/spinner/link'
+    | '/api/public/spinner/s/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -305,6 +329,8 @@ export interface RootRouteChildren {
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
   ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
+  ApiPublicSpinnerLinkRoute: typeof ApiPublicSpinnerLinkRoute
+  ApiPublicSpinnerSIdRoute: typeof ApiPublicSpinnerSIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -463,6 +489,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSpinnerInstallRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/spinner/link': {
+      id: '/api/public/spinner/link'
+      path: '/api/public/spinner/link'
+      fullPath: '/api/public/spinner/link'
+      preLoaderRoute: typeof ApiPublicSpinnerLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/spinner/s/$id': {
+      id: '/api/public/spinner/s/$id'
+      path: '/api/public/spinner/s/$id'
+      fullPath: '/api/public/spinner/s/$id'
+      preLoaderRoute: typeof ApiPublicSpinnerSIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -507,6 +547,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
   ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,
+  ApiPublicSpinnerLinkRoute: ApiPublicSpinnerLinkRoute,
+  ApiPublicSpinnerSIdRoute: ApiPublicSpinnerSIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
