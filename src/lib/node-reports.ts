@@ -90,9 +90,10 @@ export const KNOWN_NODES: Record<
   },
   "node3.texitcoin.org": {
     label: "node3.texitcoin.org",
-    role: "Hardcoded seed",
-    ip: "54.243.8.200",
+    role: "Hardcoded seed (Helsinki)",
+    ip: "62.238.37.66",
     hardcoded: true,
+    aliases: ["node3", "2a01:4f9:c015:abad::1"],
   },
   "node-txc.honest.money": {
     label: "node-txc.honest.money",
