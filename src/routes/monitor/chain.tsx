@@ -114,6 +114,8 @@ function ChainPage() {
         </div>
       </div>
 
+      {asset === "ZCU" ? <ZcuFacts /> : null}
+
       <GroupSection title="Mempool Sources" statuses={statuses.filter((s) => s.target.kind === "mempool")} />
       <GroupSection title="Block Explorer" statuses={statuses.filter((s) => s.target.kind === "block_explorer")} />
       <GroupSection
