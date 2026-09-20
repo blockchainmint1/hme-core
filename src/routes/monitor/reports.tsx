@@ -46,7 +46,7 @@ function ReportsPage() {
     <div>
       <h1 className="font-display text-4xl leading-none sm:text-5xl">Node Reports</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Nodes we control report their own health here every 15 minutes: which release they run,
+        Advanced Nodes report their own health here every 15 minutes: which release they run,
         whether the token layer is loaded, how many peers they see, how much disk is left, and
         whether they carry the Send To Many upgrade.
       </p>
@@ -78,7 +78,7 @@ function ReportsPage() {
         </span>
       </div>
 
-      <h2 className="mt-8 font-display text-2xl">Nodes we control</h2>
+      <h2 className="mt-8 font-display text-2xl">Advanced Nodes</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         The four machines baked into the software, plus the Send To Many test box. Click any node for
         its full health page.
