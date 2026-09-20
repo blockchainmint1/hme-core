@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/public/spinner/install")({
           return plain("Invalid JSON\n", 400);
         }
 
-        const parsed = payload.safeParse(body);
+        const parsed = spinnerPayload.safeParse(body);
         if (!parsed.success) {
           return plain(`Invalid spinner config:\n${parsed.error.issues.map((issue) => `- ${issue.path.join(".")}: ${issue.message}`).join("\n")}\n`, 400);
         }
