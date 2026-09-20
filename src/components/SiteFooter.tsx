@@ -41,6 +41,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/versions" className="text-muted-foreground hover:text-foreground">
+                Version history
+              </Link>
+            </li>
+            <li>
               <a
                 href="https://texitcoin.org/build"
                 target="_blank"
