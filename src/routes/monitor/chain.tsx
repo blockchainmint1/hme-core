@@ -33,6 +33,47 @@ export const Route = createFileRoute("/monitor/chain")({
   component: ChainPage,
 });
 
+const ZCU_FACTS: Array<[string, string]> = [
+  ["network", "Zero Chill Units Mainnet"],
+  ["chain / network id", "90031273"],
+  ["client", "Geth v1.10.26-stable (0060dcca)"],
+  ["consensus", "Scrypt PoW + AuxPoW merged mining"],
+  ["p2p port", "31347/tcp (discovery disabled)"],
+  ["public rpc", "https://node-zcu.honest.money"],
+  ["explorer", "https://mempool.zerochill.com"],
+  ["required coinbase", "0xe3Aa1b921b0865E4092EB2CE2672Fcac3990Bdfe"],
+  [
+    "genesis hash",
+    "0x5955f084185288486e2917322958294b47e4a94156f4d02bbb918dfdadcd515a",
+  ],
+];
+
+function ZcuFacts() {
+  return (
+    <section className="mt-8">
+      <h2 className="font-display text-2xl">ZCU chain facts</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Pinned values from zerochill.com/build. A mismatched chain ID or genesis hash means a node
+        has quietly forked itself onto a network of one.
+      </p>
+      <div className="panel mt-3 divide-y divide-border">
+        {ZCU_FACTS.map(([k, v]) => (
+          <div key={k} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5">
+            <span className="label-xs">{k}</span>
+            <span className="num break-all text-sm">{v}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Mining: ZCU exposes a <span className="num">scrypt</span> RPC namespace —{" "}
+        <span className="num">scrypt_createAuxBlock</span> /{" "}
+        <span className="num">scrypt_submitAuxBlock</span>. Node build runbook lives at
+        nodes.honest.money.
+      </p>
+    </section>
+  );
+}
+
 function ChainPage() {
   const [asset, setAsset] = useAssetFilter();
   const { assets, statuses, snapshots } = useMonitor(asset);
@@ -113,6 +154,8 @@ function ChainPage() {
           </div>
         </div>
       </div>
+
+      {asset === "ZCU" ? <ZcuFacts /> : null}
 
       <GroupSection title="Mempool Sources" statuses={statuses.filter((s) => s.target.kind === "mempool")} />
       <GroupSection title="Block Explorer" statuses={statuses.filter((s) => s.target.kind === "block_explorer")} />
