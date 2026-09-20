@@ -122,8 +122,17 @@ collect() {
   OMNIBLOCK="$(jget "$OMNIINFO" block)"
   CONSENSUS="$(jget "$(rpc omni_getcurrentconsensushash)" consensushash)"
 
+  # Send To Many: judged by DISPATCH, never by help text.
+  # (help lies: "unknown command: omni_createpayload_sendtomany" contains the
+  # command name, so a text match would wrongly report it as installed.)
+  # A no-argument call is pure encoding -- nothing is broadcast, nothing spent.
   STM=false
-  if rpc help omni_createpayload_sendtomany | grep -q sendtomany; then STM=true; fi
+  if [ -n "$CLI" ]; then
+    STMPROBE="$( "$CLI" "${ARGS[@]}" omni_createpayload_sendtomany 2>&1 | head -3 )"
+    if [ -n "$STMPROBE" ] && ! echo "$STMPROBE" | grep -qi 'unknown command\|method not found\|code":-32601\|couldn.t connect\|timed out'; then
+      STM=true
+    fi
+  fi
 
   F19=false
   if rpc omni_getactivations | grep -q '"featureid": 19'; then F19=true; fi
