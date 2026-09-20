@@ -445,6 +445,33 @@ export type Database = {
           },
         ]
       }
+      spinner_install_links: {
+        Row: {
+          chain: string
+          created_at: string
+          expires_at: string
+          id: string
+          label: string | null
+          script: string
+        }
+        Insert: {
+          chain: string
+          created_at?: string
+          expires_at?: string
+          id: string
+          label?: string | null
+          script: string
+        }
+        Update: {
+          chain?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          label?: string | null
+          script?: string
+        }
+        Relationships: []
+      }
       upgrade_tasks: {
         Row: {
           area: string
