@@ -40,7 +40,9 @@ function ReportsPage() {
 
   const rows = latestPerNode(reports);
   const stale = (r: NodeReport) => reportState(r) === "down";
-  const upgraded = rows.filter((r) => r.has_send_to_many).length;
+  // Send To Many only applies to the TXC/ISK chains — ZCU (geth) nodes can never carry it.
+  const chainRows = rows.filter((r) => r.asset === "TXC" || r.asset === "ISK");
+  const upgraded = chainRows.filter((r) => r.has_send_to_many).length;
 
   return (
     <div>
@@ -73,7 +75,7 @@ function ReportsPage() {
         <span>
           <span className="label-xs">on the send-to-many build</span>{" "}
           <span className="num">
-            {upgraded} / {rows.length}
+            {upgraded} / {chainRows.length}
           </span>
         </span>
       </div>
