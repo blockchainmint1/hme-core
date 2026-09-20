@@ -140,7 +140,9 @@ function Overview() {
         emptyHint="No individual mining sites registered yet."
       />
       <GroupSection title={KIND_LABELS.block_explorer} statuses={byKind("block_explorer")} />
-      <GroupSection title={KIND_LABELS.token_explorer} statuses={byKind("token_explorer")} />
+      {byKind("token_explorer").length ? (
+        <GroupSection title={KIND_LABELS.token_explorer} statuses={byKind("token_explorer")} />
+      ) : null}
       <GroupSection title={KIND_LABELS.payout_service} statuses={byKind("payout_service")} />
       <GroupSection title={KIND_LABELS.ecosystem} statuses={byKind("ecosystem")} />
     </div>

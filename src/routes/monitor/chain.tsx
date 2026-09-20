@@ -19,7 +19,7 @@ import { fmtBytes, fmtHashrate, fmtInt } from "@/lib/monitor-types";
 
 const title = "Chains, Mempools & Explorers — TXC, ISK, ZCU";
 const description =
-  "Block height progression, mempool depth, difficulty and explorer availability for each honest.money ecosystem chain, including the TEXITcoin Omni layer 2 token explorer.";
+  "Block height progression, mempool depth, difficulty and explorer availability for each honest.money ecosystem chain, including the TEXITcoin Omni layer 2.";
 
 export const Route = createFileRoute("/monitor/chain")({
   head: () => ({
@@ -159,10 +159,12 @@ function ChainPage() {
 
       <GroupSection title="Mempool Sources" statuses={statuses.filter((s) => s.target.kind === "mempool")} />
       <GroupSection title="Block Explorer" statuses={statuses.filter((s) => s.target.kind === "block_explorer")} />
-      <GroupSection
-        title="Token Explorer (Omni layer 2)"
-        statuses={statuses.filter((s) => s.target.kind === "token_explorer")}
-      />
+      {statuses.filter((s) => s.target.kind === "token_explorer").length ? (
+        <GroupSection
+          title="Token Explorer (Omni layer 2)"
+          statuses={statuses.filter((s) => s.target.kind === "token_explorer")}
+        />
+      ) : null}
     </div>
   );
 }
