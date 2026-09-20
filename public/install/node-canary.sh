@@ -78,11 +78,11 @@ SRC="$HOME/texitcoin"
 
 rpc() { # rpc <method> [args...]  -> stdout, non-zero on error
   [ -n "$CLI" ] || return 1
-  "$CLI" -datadir="$DATADIR" "$@" 2>/dev/null
+  "$CLI" "${CONF_ARGS[@]}" -datadir="$DATADIR" "$@" 2>/dev/null
 }
 rpc_err() { # same but captures stderr text
   [ -n "$CLI" ] || { echo "no texitcoin-cli found"; return 1; }
-  "$CLI" -datadir="$DATADIR" "$@" 2>&1
+  "$CLI" "${CONF_ARGS[@]}" -datadir="$DATADIR" "$@" 2>&1
 }
 jnum() { # jnum <json> <key>
   echo "$1" | grep -o "\"$2\"[[:space:]]*:[[:space:]]*-\?[0-9]\+" | head -1 | grep -o -- '-\?[0-9]\+$'
