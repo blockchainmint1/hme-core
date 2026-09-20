@@ -49,7 +49,15 @@ WATCH_MINS="${2:-10}"
 
 DATADIR="${TXC_DATADIR:-$HOME/.texitcoin}"
 CONF_ARGS=()
+# auto-detect a system-service style install (config outside the data dir)
+if [ -z "${TXC_CONF:-}" ] && [ ! -f "$DATADIR/texitcoin.conf" ] && [ -f /etc/texitcoin/texitcoin.conf ]; then
+  TXC_CONF=/etc/texitcoin/texitcoin.conf
+fi
+if [ -z "${TXC_DATADIR:-}" ] && [ ! -d "$DATADIR" ] && [ -d /var/lib/texitcoind ]; then
+  DATADIR=/var/lib/texitcoind
+fi
 [ -n "${TXC_CONF:-}" ] && CONF_ARGS=(-conf="$TXC_CONF")
+
 STATE="$HOME/.node-canary"
 BASE="$STATE/baseline.env"
 REFERENCE_HEIGHT_URL="${TXC_REF_HEIGHT_URL:-https://pool-hme.lovable.app/api/blocks/tip/height}"
