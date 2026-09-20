@@ -361,9 +361,9 @@ function generateBitcoinInstallSh(c: NodeConfig): string {
   const enableCaddy = c.enableCaddy && !!caddyDomain;
   const tagL = spec.shortLower;
   const tagU = spec.short;
-  // Where install.sh phones home after a successful spin-up. Custom domain
-  // is the stable host for the production spinner.
-  const WATCHER_URL = "https://spinner.texitcoin.org/api/public/nodes/register";
+  // After a successful spin-up the installer drops this project's reporting
+  // agent on the box, so the node shows up on Monitor → Node Reports.
+  const MONITOR_AGENT_URL = "https://core.honest.money/install/node-agent.sh";
 
   return `#!/usr/bin/env bash
 # ${tagU} Node-Spinner-Upper — install.sh
