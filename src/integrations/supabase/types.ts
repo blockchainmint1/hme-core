@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      assets: {
+        Row: {
+          created_at: string
+          name: string
+          site_url: string | null
+          sort_order: number
+          symbol: string
+          tagline: string | null
+        }
+        Insert: {
+          created_at?: string
+          name: string
+          site_url?: string | null
+          sort_order?: number
+          symbol: string
+          tagline?: string | null
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          site_url?: string | null
+          sort_order?: number
+          symbol?: string
+          tagline?: string | null
+        }
+        Relationships: []
+      }
       build_notes: {
         Row: {
           body: string
@@ -43,6 +70,207 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      chain_snapshots: {
+        Row: {
+          asset: string
+          best_block_hash: string | null
+          captured_at: string
+          connections: number | null
+          difficulty: number | null
+          height: number | null
+          id: number
+          mempool_bytes: number | null
+          mempool_tx_count: number | null
+          network_hashrate: number | null
+          source_target_id: string | null
+        }
+        Insert: {
+          asset?: string
+          best_block_hash?: string | null
+          captured_at?: string
+          connections?: number | null
+          difficulty?: number | null
+          height?: number | null
+          id?: number
+          mempool_bytes?: number | null
+          mempool_tx_count?: number | null
+          network_hashrate?: number | null
+          source_target_id?: string | null
+        }
+        Update: {
+          asset?: string
+          best_block_hash?: string | null
+          captured_at?: string
+          connections?: number | null
+          difficulty?: number | null
+          height?: number | null
+          id?: number
+          mempool_bytes?: number | null
+          mempool_tx_count?: number | null
+          network_hashrate?: number | null
+          source_target_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chain_snapshots_asset_fkey"
+            columns: ["asset"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+          {
+            foreignKeyName: "chain_snapshots_source_target_id_fkey"
+            columns: ["source_target_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_payouts: {
+        Row: {
+          asset: string
+          payout_date: string
+          raw: Json
+          recipient_count: number
+          recorded_at: string
+          source: string | null
+          status: string
+          total_txc: number
+          tx_count: number
+        }
+        Insert: {
+          asset?: string
+          payout_date: string
+          raw?: Json
+          recipient_count?: number
+          recorded_at?: string
+          source?: string | null
+          status?: string
+          total_txc?: number
+          tx_count?: number
+        }
+        Update: {
+          asset?: string
+          payout_date?: string
+          raw?: Json
+          recipient_count?: number
+          recorded_at?: string
+          source?: string | null
+          status?: string
+          total_txc?: number
+          tx_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_payouts_asset_fkey"
+            columns: ["asset"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+        ]
+      }
+      monitor_checks: {
+        Row: {
+          checked_at: string
+          error: string | null
+          id: number
+          latency_ms: number | null
+          metrics: Json
+          ok: boolean
+          status_code: number | null
+          target_id: string
+        }
+        Insert: {
+          checked_at?: string
+          error?: string | null
+          id?: number
+          latency_ms?: number | null
+          metrics?: Json
+          ok: boolean
+          status_code?: number | null
+          target_id: string
+        }
+        Update: {
+          checked_at?: string
+          error?: string | null
+          id?: number
+          latency_ms?: number | null
+          metrics?: Json
+          ok?: boolean
+          status_code?: number | null
+          target_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitor_checks_target_id_fkey"
+            columns: ["target_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_targets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monitor_targets: {
+        Row: {
+          asset: string
+          auto_discovered: boolean
+          created_at: string
+          enabled: boolean
+          id: string
+          kind: Database["public"]["Enums"]["target_kind"]
+          method: Database["public"]["Enums"]["check_method"]
+          name: string
+          notes: string | null
+          operator: string | null
+          region: string | null
+          rpc_method: string | null
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          asset?: string
+          auto_discovered?: boolean
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind: Database["public"]["Enums"]["target_kind"]
+          method?: Database["public"]["Enums"]["check_method"]
+          name: string
+          notes?: string | null
+          operator?: string | null
+          region?: string | null
+          rpc_method?: string | null
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          asset?: string
+          auto_discovered?: boolean
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind?: Database["public"]["Enums"]["target_kind"]
+          method?: Database["public"]["Enums"]["check_method"]
+          name?: string
+          notes?: string | null
+          operator?: string | null
+          region?: string | null
+          rpc_method?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitor_targets_asset_fkey"
+            columns: ["asset"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["symbol"]
+          },
+        ]
       }
       upgrade_tasks: {
         Row: {
@@ -91,7 +319,17 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      check_method: "rpc" | "http_json" | "http_head"
+      target_kind:
+        | "node"
+        | "rpc"
+        | "pool"
+        | "mining_site"
+        | "mempool"
+        | "block_explorer"
+        | "token_explorer"
+        | "payout_service"
+        | "ecosystem"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -218,6 +456,19 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      check_method: ["rpc", "http_json", "http_head"],
+      target_kind: [
+        "node",
+        "rpc",
+        "pool",
+        "mining_site",
+        "mempool",
+        "block_explorer",
+        "token_explorer",
+        "payout_service",
+        "ecosystem",
+      ],
+    },
   },
 } as const
