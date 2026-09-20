@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/backport")({
   head: () => ({
@@ -61,18 +60,7 @@ function Section({
 
 function BackportPage() {
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <Link to="/" className="font-display text-sm tracking-tight text-foreground">
-            TXC <span className="text-primary">Core</span>
-          </Link>
-          <Link to="/" className="text-mono-label text-muted-foreground hover:text-foreground">
-            Back to TXC Core
-          </Link>
-        </div>
-      </header>
-
+    <div>
       <main className="mx-auto max-w-3xl px-6 py-16">
         <div className="h-px w-20 ember-rule" />
         <h1 className="mt-6 text-4xl font-semibold text-foreground">
@@ -275,9 +263,6 @@ omni_sendtomany "fromaddress" propertyid [{"address": "...", "amount": "..."}, .
           </a>
           .
         </p>
-      </main>
-
-      <SiteFooter />
-    </div>
+      </main>    </div>
   );
 }

@@ -1,10 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { SiteFooter } from "@/components/SiteFooter";
 import { UpgradeBoard } from "@/components/UpgradeBoard";
 import { NotesPanel } from "@/components/NotesPanel";
 import { NodeProbe } from "@/components/NodeProbe";
@@ -51,76 +49,7 @@ function Home() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link to="/" className="font-display text-sm tracking-tight">
-            Honest <span className="text-primary">Money</span>
-          </Link>
-          <nav className="flex items-center gap-5">
-            <Link
-              to="/backport"
-              className="text-mono-label text-brass hover:text-foreground"
-            >
-              Spec
-            </Link>
-            <Link
-              to="/patch"
-              className="text-mono-label text-brass hover:text-foreground"
-            >
-              Patch &amp; build
-            </Link>
-            <Link
-              to="/monitor"
-              className="text-mono-label text-brass hover:text-foreground"
-            >
-              Monitor
-            </Link>
-            <Link
-              to="/versions"
-              className="text-mono-label text-brass hover:text-foreground"
-            >
-              Versions
-            </Link>
-
-
-            <a
-
-              href="https://texitcoin.org/build"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden text-mono-label text-muted-foreground hover:text-foreground sm:block"
-            >
-              Build docs
-            </a>
-            <a
-              href="https://github.com/blockchainmint1/texitcoin"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden text-mono-label text-muted-foreground hover:text-foreground sm:block"
-            >
-              Repo
-            </a>
-            {loading ? null : user ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={async () => {
-                  await supabase.auth.signOut();
-                  navigate({ to: "/auth" });
-                }}
-              >
-                Sign out
-              </Button>
-            ) : (
-              <Button size="sm" onClick={() => navigate({ to: "/auth" })}>
-                Sign in
-              </Button>
-            )}
-          </nav>
-        </div>
-      </header>
-
+    <div>
       <main className="mx-auto max-w-6xl px-6 pt-16">
         <section>
           <div className="h-px w-24 ember-rule" />
@@ -289,10 +218,7 @@ function Home() {
             </Button>
           </section>
         )}
-      </main>
-
-      <SiteFooter />
-    </div>
+      </main>    </div>
   );
 }
 

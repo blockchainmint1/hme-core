@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/canary")({
   head: () => ({
@@ -77,7 +76,7 @@ const CHECKS: Array<[string, string]> = [
 
 function CanaryPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div>
       <div className="mx-auto max-w-3xl px-6 py-16">
         <Link to="/" className="text-mono-label text-brass hover:text-foreground">
           ← TXC Core
@@ -188,8 +187,6 @@ curl -fsSL https://core.honest.money/install/node-canary.sh | bash`}</Code>
             healthy took four chains down for ninety minutes.
           </p>
         </Section>
-      </div>
-      <SiteFooter />
-    </div>
+      </div>    </div>
   );
 }

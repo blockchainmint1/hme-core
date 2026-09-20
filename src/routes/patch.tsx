@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export const Route = createFileRoute("/patch")({
   head: () => ({
@@ -61,7 +60,7 @@ const FILES: Array<[string, string]> = [
 
 function PatchPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div>
       <div className="mx-auto max-w-3xl px-6 py-16">
         <Link to="/" className="text-mono-label text-brass hover:text-foreground">
           ← TXC Core
@@ -373,8 +372,6 @@ vSeeds.emplace_back("node-txc.honest.money");`}</Code>
             nodes, which is exactly the set that matters for activation coordination.
           </p>
         </Step>
-      </div>
-      <SiteFooter />
-    </div>
+      </div>    </div>
   );
 }
