@@ -41,16 +41,37 @@ async function withTimeout(input: string, init: RequestInit): Promise<Response> 
   }
 }
 
+/**
+ * ZeroChill (ZCU) is an EVM chain (go-ethereum fork), so it speaks JSON-RPC 2.0
+ * with eth_/net_/txpool_/web3_ methods and hex-encoded numbers instead of
+ * Bitcoin Core's getblockchaininfo shape.
+ */
+export function isEvmMethod(method: string | null | undefined): boolean {
+  return /^(eth|net|txpool|web3|scrypt)_/.test(method ?? "");
+}
+
+export function hexToNumber(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string") return null;
+  const n = value.startsWith("0x") ? Number.parseInt(value, 16) : Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 export async function rpcCall(
   url: string,
   method: string,
   params: unknown[] = [],
   asset = "TXC",
 ): Promise<{ result: unknown; status: number }> {
+  const evm = isEvmMethod(method);
   const res = await withTimeout(resolveUrl(url), {
     method: "POST",
     headers: { "content-type": "application/json", ...rpcAuthHeader(asset) },
-    body: JSON.stringify({ jsonrpc: "1.0", id: "hm-monitor", method, params }),
+    body: JSON.stringify(
+      evm
+        ? { jsonrpc: "2.0", id: 1, method, params }
+        : { jsonrpc: "1.0", id: "hm-monitor", method, params },
+    ),
   });
   const text = await res.text();
   let parsed: { result?: unknown; error?: { message?: string } } | null = null;
