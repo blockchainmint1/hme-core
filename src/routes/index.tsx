@@ -14,8 +14,9 @@ import {
   recentChecksQuery,
   chainSnapshotsQuery,
   buildStatuses,
+  type TargetStatus,
 } from "@/lib/monitor-queries";
-import type { Asset, ChainSnapshot, MonitorTarget, TargetStatus } from "@/lib/monitor-types";
+import type { Asset, ChainSnapshot, MonitorTarget } from "@/lib/monitor-types";
 import { fmtInt } from "@/lib/monitor-types";
 
 export const Route = createFileRoute("/")({
