@@ -5,6 +5,7 @@ import { GroupSection } from "@/components/monitor/GroupSection";
 import { StatCard } from "@/components/monitor/StatCard";
 import { useAssetFilter, useMonitor } from "@/components/monitor/useMonitor";
 import { fmtInt } from "@/lib/monitor-types";
+import { isAdvancedNodeTarget } from "@/lib/node-reports";
 
 const title = "Nodes & RPC Endpoints — TXC, ISK, ZCU";
 const description =
