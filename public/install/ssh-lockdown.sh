@@ -89,7 +89,9 @@ for HOME_DIR in /root /home/*; do
   AK="$HOME_DIR/.ssh/authorized_keys"
   for F in "$AK" "$AK"2; do
     [ -f "$F" ] || continue
-    N=$(grep -cE '^(ssh|ecdsa|sk-)' "$F" 2>/dev/null || echo 0)
+    N=$(grep -cE '^(ssh|ecdsa|sk-)' "$F" 2>/dev/null)
+    N=${N:-0}
+    case "$N" in (*[!0-9]*|"") N=0 ;; esac
     if [ "$N" -gt 0 ]; then
       say "  $F  -> $N key(s)"
       FILES="$FILES $F"
