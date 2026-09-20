@@ -15,6 +15,7 @@ import { GENESIS_JSON, STATIC_NODES_JSON, METAMASK } from "@/lib/spinner/zcu";
 function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "save" }) {
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [paste, setPaste] = useState<"console" | "cloudinit">("cloudinit");
 
   const create = async () => {
     setBusy(true);
@@ -45,20 +46,67 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
       : `curl -fsSL -o ${file} ${bare}\nsudo chmod 0700 ${file}`
     : "";
 
+  // Hetzner "Cloud config" (user-data): paste at server creation and the box
+  // installs itself on first boot — no console, no pasting into that terminal.
+  const cloudInit = url
+    ? `#cloud-config\nruncmd:\n  - curl -fsSL -o ${file} ${bare}\n  - bash ${file}`
+    : "";
+
   return (
     <div className="border border-border rounded-lg p-4 bg-background/40">
       <h3 className="text-sm font-medium text-foreground mb-1">
-        Clunky console? Use the short paste
+        Hetzner being Hetzner? Skip its console
       </h3>
       <p className="text-xs text-muted-foreground mb-4">
-        Some browser consoles (like Hetzner's) mangle long pastes and special
-        characters like colons, quotes and pipes. This saves your ready-made
-        installer behind a short link and gives you two plain lines that use none
-        of those characters. Paste line one, press Enter, then paste line two.
-        Links expire after 7 days.
+        Hetzner's browser console mangles pastes (colons, pipes, underscores). You
+        have two ways around it. Links expire after 7 days.
       </p>
       {url ? (
-        <CodeBlock code={cmd} language="curl" />
+        <div>
+          <div className="flex gap-2 mb-3">
+            <button
+              type="button"
+              onClick={() => setPaste("cloudinit")}
+              className={`py-2 px-4 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+                paste === "cloudinit"
+                  ? "bg-primary text-background border-primary"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Best: paste at server creation
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaste("console")}
+              className={`py-2 px-4 rounded-lg border text-[11px] font-bold uppercase tracking-widest transition-colors ${
+                paste === "console"
+                  ? "bg-primary text-background border-primary"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Backup: two lines in the console
+            </button>
+          </div>
+          {paste === "cloudinit" ? (
+            <>
+              <p className="text-xs text-muted-foreground mb-3">
+                While creating the server in Hetzner, scroll to{" "}
+                <span className="text-foreground font-medium">Cloud config</span> and
+                paste this block. The box installs the node by itself on first boot —
+                you never open the console. Check progress later on the Monitor.
+              </p>
+              <CodeBlock code={cloudInit} language="yaml" />
+            </>
+          ) : (
+            <>
+              <p className="text-xs text-muted-foreground mb-3">
+                Two plain lines with none of the characters Hetzner mangles. Paste
+                line one, press Enter, then paste line two.
+              </p>
+              <CodeBlock code={cmd} language="curl" />
+            </>
+          )}
+        </div>
       ) : (
         <button
           type="button"
