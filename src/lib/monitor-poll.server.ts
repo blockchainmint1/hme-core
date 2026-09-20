@@ -158,6 +158,7 @@ async function probeTargetInner(target: MonitorTarget): Promise<ProbeResult> {
     if (method === "rpc") {
       const rpcMethod = target.rpc_method ?? "getblockchaininfo";
       const asset = target.asset ?? "TXC";
+      if (isEvmMethod(rpcMethod)) return await probeEvm(target, asset, started);
       const { result, status } = await rpcCall(target.url, rpcMethod, [], asset);
       const metrics = pickMetrics(target.kind, result);
       // Chain RPCs: fold in hashrate + connection count for the snapshot.
