@@ -11,7 +11,6 @@ import { generateBuildSh } from "@/lib/spinner/generate-build-sh";
 import { CodeBlock } from "./CodeBlock";
 import { downloadText } from "@/lib/spinner/download";
 import { GENESIS_JSON, STATIC_NODES_JSON, METAMASK } from "@/lib/spinner/zcu";
-import { useState } from "react";
 
 function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "save" }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -134,6 +133,7 @@ export function OutputTabs({ config }: { config: NodeConfig }) {
                   </p>
                   <CodeBlock code={oneliner} language="curl" />
                 </div>
+                <ShortLinkBlock config={config} mode="save" />
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     type="button"
@@ -174,6 +174,7 @@ export function OutputTabs({ config }: { config: NodeConfig }) {
                   )}
                   <CodeBlock code={oneliner} language="curl" />
                 </div>
+                <ShortLinkBlock config={config} mode="run" />
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     type="button"
