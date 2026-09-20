@@ -112,6 +112,11 @@ export const KNOWN_NODES: Record<
     ip: "98.85.45.100",
     aliases: ["node-mempool", "ip-172-31-31-107", "185.158.133.1"],
   },
+  "stratum.pool.texitcoin.org": {
+    label: "stratum.pool.texitcoin.org",
+    role: "Mining pool (yiimp) / full node",
+    aliases: ["node-pool", "pool.texitcoin.org"],
+  },
 };
 
 /** True when a report clearly belongs to a known node (ip, hostname, moniker or alias). */
