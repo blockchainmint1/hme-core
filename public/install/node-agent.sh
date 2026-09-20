@@ -67,6 +67,7 @@ jget() { # jget <json> <key>  -- tiny scalar extractor, no jq needed
 # Used when there is no texitcoin-cli but a geth-compatible node is up.
 NODE_KIND="txc"
 GETH_PORT=""
+CHAINID=""
 
 collect_geth() {
   NODE_KIND="geth"
