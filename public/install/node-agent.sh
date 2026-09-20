@@ -19,7 +19,7 @@
 # ------------------------------------------------------------------
 set -uo pipefail
 
-AGENT_VERSION="2.3"
+AGENT_VERSION="2.4"
 ENDPOINT="${ENDPOINT:-https://core.honest.money/api/public/hooks/node-report}"
 SCRIPT_URL="${SCRIPT_URL:-https://core.honest.money/install/node-agent.sh}"
 AGENT_PATH="/usr/local/bin/txc-node-agent.sh"
