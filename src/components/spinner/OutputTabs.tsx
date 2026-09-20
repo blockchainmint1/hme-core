@@ -34,10 +34,13 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
     }
   };
 
+  // No pipes, no quotes, no backslashes: some browser consoles (Hetzner) mangle
+  // those characters when pasting. Two plain lines instead.
+  const file = mode === "run" ? "/root/spin.sh" : "/root/bootstrap-zcu-node.sh";
   const cmd = url
     ? mode === "run"
-      ? `curl -fsSL '${url}' | sudo bash`
-      : `curl -fsSL '${url}' -o /root/bootstrap-zcu-node.sh && sudo chmod 0700 /root/bootstrap-zcu-node.sh && echo "Saved /root/bootstrap-zcu-node.sh"`
+      ? `curl -fsSL -o ${file} ${url}\nsudo bash ${file}`
+      : `curl -fsSL -o ${file} ${url}\nsudo chmod 0700 ${file}`
     : "";
 
   return (
