@@ -276,8 +276,8 @@ function EcosystemHealth() {
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         {health.map(({ asset, total, up, state, snapshot }) => {
           const style = STATE_STYLES[state];
-          return (
-            <div key={asset.symbol} className="panel p-5">
+          const body = (
+            <>
               <div className="flex items-baseline justify-between gap-2">
                 <div>
                   <p className="font-display text-lg text-foreground">
