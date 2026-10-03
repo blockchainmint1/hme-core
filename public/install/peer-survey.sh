@@ -131,7 +131,14 @@ echo "################################################################"
 head_ "1. peers connected right now"
 NET=$(rpc getnetworkinfo)
 if [ -z "$NET" ]; then
-  echo "  ${c_red}the node is not answering RPC -- is texitcoind running?${c_off}"
+  echo "  ${c_red}the node is not answering RPC.${c_off}"
+  echo "  ${c_dim}node process : ${PSLINE:-<texitcoind not running>}${c_off}"
+  echo "  ${c_dim}cli          : $CLI${c_off}"
+  echo "  ${c_dim}running as   : ${OWNER:-$ME}${c_off}"
+  echo "  ${c_dim}datadir      : ${DATADIR:-<none found>}${c_off}"
+  echo "  ${c_dim}conf         : ${CONF:-<none found>}${c_off}"
+  echo "  ${c_dim}error        : $("${AS[@]}" "$CLI" "${ARGS[@]}" getnetworkinfo 2>&1 | head -n2)${c_off}"
+  echo "  Paste these lines into the chat."
   exit 1
 fi
 CONNS=$(echo "$NET" | grep -o '"connections"[[:space:]]*:[[:space:]]*[0-9]\+' | grep -o '[0-9]\+$')
