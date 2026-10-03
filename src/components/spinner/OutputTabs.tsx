@@ -249,6 +249,11 @@ export function OutputTabs({ config }: { config: NodeConfig }) {
                     Copy commands
                   </button>
                 </div>
+                <div className="text-[11px] text-destructive font-mono leading-relaxed bg-destructive/10 border border-destructive/40 rounded-lg p-3">
+                  Non-mining nodes only: the official TXC release files are built with mining
+                  switched off (no getblocktemplate / submitblock / createauxblock). Never install
+                  them on a mining pool box; pools need a separate mining (auxpow) build.
+                </div>
                 <div className="text-[11px] text-muted-foreground font-mono leading-relaxed bg-background/40 border border-border/50 rounded-lg p-3">
                   Heads up: upstream doesn't publish SHA256 checksums for the release zip yet, so
                   install.sh skips signature verification (marked with a TODO). Pin a known-good URL

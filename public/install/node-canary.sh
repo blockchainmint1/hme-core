@@ -310,6 +310,28 @@ fi
 
 # (the dispatch-based registration + guard test lives in section 5 above)
 
+# ===================================================== 5b. MINING RPCs ===
+# Public release zips are built with --enable-feature="block-all-mining",
+# which strips getblocktemplate / submitblock / createauxblock. A pool box
+# running one of those cannot mine. This catches it before it costs blocks.
+head_ "5b. mining RPCs available"
+MINE_MISSING=""
+for m in getblocktemplate submitblock createauxblock; do
+  OUT=$(rpc_err help "$m")
+  if echo "$OUT" | grep -qi 'help: unknown command\|Method not found'; then
+    MINE_MISSING="$MINE_MISSING $m"
+  fi
+done
+if [ -z "$MINE_MISSING" ]; then
+  ok "mining RPCs present (getblocktemplate, submitblock, createauxblock)"
+else
+  if [ "${MINING_REQUIRED:-0}" = "1" ]; then
+    bad "mining RPCs MISSING:$MINE_MISSING -- this is a non-mining build; never use it on the pool box"
+  else
+    warn "mining RPCs missing:$MINE_MISSING -- non-mining build (fine for normal nodes, NOT for a pool)"
+  fi
+fi
+
 # ========================================================= 6. HOST HEALTH ===
 head_ "6. host health"
 DISKPCT=$(df -P "$DATADIR" 2>/dev/null | awk 'NR==2{gsub("%","",$5);print $5}')
