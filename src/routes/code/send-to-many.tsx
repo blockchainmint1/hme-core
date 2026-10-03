@@ -357,7 +357,7 @@ $CLI omni_getbalance "$C" "$PROP"`}</Code>
             survey asks your node for every address it knows, connects to each one
             briefly, reads its version banner, and counts how many carry Omni:
           </p>
-          <Code>{`curl -fsSL "https://core.honest.money/install/peer-survey.sh?v=$(date +%s)" | bash -s 100`}</Code>
+          <Code>{`curl -fsSL "https://core.honest.money/install/peer-survey.sh?v=$(date +%s)" | sudo bash -s 200`}</Code>
           <p>
             Read-only — it only connects, reads the banner, and disconnects. The number
             is how many addresses to try (100 takes a few minutes; <code>bash -s 250</code>{" "}
