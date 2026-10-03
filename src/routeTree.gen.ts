@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackportRouteImport } from './routes/backport'
 import { Route as CanaryRouteImport } from './routes/canary'
+import { Route as CodeRouteRouteImport } from './routes/code/route'
 import { Route as DifficultyRouteImport } from './routes/difficulty'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
@@ -59,6 +60,11 @@ const CanaryRoute = CanaryRouteImport.update({
   path: '/canary',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CodeRouteRoute = CodeRouteRouteImport.update({
+  id: '/code',
+  path: '/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DifficultyRoute = DifficultyRouteImport.update({
   id: '/difficulty',
   path: '/difficulty',
@@ -100,24 +106,24 @@ const VersionsRoute = VersionsRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const CodeIndexRoute = CodeIndexRouteImport.update({
-  id: '/code/',
-  path: '/code/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => CodeRouteRoute,
 } as any)
 const CodeCheckpointSecurityRoute = CodeCheckpointSecurityRouteImport.update({
-  id: '/code/checkpoint-security',
-  path: '/code/checkpoint-security',
-  getParentRoute: () => rootRouteImport,
+  id: '/checkpoint-security',
+  path: '/checkpoint-security',
+  getParentRoute: () => CodeRouteRoute,
 } as any)
 const CodeDifficultyRoute = CodeDifficultyRouteImport.update({
-  id: '/code/difficulty',
-  path: '/code/difficulty',
-  getParentRoute: () => rootRouteImport,
+  id: '/difficulty',
+  path: '/difficulty',
+  getParentRoute: () => CodeRouteRoute,
 } as any)
 const CodeSendToManyRoute = CodeSendToManyRouteImport.update({
-  id: '/code/send-to-many',
-  path: '/code/send-to-many',
-  getParentRoute: () => rootRouteImport,
+  id: '/send-to-many',
+  path: '/send-to-many',
+  getParentRoute: () => CodeRouteRoute,
 } as any)
 const MonitorIndexRoute = MonitorIndexRouteImport.update({
   id: '/',
@@ -188,6 +194,7 @@ const ApiPublicSpinnerSIdRoute = ApiPublicSpinnerSIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/code': typeof CodeRouteRouteWithChildren
   '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
@@ -250,6 +257,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/code': typeof CodeRouteRouteWithChildren
   '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
@@ -283,6 +291,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/code'
     | '/monitor'
     | '/auth'
     | '/backport'
@@ -344,6 +353,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/code'
     | '/monitor'
     | '/auth'
     | '/backport'
@@ -376,6 +386,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CodeRouteRoute: typeof CodeRouteRouteWithChildren
   MonitorRouteRoute: typeof MonitorRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BackportRoute: typeof BackportRoute
@@ -387,10 +398,6 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
-  CodeCheckpointSecurityRoute: typeof CodeCheckpointSecurityRoute
-  CodeDifficultyRoute: typeof CodeDifficultyRoute
-  CodeSendToManyRoute: typeof CodeSendToManyRoute
-  CodeIndexRoute: typeof CodeIndexRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
   ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
@@ -426,6 +433,13 @@ declare module '@tanstack/react-router' {
       path: '/canary'
       fullPath: '/canary'
       preLoaderRoute: typeof CanaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code': {
+      id: '/code'
+      path: '/code'
+      fullPath: '/code'
+      preLoaderRoute: typeof CodeRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/difficulty': {
@@ -486,31 +500,31 @@ declare module '@tanstack/react-router' {
     }
     '/code/': {
       id: '/code/'
-      path: '/code'
+      path: '/'
       fullPath: '/code/'
       preLoaderRoute: typeof CodeIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof CodeRouteRoute
     }
     '/code/checkpoint-security': {
       id: '/code/checkpoint-security'
-      path: '/code/checkpoint-security'
+      path: '/checkpoint-security'
       fullPath: '/code/checkpoint-security'
       preLoaderRoute: typeof CodeCheckpointSecurityRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof CodeRouteRoute
     }
     '/code/difficulty': {
       id: '/code/difficulty'
-      path: '/code/difficulty'
+      path: '/difficulty'
       fullPath: '/code/difficulty'
       preLoaderRoute: typeof CodeDifficultyRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof CodeRouteRoute
     }
     '/code/send-to-many': {
       id: '/code/send-to-many'
-      path: '/code/send-to-many'
+      path: '/send-to-many'
       fullPath: '/code/send-to-many'
       preLoaderRoute: typeof CodeSendToManyRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof CodeRouteRoute
     }
     '/monitor/': {
       id: '/monitor/'
@@ -606,6 +620,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface CodeRouteRouteChildren {
+  CodeCheckpointSecurityRoute: typeof CodeCheckpointSecurityRoute
+  CodeDifficultyRoute: typeof CodeDifficultyRoute
+  CodeSendToManyRoute: typeof CodeSendToManyRoute
+  CodeIndexRoute: typeof CodeIndexRoute
+}
+
+const CodeRouteRouteChildren: CodeRouteRouteChildren = {
+  CodeCheckpointSecurityRoute: CodeCheckpointSecurityRoute,
+  CodeDifficultyRoute: CodeDifficultyRoute,
+  CodeSendToManyRoute: CodeSendToManyRoute,
+  CodeIndexRoute: CodeIndexRoute,
+}
+
+const CodeRouteRouteWithChildren = CodeRouteRoute._addFileChildren(
+  CodeRouteRouteChildren,
+)
+
 interface MonitorRouteRouteChildren {
   MonitorChainRoute: typeof MonitorChainRoute
   MonitorEcosystemRoute: typeof MonitorEcosystemRoute
@@ -634,6 +666,7 @@ const MonitorRouteRouteWithChildren = MonitorRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CodeRouteRoute: CodeRouteRouteWithChildren,
   MonitorRouteRoute: MonitorRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BackportRoute: BackportRoute,
@@ -645,10 +678,6 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
-  CodeCheckpointSecurityRoute: CodeCheckpointSecurityRoute,
-  CodeDifficultyRoute: CodeDifficultyRoute,
-  CodeSendToManyRoute: CodeSendToManyRoute,
-  CodeIndexRoute: CodeIndexRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
   ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,

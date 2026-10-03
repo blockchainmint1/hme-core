@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
 const title = "Checkpoint Security — TEXITcoin Core v0.26.0";
 const description =
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/code/checkpoint-security")({
   component: CheckpointSecurityPage,
 });
 
-function Section({ number, title: sectionTitle, children }: { number: string; title: string; children: React.ReactNode }) {
+function Section({ number, title: sectionTitle, children }: { number: string; title: string; children: ReactNode }) {
   return (
     <section className="border-t border-border py-10">
       <div className="flex items-baseline gap-3">
