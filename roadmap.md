@@ -7,9 +7,9 @@
 - [x] Pool box back on v0.25.2 self-built mining binary, mining restored
 
 ## In progress
-- [ ] Commit LWMA + checkpoint changes on feature/send-to-many on node-omni, push to GitHub
+- [x] Commit LWMA + checkpoint changes on feature/send-to-many, push to GitHub (075c6d3, ce23fa5 -> remote 2026-10-03)
 - [ ] Open PR feature/send-to-many -> master, draft PR title/description supplied in chat
-- [ ] Merge (developer's call), tag v0.26.0, build normal + mining flavors
+- [ ] Merge (developer's call), pick real mainnet checkpoint block, tag v0.26.0, build normal + mining flavors
 
 ## Blocked / later
 - [ ] Test yiimp per-block difficulty on testnet before pool upgrade (pool project rule)
