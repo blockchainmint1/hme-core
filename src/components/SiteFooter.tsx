@@ -26,23 +26,23 @@ export function SiteFooter() {
           <p className="text-mono-label text-muted-foreground">Project</p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <Link to="/backport" className="text-muted-foreground hover:text-foreground">
-                Send To Many spec
+              <Link to="/code" className="text-muted-foreground hover:text-foreground">
+                Code &amp; releases
               </Link>
             </li>
             <li>
-              <Link to="/patch" className="text-muted-foreground hover:text-foreground">
-                Patch &amp; build guide
+              <Link to="/code/send-to-many" className="text-muted-foreground hover:text-foreground">
+                Send To Many
               </Link>
             </li>
             <li>
-              <Link to="/canary" className="text-muted-foreground hover:text-foreground">
-                Node canary
+              <Link to="/code/difficulty" className="text-muted-foreground hover:text-foreground">
+                Smoother difficulty
               </Link>
             </li>
             <li>
-              <Link to="/versions" className="text-muted-foreground hover:text-foreground">
-                Version history
+              <Link to="/code/checkpoint-security" className="text-muted-foreground hover:text-foreground">
+                Checkpoint security
               </Link>
             </li>
             <li>

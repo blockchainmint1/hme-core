@@ -5,12 +5,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
 const NAV: Array<{ to: string; label: string }> = [
-  { to: "/backport", label: "Spec" },
-  { to: "/patch", label: "Patch & build" },
-  { to: "/canary", label: "Canary" },
+  { to: "/code", label: "Code" },
   { to: "/monitor", label: "Monitor" },
   { to: "/setup", label: "Node setup" },
-  { to: "/versions", label: "Versions" },
 ];
 
 export function SiteHeader() {
