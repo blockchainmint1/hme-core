@@ -160,6 +160,13 @@ function CodePage() {
         consensus upgrade includes its reasoning, patch, test evidence, and rollout requirements.
       </p>
 
+      <div className="mt-8 max-w-3xl rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground">
+        <strong className="text-destructive">Release files are for non-mining nodes only.</strong>{" "}
+        The official TXC release zips are built with mining switched off (no getblocktemplate,
+        submitblock or createauxblock). Never install them on a mining pool. Pools need a separate
+        mining (auxpow) build from source.
+      </div>
+
       <section className="mt-14 grid border-y border-border md:grid-cols-2">
         <div className="py-8 pr-0 md:border-r md:border-border md:pr-10">
           <div className="flex flex-wrap items-center gap-3">
