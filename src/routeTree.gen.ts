@@ -21,6 +21,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VersionsRouteImport } from './routes/versions'
+import { Route as CodeDifficultyRouteImport } from './routes/code.difficulty'
+import { Route as CodeSendToManyRouteImport } from './routes/code.send-to-many'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
 import { Route as MonitorChainRouteImport } from './routes/monitor/chain'
 import { Route as MonitorEcosystemRouteImport } from './routes/monitor/ecosystem'
@@ -93,6 +95,16 @@ const TermsRoute = TermsRouteImport.update({
 const VersionsRoute = VersionsRouteImport.update({
   id: '/versions',
   path: '/versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeDifficultyRoute = CodeDifficultyRouteImport.update({
+  id: '/code/difficulty',
+  path: '/code/difficulty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeSendToManyRoute = CodeSendToManyRouteImport.update({
+  id: '/code/send-to-many',
+  path: '/code/send-to-many',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MonitorIndexRoute = MonitorIndexRouteImport.update({
@@ -175,6 +187,8 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
+  '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
@@ -201,6 +215,8 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
+  '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
@@ -229,6 +245,8 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
+  '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
@@ -258,6 +276,8 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
+    | '/code/difficulty'
+    | '/code/send-to-many'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
@@ -284,6 +304,8 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
+    | '/code/difficulty'
+    | '/code/send-to-many'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
@@ -311,6 +333,8 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
+    | '/code/difficulty'
+    | '/code/send-to-many'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
@@ -339,6 +363,8 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
+  CodeDifficultyRoute: typeof CodeDifficultyRoute
+  CodeSendToManyRoute: typeof CodeSendToManyRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
   ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
@@ -430,6 +456,20 @@ declare module '@tanstack/react-router' {
       path: '/versions'
       fullPath: '/versions'
       preLoaderRoute: typeof VersionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code/difficulty': {
+      id: '/code/difficulty'
+      path: '/code/difficulty'
+      fullPath: '/code/difficulty'
+      preLoaderRoute: typeof CodeDifficultyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code/send-to-many': {
+      id: '/code/send-to-many'
+      path: '/code/send-to-many'
+      fullPath: '/code/send-to-many'
+      preLoaderRoute: typeof CodeSendToManyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/monitor/': {
@@ -565,6 +605,8 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
+  CodeDifficultyRoute: CodeDifficultyRoute,
+  CodeSendToManyRoute: CodeSendToManyRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
   ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,

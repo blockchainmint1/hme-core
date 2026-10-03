@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-export const Route = createFileRoute("/patch")({
+export const Route = createFileRoute("/code/send-to-many")({
   head: () => ({
     meta: [
       { title: "Send To Many — Patch & Build Guide | TXC Core" },

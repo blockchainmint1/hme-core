@@ -5,7 +5,7 @@ const title = "Smoother Difficulty (LWMA) — TXC Core v0.26.0";
 const description =
   "Why TEXITcoin blocks come in lumps, the per-block difficulty fix planned for v0.26.0, a side-by-side simulation, and copy/paste test steps.";
 
-export const Route = createFileRoute("/difficulty")({
+export const Route = createFileRoute("/code/difficulty")({
   head: () => ({
     meta: [
       { title },
