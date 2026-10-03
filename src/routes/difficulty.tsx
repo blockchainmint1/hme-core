@@ -58,8 +58,8 @@ function simulate(rule: "old" | "lwma", blocks: number, seed: number): Sim {
       let sumTarget = 0;
       for (let j = 1; j <= N; j++) {
         const i = h - N + j;
-        t += Math.min(6 * T, gaps[i]) * j;
-        sumTarget += 1 / diffs[i];
+        t += Math.min(6 * T, gaps[i] ?? T) * j;
+        sumTarget += 1 / (diffs[i] ?? d);
       }
       const k = (N * (N + 1) * T) / 2;
       d = 1 / ((sumTarget / N) * (t / k));
