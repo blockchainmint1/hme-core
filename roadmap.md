@@ -8,7 +8,7 @@
 
 ## In progress
 - [x] PR #3 merged into master (merge commit d393acd, 2026-10-03) — all 3 features in the record
-- [ ] Fix the checkpoint edit on node-omni (first attempt only removed the test entry — 0x-prefixed hash broke the regex; commit 44f474f was local-only and never pushed) and push to master (push failed: token rejected — retry with same token, mint a new one if invalid)
+- [x] Mainnet checkpoint 362494 added + regtest test entry dropped, pushed directly to master as 34283d2 (verified live on GitHub 2026-10-03)
 - [ ] Delete + recreate the v0.26.0 release/tag on the fixed master (first release went out pointing at code with only the regtest test checkpoint, no binaries published, nobody built from it)
 
 ## Blocked / later
