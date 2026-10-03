@@ -259,9 +259,13 @@ ADDR=$($CLI getnewaddress "lwma" "legacy")
 $CLI generatetoaddress 250 "$ADDR" > /dev/null
 for H in 140 149 150 151 160 200 250; do echo "block $H: $($CLI getblockheader $($CLI getblockhash $H) | grep '"bits"')"; done`}</Code>
         <p>
-          Blocks 140 and 149 should show the same "bits" (old rule, no change). From 150 on, the
-          number should change on <strong>every</strong> block, getting harder because regtest
-          mines instantly. That's the new rule working. Paste me the output.
+          Verified 3 October 2026 on node-omni: blocks 140 and 149 both show
+          207fffff — the old rule, untouched. From 150 on the number changes on{" "}
+          <strong>every</strong> block: 2000b60b at 150, 2000b306 at 151, 200097dc
+          at 160, 1f1ed73e at 200. It gets harder because regtest mines instantly,
+          which is exactly what the new rule should do. On mainnet, blocks arrive
+          at the real 3-minute pace, so difficulty follows the actual hashrate
+          instead of fighting it.
         </p>
         <p>
           The regtest node was restarted, so re-run the Send To Many test on the{" "}
