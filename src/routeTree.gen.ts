@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackportRouteImport } from './routes/backport'
 import { Route as CanaryRouteImport } from './routes/canary'
+import { Route as DifficultyRouteImport } from './routes/difficulty'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
 import { Route as PatchRouteImport } from './routes/patch'
@@ -52,6 +53,11 @@ const BackportRoute = BackportRouteImport.update({
 const CanaryRoute = CanaryRouteImport.update({
   id: '/canary',
   path: '/canary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DifficultyRoute = DifficultyRouteImport.update({
+  id: '/difficulty',
+  path: '/difficulty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManifestoRoute = ManifestoRouteImport.update({
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/canary': typeof CanaryRoute
+  '/difficulty': typeof DifficultyRoute
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
@@ -187,6 +194,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/canary': typeof CanaryRoute
+  '/difficulty': typeof DifficultyRoute
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
   '/canary': typeof CanaryRoute
+  '/difficulty': typeof DifficultyRoute
   '/manifesto': typeof ManifestoRoute
   '/patch': typeof PatchRoute
   '/privacy': typeof PrivacyRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/backport'
     | '/canary'
+    | '/difficulty'
     | '/manifesto'
     | '/patch'
     | '/privacy'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/backport'
     | '/canary'
+    | '/difficulty'
     | '/manifesto'
     | '/patch'
     | '/privacy'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/backport'
     | '/canary'
+    | '/difficulty'
     | '/manifesto'
     | '/patch'
     | '/privacy'
@@ -320,6 +332,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BackportRoute: typeof BackportRoute
   CanaryRoute: typeof CanaryRoute
+  DifficultyRoute: typeof DifficultyRoute
   ManifestoRoute: typeof ManifestoRoute
   PatchRoute: typeof PatchRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -361,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: '/canary'
       fullPath: '/canary'
       preLoaderRoute: typeof CanaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/difficulty': {
+      id: '/difficulty'
+      path: '/difficulty'
+      fullPath: '/difficulty'
+      preLoaderRoute: typeof DifficultyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manifesto': {
@@ -538,6 +558,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BackportRoute: BackportRoute,
   CanaryRoute: CanaryRoute,
+  DifficultyRoute: DifficultyRoute,
   ManifestoRoute: ManifestoRoute,
   PatchRoute: PatchRoute,
   PrivacyRoute: PrivacyRoute,

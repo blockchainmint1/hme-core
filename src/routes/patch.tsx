@@ -372,6 +372,18 @@ vSeeds.emplace_back("node-txc.honest.money");`}</Code>
             nodes, which is exactly the set that matters for activation coordination.
           </p>
         </Step>
-      </div>    </div>
+
+        <Step n="09" title="Also in v0.26.0 — smoother difficulty">
+          <p>
+            The next update also fixes the 2-hour difficulty seesaw: difficulty will adjust every
+            block instead of every 40.{" "}
+            <Link to="/difficulty" className="text-brass hover:text-foreground">
+              Simulation, patch and test steps
+            </Link>
+            .
+          </p>
+        </Step>
+      </div>
+    </div>
   );
 }
