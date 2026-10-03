@@ -24,8 +24,9 @@
 - [ ] Check whether 100.26.246.45 / 3.81.34.55 are in the AWS account; consider survey from node2/node3
 
 - [ ] v0.26.1: activation block 363,700 (STM + LWMA) baked in, ~Oct 5 2026 ~16:30 UTC
-  - [x] Activation heights set on node-omni working copy (chainparams.cpp nLwmaHeight, rules.cpp MSC_SEND_TO_MANY_BLOCK)
-  - [ ] configure.ac revision: file already reads 2, sed missed it — user setting to 1, verifying diff before push
-  - [ ] commit/push master, tag v0.26.1, create GitHub release
+  - [x] Activation heights (363700) + revision 2->1 pushed to master as de8e71c, tag v0.26.1, GitHub release created (2026-10-03)
+  - [x] Missing comma in mainnet checkpoint list found — v0.26.1 as tagged cannot build; fix applied on node-omni working copy
+  - [ ] Verify local build succeeds on the fixed code, then commit + push master
+  - [ ] Move tag v0.26.1 onto the fixed commit (delete tag, re-tag, push), re-create GitHub release
   - [ ] build normal + mining zips on node-omni, attach to release
   - [ ] upgrade owned nodes 1-3 + explorer/mempool/tokens; pool last with mining check
