@@ -21,6 +21,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VersionsRouteImport } from './routes/versions'
+import { Route as CodeIndexRouteImport } from './routes/code/index'
+import { Route as CodeCheckpointSecurityRouteImport } from './routes/code/checkpoint-security'
 import { Route as CodeDifficultyRouteImport } from './routes/code/difficulty'
 import { Route as CodeSendToManyRouteImport } from './routes/code/send-to-many'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
@@ -95,6 +97,16 @@ const TermsRoute = TermsRouteImport.update({
 const VersionsRoute = VersionsRouteImport.update({
   id: '/versions',
   path: '/versions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeIndexRoute = CodeIndexRouteImport.update({
+  id: '/code/',
+  path: '/code/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeCheckpointSecurityRoute = CodeCheckpointSecurityRouteImport.update({
+  id: '/code/checkpoint-security',
+  path: '/code/checkpoint-security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CodeDifficultyRoute = CodeDifficultyRouteImport.update({
@@ -187,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
+  '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -195,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
+  '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
@@ -215,6 +229,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
+  '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -223,6 +238,7 @@ export interface FileRoutesByTo {
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
+  '/code': typeof CodeIndexRoute
   '/monitor': typeof MonitorIndexRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
@@ -245,6 +261,7 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
+  '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -253,6 +270,7 @@ export interface FileRoutesById {
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
+  '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
@@ -276,6 +294,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
+    | '/code/checkpoint-security'
     | '/code/difficulty'
     | '/code/send-to-many'
     | '/monitor/chain'
@@ -284,6 +303,7 @@ export interface FileRouteTypes {
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
+    | '/code/'
     | '/monitor/'
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
@@ -304,6 +324,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
+    | '/code/checkpoint-security'
     | '/code/difficulty'
     | '/code/send-to-many'
     | '/monitor/chain'
@@ -312,6 +333,7 @@ export interface FileRouteTypes {
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
+    | '/code'
     | '/monitor'
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
@@ -333,6 +355,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
+    | '/code/checkpoint-security'
     | '/code/difficulty'
     | '/code/send-to-many'
     | '/monitor/chain'
@@ -341,6 +364,7 @@ export interface FileRouteTypes {
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
+    | '/code/'
     | '/monitor/'
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
@@ -363,8 +387,10 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
+  CodeCheckpointSecurityRoute: typeof CodeCheckpointSecurityRoute
   CodeDifficultyRoute: typeof CodeDifficultyRoute
   CodeSendToManyRoute: typeof CodeSendToManyRoute
+  CodeIndexRoute: typeof CodeIndexRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
   ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
@@ -456,6 +482,20 @@ declare module '@tanstack/react-router' {
       path: '/versions'
       fullPath: '/versions'
       preLoaderRoute: typeof VersionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code/': {
+      id: '/code/'
+      path: '/code'
+      fullPath: '/code/'
+      preLoaderRoute: typeof CodeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code/checkpoint-security': {
+      id: '/code/checkpoint-security'
+      path: '/code/checkpoint-security'
+      fullPath: '/code/checkpoint-security'
+      preLoaderRoute: typeof CodeCheckpointSecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/code/difficulty': {
@@ -605,8 +645,10 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
+  CodeCheckpointSecurityRoute: CodeCheckpointSecurityRoute,
   CodeDifficultyRoute: CodeDifficultyRoute,
   CodeSendToManyRoute: CodeSendToManyRoute,
+  CodeIndexRoute: CodeIndexRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
   ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,
