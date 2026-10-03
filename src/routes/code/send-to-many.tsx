@@ -86,10 +86,10 @@ function PatchPage() {
             Download send-to-many.patch
           </a>
           <Link
-            to="/code/send-to-many"
+            to="/canary"
             className="rounded-md border border-border px-4 py-2 text-sm text-foreground hover:bg-card"
           >
-            Technical specification below
+            Node canary
           </Link>
         </div>
 
