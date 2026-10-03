@@ -22,3 +22,5 @@
 - [ ] Pionex: remove public 15739/0.0.0.0/0 rule, upgrade v0.25.1 -> v0.25.2 at quiet time
 - [ ] Watch for first TXC block stamped /honest.money/; confirm stratum picked up coinbase change
 - [ ] Check whether 100.26.246.45 / 3.81.34.55 are in the AWS account; consider survey from node2/node3
+
+- [ ] v0.26.1: activation block 363,700 (STM + LWMA) baked in, ~Oct 5 2026 ~16:30 UTC; then build normal+mining zips, upgrade owned nodes, pool last
