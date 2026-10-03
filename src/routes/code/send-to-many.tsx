@@ -62,8 +62,8 @@ function PatchPage() {
   return (
     <div>
       <div className="mx-auto max-w-3xl px-6 py-16">
-        <Link to="/" className="text-mono-label text-brass hover:text-foreground">
-          ← TXC Core
+        <Link to="/code" className="text-mono-label text-brass hover:text-foreground">
+          ← Code & releases
         </Link>
 
         <h1 className="mt-8 text-3xl font-semibold text-foreground">
@@ -86,12 +86,30 @@ function PatchPage() {
             Download send-to-many.patch
           </a>
           <Link
-            to="/backport"
+            to="/code/send-to-many"
             className="rounded-md border border-border px-4 py-2 text-sm text-foreground hover:bg-card"
           >
-            Read the spec
+            Technical specification below
           </Link>
         </div>
+
+        <section className="mt-12 border-t border-border py-10">
+          <p className="text-mono-label text-primary">Why this is a backport</p>
+          <h2 className="mt-3 text-xl font-semibold text-foreground">New Omni capability, preserved modern core</h2>
+          <div className="mt-4 space-y-4 text-sm leading-7 text-muted-foreground">
+            <p>
+              Send To Many comes from Omni Core v0.12.0.1, which sits on an older Bitcoin Core
+              base. TEXITcoin already runs on the newer 0.25.2 base, so replacing the whole Omni
+              tree would move the project backwards. Instead, we carried transaction type 7 into
+              the current tree and adapted its parser and wallet builder to TEXITcoin.
+            </p>
+            <p>
+              The full file-by-file technical specification remains in the repository at
+              <code className="ml-1 text-brass">docs/send-to-many-backport.md</code>. This page is
+              the working guide: design, patch, build, proof, and rollout in one place.
+            </p>
+          </div>
+        </section>
 
         <Step n="00" title="Prep the box — node-omni.texitcoin.org">
           <p>
@@ -377,7 +395,7 @@ vSeeds.emplace_back("node-txc.honest.money");`}</Code>
           <p>
             The next update also fixes the 2-hour difficulty seesaw: difficulty will adjust every
             block instead of every 40.{" "}
-            <Link to="/difficulty" className="text-brass hover:text-foreground">
+            <Link to="/code/difficulty" className="text-brass hover:text-foreground">
               Simulation, patch and test steps
             </Link>
             .

@@ -134,8 +134,8 @@ function DifficultyPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
-      <Link to="/patch" className="text-mono-label text-brass hover:text-foreground">
-        ← Patch & build guide
+      <Link to="/code" className="text-mono-label text-brass hover:text-foreground">
+        ← Code & releases
       </Link>
       <h1 className="mt-8 text-3xl font-semibold text-foreground">
         Smoother difficulty — ending the 2-hour seesaw
@@ -265,7 +265,7 @@ for H in 140 149 150 151 160 200 250; do echo "block $H: $($CLI getblockheader $
         </p>
         <p>
           The regtest node was restarted, so re-run the Send To Many test on the{" "}
-          <Link to="/patch" className="text-brass hover:text-foreground">
+          <Link to="/code/send-to-many" className="text-brass hover:text-foreground">
             patch page
           </Link>{" "}
           too. Both features must work in the same build.
