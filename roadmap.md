@@ -9,7 +9,7 @@
 ## In progress
 - [x] PR #3 merged into master (merge commit d393acd, 2026-10-03) — all 3 features in the record
 - [x] Mainnet checkpoint 362494 added + regtest test entry dropped, pushed directly to master as 34283d2 (verified live on GitHub 2026-10-03)
-- [ ] Delete + recreate the v0.26.0 release/tag on the fixed master (first release went out pointing at code with only the regtest test checkpoint, no binaries published, nobody built from it)
+- [x] v0.26.0 release/tag recreated — tag now points at 34283d2 (checkpoint commit), verified 2026-10-03. No binaries attached yet.
 
 ## Blocked / later
 - [ ] Test yiimp per-block difficulty on testnet before pool upgrade (pool project rule)
