@@ -48,7 +48,7 @@ function CheckpointSecurityPage() {
       <div className="mt-8 grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3">
         <div className="bg-card p-5"><p className="text-mono-label text-muted-foreground">Reward theft</p><p className="mt-2 font-display text-2xl text-up">blocked</p></div>
         <div className="bg-card p-5"><p className="text-mono-label text-muted-foreground">Recent reorg</p><p className="mt-2 font-display text-2xl text-warn">possible</p></div>
-        <div className="bg-card p-5"><p className="text-mono-label text-muted-foreground">Checkpoint patch</p><p className="mt-2 font-display text-2xl text-primary">proposed</p></div>
+        <div className="bg-card p-5"><p className="text-mono-label text-muted-foreground">Checkpoint patch</p><p className="mt-2 font-display text-2xl text-up">tested ✓</p></div>
       </div>
 
       <Section number="01" title="A modified reward rule cannot steal the coins">
@@ -116,6 +116,27 @@ function CheckpointSecurityPage() {
           chosen height and hash with the release notes, and keep exchange confirmation requirements
           unchanged. Checkpoints reduce the blast radius; they do not make majority-hash attacks
           impossible.
+        </p>
+      </Section>
+
+      <Section number="06" title="Regtest result — October 3, 2026">
+        <p>
+          Verified on node-omni using the combined build that also carries Send To Many and the
+          smoother difficulty rule. A checkpoint was added at test-chain block 20, the node was
+          restarted on the patched binary, and a rewrite of history below the checkpoint was
+          attempted.
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>The patched node restarted and accepted the existing 104-block chain unchanged.</li>
+          <li>
+            The rewrite attempt was refused: <code className="text-foreground">bad-fork-prior-to-checkpoint</code> —
+            “forked chain older than last checkpoint (height 15)”.
+          </li>
+          <li>No new blocks could be mined on the rewritten branch; the canonical chain was restored intact.</li>
+        </ul>
+        <p>
+          Conclusion: the existing checkpoint mechanism works as designed. The v0.26.0 change is only
+          a new entry in the checkpoint table — no new consensus logic is required.
         </p>
       </Section>
 
