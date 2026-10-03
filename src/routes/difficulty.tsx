@@ -285,7 +285,7 @@ for H in 140 149 150 151 160 200 250; do echo "block $H: $($CLI getblockheader $
             Pick the block only after the peer survey shows the network has upgraded, and announce
             it at least 2 weeks ahead.
           </li>
-          <li>ISK uses the same code, so the same patch applies there, at its own block.</li>
+          <li>ISK is built from the same code, so the same patch should apply. We will confirm that before choosing its own switch-over block.</li>
         </ul>
       </Step>
     </div>
