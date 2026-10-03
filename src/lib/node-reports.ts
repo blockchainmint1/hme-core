@@ -101,11 +101,6 @@ export const KNOWN_NODES: Record<
     ip: "157.230.248.194",
     hardcoded: true,
   },
-  "node-omni.texitcoin.org": {
-    label: "node-omni.texitcoin.org",
-    role: "Send To Many test box",
-    ip: "52.55.22.141",
-  },
   "node-mempool.texitcoin.org": {
     label: "node-mempool.texitcoin.org",
     role: "Mempool viewer / full node",
@@ -117,12 +112,6 @@ export const KNOWN_NODES: Record<
     role: "Mining pool (yiimp) / full node",
     ip: "100.51.160.163",
     aliases: ["node-pool", "pool.texitcoin.org"],
-  },
-  "rpc.zerochill.com": {
-    label: "rpc.zerochill.com",
-    role: "ZCU public RPC (geth + nginx)",
-    ip: "34.203.169.66",
-    aliases: ["zcu-rpc", "ip-10-7-3-195"],
   },
 };
 
