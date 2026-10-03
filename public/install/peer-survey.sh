@@ -49,7 +49,9 @@ fi
 
 # --- find the running node: who owns it, where its data + settings live ------
 OWNER=""; DATADIR="${TXC_DATADIR:-}"; CONF="${TXC_CONF:-}"
-PSLINE="$(ps -eo user:32=,args= 2>/dev/null | grep -E '[t]exitcoind( |$)' | head -n1 || true)"
+NODEPID="$(pgrep -x texitcoind 2>/dev/null | head -n1 || true)"
+PSLINE=""
+[ -n "$NODEPID" ] && PSLINE="$(ps -o user:32=,args= -p "$NODEPID" 2>/dev/null | sed 's/  */ /g' || true)"
 if [ -n "$PSLINE" ]; then
   OWNER="$(echo "$PSLINE" | awk '{print $1}')"
   [ -z "$DATADIR" ] && DATADIR="$(echo "$PSLINE" | grep -oE -- '-datadir=[^ ]+' | head -n1 | cut -d= -f2-)"
