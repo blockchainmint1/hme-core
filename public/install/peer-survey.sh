@@ -19,13 +19,16 @@
 # VERSION LOG
 #   v1  2026-09-19  Initial release: connected-peer table, sampled crawl of
 #                   known addresses, Omni-aware classification, saved report.
+#   v2  2026-10-03  Finds the node on its own: reads the running texitcoind's
+#                   user, -datadir and -conf, falls back to the standard
+#                   install paths (/var/lib/texitcoin etc.), and talks to the
+#                   node as its owner. Works the same from root, ubuntu, or
+#                   the texitcoin user. Report file is actually written now.
 # ---------------------------------------------------------------------------
-PEER_SURVEY_VERSION="v1"
+PEER_SURVEY_VERSION="v2"
 set -uo pipefail
 
 SAMPLE="${1:-100}"
-DATADIR="${TXC_DATADIR:-$HOME/.texitcoin}"
-REPORT="$HOME/peer-survey-$(date -u +%Y%m%d-%H%M%S).txt"
 RAW="$(mktemp)"
 trap 'rm -f "$RAW"' EXIT
 
@@ -35,15 +38,56 @@ head_() { echo ""; echo "== $* =================================================
 
 # --- locate the CLI ----------------------------------------------------------
 CLI=""
-for d in "$HOME/texitcoin/src" /usr/local/bin /usr/bin "$HOME/texitcoin"; do
+for d in /usr/local/bin /usr/bin "$HOME/texitcoin/src" "$HOME/texitcoin" /home/ubuntu/texitcoin/src /root/texitcoin/src; do
   [ -z "$CLI" ] && [ -x "$d/texitcoin-cli" ] && CLI="$d/texitcoin-cli"
 done
+[ -z "$CLI" ] && CLI="$(command -v texitcoin-cli 2>/dev/null || true)"
 if [ -z "$CLI" ]; then
-  echo "texitcoin-cli not found -- run this on the node box (expected in ~/texitcoin/src)"
+  echo "texitcoin-cli not found -- run this on the node box"
   exit 1
 fi
 
-rpc() { "$CLI" -datadir="$DATADIR" "$@" 2>/dev/null; }
+# --- find the running node: who owns it, where its data + settings live ------
+OWNER=""; DATADIR="${TXC_DATADIR:-}"; CONF="${TXC_CONF:-}"
+PSLINE="$(ps -eo user:32=,args= 2>/dev/null | grep -E '[t]exitcoind( |$)' | head -n1 || true)"
+if [ -n "$PSLINE" ]; then
+  OWNER="$(echo "$PSLINE" | awk '{print $1}')"
+  [ -z "$DATADIR" ] && DATADIR="$(echo "$PSLINE" | grep -oE -- '-datadir=[^ ]+' | head -n1 | cut -d= -f2-)"
+  [ -z "$CONF" ]    && CONF="$(echo "$PSLINE" | grep -oE -- '-conf=[^ ]+' | head -n1 | cut -d= -f2-)"
+fi
+if [ -z "$DATADIR" ]; then
+  OWNER_HOME=""
+  [ -n "$OWNER" ] && OWNER_HOME="$(getent passwd "$OWNER" | cut -d: -f6)"
+  for d in /var/lib/texitcoin /var/lib/texitcoind ${OWNER_HOME:+$OWNER_HOME/.texitcoin} "$HOME/.texitcoin" /home/ubuntu/.texitcoin /root/.texitcoin; do
+    [ -d "$d" ] && DATADIR="$d" && break
+  done
+fi
+if [ -z "$CONF" ]; then
+  for f in "$DATADIR/texitcoin.conf" /etc/texitcoin/texitcoin.conf /var/lib/texitcoin/texitcoin.conf; do
+    [ -f "$f" ] && CONF="$f" && break
+  done
+fi
+
+ARGS=()
+[ -n "$DATADIR" ] && ARGS+=("-datadir=$DATADIR")
+[ -n "$CONF" ]    && ARGS+=("-conf=$CONF")
+
+# Talk to the node as whoever owns it (so the cookie / conf are readable).
+AS=()
+ME="$(id -un)"
+if [ -n "$OWNER" ] && [ "$OWNER" != "$ME" ]; then
+  if [ "$(id -u)" -eq 0 ]; then AS=(runuser -u "$OWNER" --)
+  elif sudo -n true 2>/dev/null; then AS=(sudo -n -u "$OWNER")
+  fi
+fi
+
+rpc() { "${AS[@]}" "$CLI" "${ARGS[@]}" "$@" 2>/dev/null; }
+
+# --- report file: somewhere we can always write -------------------------------
+REPORT_DIR="$HOME"
+[ -w "$REPORT_DIR" ] || REPORT_DIR="/tmp"
+REPORT="$REPORT_DIR/peer-survey-$(date -u +%Y%m%d-%H%M%S).txt"
+exec > >(tee -a "$REPORT") 2>&1
 
 # subver_of <ip>  -> the subversion string of a currently connected peer, or ""
 subver_of() {
