@@ -281,9 +281,9 @@ echo "$PROP" > ~/regtest-prop.txt`}</Code>
 CLI="./src/texitcoin-cli -regtest -datadir=$HOME/txc-regtest"
 FROM=$(cat ~/regtest-from.txt)
 PROP=$(cat ~/regtest-prop.txt)
-A=$($CLI getnewaddress "receiver-a")
-B=$($CLI getnewaddress "receiver-b")
-C=$($CLI getnewaddress "receiver-c")
+A=$($CLI getnewaddress "receiver-a" "legacy")
+B=$($CLI getnewaddress "receiver-b" "legacy")
+C=$($CLI getnewaddress "receiver-c" "legacy")
 $CLI omni_sendtomany "$FROM" "$PROP" \\
   '[{"address":"'$A'","amount":"100"},{"address":"'$B'","amount":"50"},{"address":"'$C'","amount":"25"}]'
 $CLI generatetoaddress 1 "$FROM"
@@ -301,6 +301,15 @@ $CLI omni_getbalance "$C" "$PROP"`}</Code>
             Mainnet rejects type 7 with <code>-86022</code> until you deliberately
             broadcast{" "}
             <code>omni_sendactivation &lt;addr&gt; 19 &lt;block&gt; &lt;minclientver&gt;</code>.
+          </p>
+          <p>
+            <strong className="text-foreground">Verified 2026-10-03</strong> on node-omni
+            with the combined Send To Many + LWMA build: receivers 100 / 50 / 25, sender
+            999,825 of 1,000,000. One caveat found in testing: receivers must be{" "}
+            <strong>legacy</strong> addresses — the bulk-send encoder cannot yet read the
+            newer default address type, so the wallet call above passes{" "}
+            <code>"legacy"</code> explicitly. Decide before mainnet whether type 7 needs
+            to support the newer address type too.
           </p>
         </Step>
 
