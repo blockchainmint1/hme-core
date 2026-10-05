@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { randomBytes } from "node:crypto";
 
-// One-time file relay: a build box pushes an artifact here with a shared token,
-// the file lands in a private bucket, and the response carries a short-lived
-// signed URL that the target box can pull with plain curl. Nothing is public
-// and nothing is kept after cleanup.
+// One-time file relay for boxes that can only be reached from a browser terminal.
+// A build box pushes an artifact here with a shared token, it lands in a private
+// bucket, and the target box pulls it back with the same token - the endpoint
+// hands out a short-lived signed link, so nothing is ever public and nothing
+// stays behind after cleanup.
 
 const BUCKET = "build-relay";
 const MAX_BYTES = 300 * 1024 * 1024;
@@ -12,7 +13,7 @@ const LINK_TTL_SECONDS = 3 * 60 * 60;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, x-relay-token",
   "Access-Control-Max-Age": "86400",
 } as const;
@@ -21,6 +22,12 @@ const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json", ...CORS },
+  });
+
+const text = (body: string, status = 200) =>
+  new Response(`${body}\n`, {
+    status,
+    headers: { "Content-Type": "text/plain; charset=utf-8", ...CORS },
   });
 
 const authorized = (request: Request) => {
@@ -51,7 +58,7 @@ const receive = async (request: Request) => {
   }
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const path = `${Date.now()}-${randomBytes(8).toString("hex")}/${name}`;
+  const path = `${Date.now()}-${randomBytes(8).toString("hex")}-${name}`;
 
   const upload = await supabaseAdmin.storage.from(BUCKET).upload(path, buffer, {
     contentType: "application/octet-stream",
@@ -75,10 +82,48 @@ const receive = async (request: Request) => {
   });
 };
 
+// Hand out a fresh link for the newest stored artifact (optionally narrowed by name).
+const issue = async ({ request }: { request: Request }) => {
+  if (!authorized(request)) return text("unauthorized", 401);
+
+  const wanted = new URL(request.url).searchParams.get("name");
+  const wantJson = new URL(request.url).searchParams.get("format") === "json";
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const listed = await supabaseAdmin.storage.from(BUCKET).list("", { limit: 1000 });
+  if (listed.error) return json({ error: listed.error.message }, 500);
+
+  let files = (listed.data ?? []).filter((entry) =>
+    typeof entry.name === "string" && !entry.name.endsWith("/"),
+  );
+  if (wanted) files = files.filter((entry) => entry.name.endsWith(`-${safeName(wanted)}`));
+  if (files.length === 0) return text("no artifacts stored", 404);
+
+  files.sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")));
+  const newest = files[0];
+
+  const signed = await supabaseAdmin.storage
+    .from(BUCKET)
+    .createSignedUrl(newest.name, LINK_TTL_SECONDS);
+  if (signed.error || !signed.data) {
+    return json({ error: signed.error?.message ?? "could not sign link" }, 500);
+  }
+
+  if (wantJson) {
+    return json({
+      path: newest.name,
+      download_url: signed.data.signedUrl,
+      expires_in: LINK_TTL_SECONDS,
+    });
+  }
+  return text(signed.data.signedUrl);
+};
+
 export const Route = createFileRoute("/api/public/relay")({
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
+      GET: issue,
       POST: async ({ request }) => receive(request),
       PUT: async ({ request }) => receive(request),
       DELETE: async ({ request }) => {
