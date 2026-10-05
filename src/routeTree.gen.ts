@@ -33,6 +33,7 @@ import { Route as MonitorMiningRouteImport } from './routes/monitor/mining'
 import { Route as MonitorNodesRouteImport } from './routes/monitor/nodes'
 import { Route as MonitorPayoutsRouteImport } from './routes/monitor/payouts'
 import { Route as MonitorReportsRouteImport } from './routes/monitor/reports'
+import { Route as ApiPublicRelayRouteImport } from './routes/api/public/relay'
 import { Route as MonitorNodeKeyRouteImport } from './routes/monitor/node.$key'
 import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
@@ -160,6 +161,11 @@ const MonitorReportsRoute = MonitorReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => MonitorRouteRoute,
 } as any)
+const ApiPublicRelayRoute = ApiPublicRelayRouteImport.update({
+  id: '/api/public/relay',
+  path: '/api/public/relay',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MonitorNodeKeyRoute = MonitorNodeKeyRouteImport.update({
   id: '/node/$key',
   path: '/node/$key',
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/monitor/reports': typeof MonitorReportsRoute
   '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
+  '/api/public/relay': typeof ApiPublicRelayRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/monitor/reports': typeof MonitorReportsRoute
   '/code': typeof CodeIndexRoute
   '/monitor': typeof MonitorIndexRoute
+  '/api/public/relay': typeof ApiPublicRelayRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
@@ -280,6 +288,7 @@ export interface FileRoutesById {
   '/monitor/reports': typeof MonitorReportsRoute
   '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
+  '/api/public/relay': typeof ApiPublicRelayRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
@@ -314,6 +323,7 @@ export interface FileRouteTypes {
     | '/monitor/reports'
     | '/code/'
     | '/monitor/'
+    | '/api/public/relay'
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
@@ -344,6 +354,7 @@ export interface FileRouteTypes {
     | '/monitor/reports'
     | '/code'
     | '/monitor'
+    | '/api/public/relay'
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
@@ -376,6 +387,7 @@ export interface FileRouteTypes {
     | '/monitor/reports'
     | '/code/'
     | '/monitor/'
+    | '/api/public/relay'
     | '/monitor/node/$key'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
@@ -398,6 +410,7 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
+  ApiPublicRelayRoute: typeof ApiPublicRelayRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
   ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
@@ -575,6 +588,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MonitorReportsRouteImport
       parentRoute: typeof MonitorRouteRoute
     }
+    '/api/public/relay': {
+      id: '/api/public/relay'
+      path: '/api/public/relay'
+      fullPath: '/api/public/relay'
+      preLoaderRoute: typeof ApiPublicRelayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/monitor/node/$key': {
       id: '/monitor/node/$key'
       path: '/node/$key'
@@ -678,6 +698,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
+  ApiPublicRelayRoute: ApiPublicRelayRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
   ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,
