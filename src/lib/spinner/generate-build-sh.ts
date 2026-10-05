@@ -123,7 +123,7 @@ ln -sfn "$BUILD_LOG" "$LOG_DIR/latest.log"
 ln -sfn "$RESOURCE_LOG" "$LOG_DIR/latest-resources.log"
 
 _script_source="\${BASH_SOURCE[0]:-$0}"
-SCRIPT_PATH="$(readlink -f "$SCRIPT_PATH" 2>/dev/null || realpath "$SCRIPT_PATH" 2>/dev/null || echo "$SCRIPT_PATH")"
+SCRIPT_PATH="$(readlink -f "$_script_source" 2>/dev/null || realpath "$_script_source" 2>/dev/null || echo "$_script_source")"
 _can_reexec=1
 if [[ ! -f "$SCRIPT_PATH" || ! -r "$SCRIPT_PATH" ]]; then
   _can_reexec=0
