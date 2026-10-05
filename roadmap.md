@@ -11,7 +11,7 @@
 - [x] Mining-capable build stays private — never on GitHub
 
 ## In progress
-- [ ] Rebuild the v0.26.1 download on a real Ubuntu 22.04 box so partners on 22.04 can use it (build running on the new 22.04 box; check `systemctl is-active txcbuild`, then upload to the release)
+- [x] Public downloads rebuilt clean on real Ubuntu 22.04 and 24.04 boxes and uploaded to the v0.26.1 release — both verified by hash, no "-dirty"
 - [ ] node-mempool firewall: 50001 (unencrypted wallet-server) is still open to the world — delete it, keep 50002
 
 ## Must happen before block 364,100
@@ -29,4 +29,4 @@
 - [ ] Tor hidden-service node after launch (all three domains + six boxes sit on AWS)
 - [ ] Decide node-omni's fate: run a real node on it or leave it build-box only (it currently shows red on the Monitor)
 - [ ] Revoke the GitHub token pasted into chat earlier
-- [ ] Delete the temporary build droplets once the 22.04 download is live
+- [ ] Delete the temporary build droplets now that both downloads are live (omni box is still needed as a build box — decide before deleting anything)
