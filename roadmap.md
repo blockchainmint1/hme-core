@@ -1,32 +1,28 @@
-# v0.26.0 Rollout
+# v0.26.1 Rollout
 
 ## Done
-- [x] Send To Many proven on regtest (branch feature/send-to-many, commit 0d78229, pushed to GitHub 2026-09-19)
-- [x] LWMA-1 patch proven on regtest (node-omni, heights 140-200 bits timeline)
-- [x] Checkpoint enforcement proven on regtest (bad-fork-prior-to-checkpoint, healed via reconsiderblock)
-- [x] Pool box back on v0.25.2 self-built mining binary, mining restored
+- [x] Send To Many, LWMA-1, mainnet checkpoint 362494 all merged into master
+- [x] v0.26.1 tagged (buildable code), GitHub release has the correct download: txc-amd-ubuntu22-v0.26.1.zip, 4 binaries in archive/artifacts/usr/local/bin/, sha256 85b8b033…bed63d
+- [x] Go-live block picked: 364,100 (~Oct 6 ~16:30 UTC) — STM + LWMA both switch on there
+- [x] Owned nodes on v0.26.1: node1, node2, node3 (Helsinki), node-txc (main RPC, OS raised to 24.04), node-mempool, Pionex box
+- [x] Reporting agent refreshed on node-txc, node-mempool, node3 — all report "bulk send: true", verdict ok
+- [x] Pionex box rebuilt clean: locked to Pionex's four IPs, RPC behind HTTPS (node1-pionex.texitcoin.org), reporting to Monitor
+- [x] mempool box firewall: 3389 rule deleted (nothing listened on it)
+- [x] Mining-capable build stays private — never on GitHub
 
 ## In progress
-- [x] PR #3 merged into master (merge commit d393acd, 2026-10-03) — all 3 features in the record
-- [x] Mainnet checkpoint 362494 added + regtest test entry dropped, pushed directly to master as 34283d2 (verified live on GitHub 2026-10-03)
-- [x] v0.26.0 release/tag recreated — tag now points at 34283d2 (checkpoint commit), verified 2026-10-03. No binaries attached yet.
+- [ ] Rebuild the v0.26.1 download on a real Ubuntu 22.04 box so partners on 22.04 can use it (build running on the new 22.04 box; check `systemctl is-active txcbuild`, then upload to the release)
+- [ ] node-mempool firewall: 50001 (unencrypted wallet-server) is still open to the world — delete it, keep 50002
 
-## Blocked / later
-- [ ] Test yiimp per-block difficulty on testnet before pool upgrade (pool project rule)
-- [ ] Upgrade quiet nodes (node1, node2, node3, node-txc, node-mempool) after release exists
-- [ ] Upgrade pool last at a quiet time, MINING_REQUIRED=1 canary gate
-- [ ] Contact 6 outside operators, pick real activation heights (placeholder 999999999 until then)
-- [ ] Message to TEXITcoin developer: broken v0.25.2 download (no mining RPCs) + request separate mining-ready v0.26.0 download
-- [ ] Decide: type 7 support for newer address type (only legacy receivers work today)
-- [ ] Pool daemon auto-restart (systemd unit); rotate node1 install-paste RPC password
-- [ ] Pionex: remove public 15739/0.0.0.0/0 rule, upgrade v0.25.1 -> v0.25.2 at quiet time
-- [ ] Watch for first TXC block stamped /honest.money/; confirm stratum picked up coinbase change
-- [ ] Check whether 100.26.246.45 / 3.81.34.55 are in the AWS account; consider survey from node2/node3
+## Must happen before block 364,100
+- [ ] Build the private mining-capable v0.26.1 on Ubuntu 22.04 (the pool box is 22.04; the 24.04 mining build will not run there)
+- [ ] Run a v0.26.1 node on 22.04 and use it as the pool's test RPC before touching the pool box
+- [ ] Upgrade the pool box last, with the MINING_REQUIRED=1 canary first; swap the node program only, never the mining software
+- [ ] node-pool is still v0.25.2 (agent reports "bulk send: false", verdict warn) — it must be on v0.26.1 or it forks away at 364,100
 
-- [ ] v0.26.1: activation block 363,700 (STM + LWMA) baked in, ~Oct 5 2026 ~16:30 UTC
-  - [x] Activation heights (363700) + revision 2->1 pushed to master as de8e71c, tag v0.26.1, GitHub release created (2026-10-03)
-  - [x] Missing comma in mainnet checkpoint list found — v0.26.1 as tagged cannot build; fix applied on node-omni working copy
-  - [ ] Verify local build succeeds on the fixed code, then commit + push master
-  - [ ] Move tag v0.26.1 onto the fixed commit (delete tag, re-tag, push), re-create GitHub release
-  - [ ] build normal + mining zips on node-omni, attach to release
-  - [ ] upgrade owned nodes 1-3 + explorer/mempool/tokens; pool last with mining check
+## Later / housekeeping
+- [ ] Backup RPC at a 4th provider (OVH Toronto or Paris) + Caddy HTTPS, then wire site failover into it
+- [ ] Tor hidden-service node after launch (all three domains + six boxes sit on AWS)
+- [ ] Decide node-omni's fate: run a real node on it or leave it build-box only (it currently shows red on the Monitor)
+- [ ] Revoke the GitHub token pasted into chat earlier
+- [ ] Delete the temporary build droplets once the 22.04 download is live
