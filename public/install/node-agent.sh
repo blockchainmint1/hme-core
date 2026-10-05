@@ -229,10 +229,12 @@ collect() {
   # -32601 / "unknown command"; a connection or auth failure returns neither.
   STM=false
   if [ -n "$CLI" ]; then
-    STMPROBE="$( "$CLI" "${ARGS[@]}" omni_createpayload_sendtomany 2>&1 | head -3 )"
+    STMPROBE="$( "$CLI" "${ARGS[@]}" omni_createpayload_sendtomany 2>&1 | head -5 )"
     if echo "$STMPROBE" | grep -q -- '-32602' \
        || { echo "$STMPROBE" | grep -qi 'omni_createpayload_sendtomany' \
-            && echo "$STMPROBE" | grep -qi 'argument'; }; then
+            && echo "$STMPROBE" | grep -qi 'argument'; } \
+       || { echo "$STMPROBE" | grep -q -- 'error code: -1' \
+            && echo "$STMPROBE" | grep -qi 'send-to-many'; }; then
       if ! echo "$STMPROBE" | grep -qi 'unknown command\|method not found\|code":-32601'; then
         STM=true
       fi
