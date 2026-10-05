@@ -79,8 +79,8 @@ export const Route = createFileRoute("/api/public/relay")({
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
-      POST: receive,
-      PUT: receive,
+      POST: async ({ request }) => receive(request),
+      PUT: async ({ request }) => receive(request),
       DELETE: async ({ request }) => {
         if (!authorized(request)) return json({ error: "unauthorized" }, 401);
         const path = new URL(request.url).searchParams.get("path");
