@@ -479,7 +479,7 @@ else
   FMT_PKG="libfmt9"
 fi
 apt-get install -y --no-install-recommends \
-  unzip curl ca-certificates jq \
+  unzip curl ca-certificates jq libminiupnpc17 \
   libevent-2.1-7 libevent-pthreads-2.1-7 \$BOOST_PKGS \$FMT_PKG \
   libdb5.3++ libsqlite3-0 libzmq5 libssl3 libstdc++6 libc6
 ldconfig
@@ -549,6 +549,7 @@ install_jammy_compat_libs() {
   fetch_deb "\$pool_base/main/b/boost1.74" "libboost-filesystem1.74.0_" || true
   fetch_deb "\$pool_base/main/b/boost1.74" "libboost-thread1.74.0_" || true
   fetch_deb "\$pool_base/universe/f/fmtlib" "libfmt8_" || true
+  fetch_deb "\$pool_base/main/m/miniupnpc" "libminiupnpc17_" || true
   if (( got == 1 )); then
     dpkg -i "\$tmpdeb"/*.deb >/dev/null 2>&1 || apt-get -f install -y >/dev/null 2>&1 || true
     ldconfig

@@ -78,7 +78,7 @@ export const CHAIN_SPECS: Record<ChainId, ChainSpec> = {
     },
     releaseRepo: "blockchainmint1/texitcoin",
     zipPrefix: "txc-amd",
-    pinnedVersion: "v0.25.2",
+    pinnedVersion: "v0.26.1",
     officialPeers: [
       "node1.texitcoin.org:15740",
       "node2.texitcoin.org:15740",

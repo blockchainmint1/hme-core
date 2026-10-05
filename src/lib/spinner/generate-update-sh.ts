@@ -180,6 +180,21 @@ TMP=\$(mktemp -d); trap 'rm -rf "\$TMP"' EXIT
 curl -fsSL "\$RELEASE_URL" -o "\$TMP/\$ZIP_NAME"
 unzip -q "\$TMP/\$ZIP_NAME" -d "\$TMP/unpacked"
 
+# Verify the NEW binaries' shared libraries BEFORE touching the running
+# daemon — learned the hard way on node3/Hetzner (libminiupnpc17 missing).
+log "Checking new binaries' shared libraries (daemon still running)"
+if ldd "\$TMP/unpacked/archive/artifacts/usr/local/bin/${spec.daemonBin}" | grep -q "not found"; then
+  log "Installing missing runtime libraries"
+  apt-get update -y >/dev/null 2>&1 || true
+  apt-get install -y --no-install-recommends libminiupnpc17 >/dev/null 2>&1 || true
+  ldconfig
+fi
+if ldd "\$TMP/unpacked/archive/artifacts/usr/local/bin/${spec.daemonBin}" | grep -q "not found"; then
+  ldd "\$TMP/unpacked/archive/artifacts/usr/local/bin/${spec.daemonBin}" || true
+  echo "Missing shared libraries; aborting BEFORE stopping the running daemon." >&2
+  exit 1
+fi
+
 SERVICE_WAS_ACTIVE=0
 if systemctl is-active --quiet ${spec.service}; then
   SERVICE_WAS_ACTIVE=1
