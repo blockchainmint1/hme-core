@@ -379,7 +379,7 @@ CONFIGURE_FLAGS=(
 )
 # Public release zips never carry mining RPCs (getblocktemplate etc.).
 # Mining builds are produced privately and never uploaded: run with MINING=1.
-if [[ "${MINING:-0}" == "1" ]]; then
+if [[ "\${MINING:-0}" == "1" ]]; then
   log "MINING=1 — private mining build, NEVER upload this zip"
 else
   CONFIGURE_FLAGS+=(--enable-feature="block-all-mining")
