@@ -334,8 +334,8 @@ fi
 # --- Build deps (Bitcoin-style autotools build) ---------------------------
 log "Installing build dependencies"
 export DEBIAN_FRONTEND=noninteractive
-$SUDO apt-get update -y
-$SUDO apt-get install -y --no-install-recommends \
+$SUDO apt-get -o DPkg::Lock::Timeout=1800 update -y
+$SUDO apt-get -o DPkg::Lock::Timeout=1800 install -y --no-install-recommends \
   build-essential libtool autotools-dev automake pkg-config bsdmainutils \
   python3 git curl ca-certificates zip unzip \
   libssl-dev libevent-dev libboost-dev \
