@@ -15,10 +15,14 @@
 - [ ] node-mempool firewall: 50001 (unencrypted wallet-server) is still open to the world — delete it, keep 50002
 
 ## Must happen before block 364,100
-- [ ] Build the private mining-capable v0.26.1 on Ubuntu 22.04 (the pool box is 22.04; the 24.04 mining build will not run there)
-- [ ] Run a v0.26.1 node on 22.04 and use it as the pool's test RPC before touching the pool box
-- [ ] Upgrade the pool box last, with the MINING_REQUIRED=1 canary first; swap the node program only, never the mining software
-- [ ] node-pool is still v0.25.2 (agent reports "bulk send: false", verdict warn) — it must be on v0.26.1 or it forks away at 364,100
+- [x] Build the private mining-capable v0.26.1 on Ubuntu 22.04 (proven: mined a regtest block; public build refused)
+- [x] Pool box upgraded to v0.26.1 via TXC Pool's txc-swap-0261.sh (getblocktemplate -8 was a false alarm — missing segwit rule in the test call)
+
+## Go-live backup plan (block 364,100)
+- Every upgraded node keeps its old binary at /root/texitcoind-backup-v0.25.2; rollback = stop daemon, copy backup back, start
+- Pool box rollback: TXC Pool's script with `ROLLBACK CONFIRM`
+- Decision rules: partial fork → roll back only forked nodes; pool forks/can't mine → roll back pool FIRST (we control mining, old rules stay the real chain), then other nodes; slow blocks → wait, LWMA self-corrects in hours
+- After 364,100, run node-canary.sh on any node for a 30-second hash-consensus check
 
 ## Later / housekeeping
 - [ ] Backup RPC at a 4th provider (OVH Toronto or Paris) + Caddy HTTPS, then wire site failover into it
