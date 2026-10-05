@@ -445,7 +445,11 @@ if [[ -z "$(ls -A "$ART" 2>/dev/null)" ]]; then
   exit 1
 fi
 
-ZIP_NAME="${zipPrefix}-\${UBUNTU_TAG}-\${RELEASE_TAG}.zip"
+if [[ "\${MINING:-0}" == "1" ]]; then
+  ZIP_NAME="txc-MINING-PRIVATE-amd-\${UBUNTU_TAG}-\${RELEASE_TAG}.zip"
+else
+  ZIP_NAME="${zipPrefix}-\${UBUNTU_TAG}-\${RELEASE_TAG}.zip"
+fi
 mkdir -p "$OUT_DIR"
 (cd "$STAGE" && zip -qr "$OUT_DIR/$ZIP_NAME" archive)
 rm -rf "$STAGE"
