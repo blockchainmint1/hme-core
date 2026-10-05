@@ -107,6 +107,12 @@ export const KNOWN_NODES: Record<
     ip: "98.85.45.100",
     aliases: ["node-mempool", "ip-172-31-31-107", "185.158.133.1"],
   },
+  "node1-pionex.texitcoin.org": {
+    label: "node1-pionex.texitcoin.org",
+    role: "Pionex exchange node / full node",
+    ip: "184.73.142.155",
+    aliases: ["txc-node-01", "54.159.190.116"],
+  },
   "stratum.pool.texitcoin.org": {
     label: "stratum.pool.texitcoin.org",
     role: "Mining pool (yiimp) / full node",
