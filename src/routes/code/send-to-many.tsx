@@ -234,8 +234,8 @@ make -j2`}</Code>
             binary running a private pretend chain — minutes, free, and it runs on the
             same box next to the mainnet node without touching it. Regtest has{" "}
             <code>MSC_SEND_TO_MANY_BLOCK = 0</code>, so type 7 is live from genesis
-            there; mainnet stays gated at <code>999999999</code> until an activation is
-            deliberately broadcast.
+            there. On mainnet, v0.26.1 switches it on at <strong>block 364,100</strong>{" "}
+            (about 6 October 2026, 16:30 UTC).
           </p>
           <p>Start the private chain and its wallet (paste in one go):</p>
           <Code>{`cd ~/texitcoin
