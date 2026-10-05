@@ -266,6 +266,11 @@ cd "$SRC_DIR"
 git fetch --tags --force origin
 git checkout --force "$RELEASE_TAG"
 git clean -fdx
+# Partial clones (--filter=blob:none) leave the index stat-dirty, which makes
+# genbuild.sh stamp the version as "-dirty" even on a pristine tree. Refresh
+# the index so git diff-index sees the real (clean) state.
+git update-index -q --refresh >/dev/null 2>&1 || true
+git status --porcelain >/dev/null 2>&1 || true
 
 # --- Configure + compile --------------------------------------------------
 log "Running autogen"
