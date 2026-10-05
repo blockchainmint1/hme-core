@@ -90,6 +90,14 @@ const issue = async ({ request }: { request: Request }) => {
   const wantJson = new URL(request.url).searchParams.get("format") === "json";
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  // Large files: hand out a direct upload link so the bytes skip this server.
+  if (new URL(request.url).searchParams.get("mode") === "upload") {
+    const path = `${Date.now()}-${randomBytes(8).toString("hex")}-${safeName(wanted)}`;
+    const up = await supabaseAdmin.storage.from(BUCKET).createSignedUploadUrl(path);
+    if (up.error || !up.data) return text(up.error?.message ?? "could not sign upload", 500);
+    return text(up.data.signedUrl);
+  }
   const listed = await supabaseAdmin.storage.from(BUCKET).list("", { limit: 1000 });
   if (listed.error) return json({ error: listed.error.message }, 500);
 
