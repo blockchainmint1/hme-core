@@ -34,17 +34,32 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    tag: "v0.26.1",
+    date: "5 October 2026",
+    state: "current",
+    headline: "Send To Many + smoother difficulty, live at block 364,100",
+    plain: "The first coordinated rules upgrade since v0.25.1. Both new rules switch on at block 364,100 (about 6 October 2026, 16:30 UTC).",
+    changes: [
+      "Send To Many: one Omni token transaction pays many recipients (type 7, feature 19)",
+      "Smoother difficulty: small adjustment every block from the last 60 blocks (LWMA-1), replacing 40-block jumps",
+      "New mainnet checkpoint at block 362,494",
+      "Public downloads for Ubuntu 22.04 and 24.04, with mining switched off; pools use a separate private build",
+      "v0.26.0 was never shipped — a checkpoint typo made it unbuildable, fixed in v0.26.1",
+    ],
+    who: "Every node, before block 364,100. Our fleet (node1, node2, node3, node-txc, node-mempool, Pionex) is already upgraded; the pool box upgrades last with its private mining build.",
+  },
+  {
     tag: "v0.25.2",
     date: "10 June 2026",
-    state: "current",
+    state: "past",
     headline: "Fresh nodes can sync again",
-    plain: "The stable release running across the main fleet today.",
+    plain: "The stable release before v0.26.1.",
     changes: [
       "Fresh nodes can complete the peer handshake and sync from block zero",
       "Node authentication and the root key became optional after block 309,877",
       "Existing synced nodes remained compatible",
     ],
-    who: "Recommended for every node today. The pool and Pionex boxes still need their planned fixes-only update from v0.25.1.",
+    who: "Superseded. Nodes still on v0.25.2 split off the network at block 364,100.",
   },
   {
     tag: "v0.25.1",
@@ -171,25 +186,26 @@ function CodePage() {
         <div className="py-8 pr-0 md:border-r md:border-border md:pr-10">
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-full border border-up/50 px-2.5 py-1 text-mono-label text-up">running now</span>
-            <span className="text-mono-label text-muted-foreground">released 10 June 2026</span>
+            <span className="text-mono-label text-muted-foreground">released 5 October 2026</span>
           </div>
-          <p className="mt-5 font-display text-4xl text-foreground">v0.25.2</p>
-          <p className="mt-2 text-lg text-foreground">The stable network release</p>
+          <p className="mt-5 font-display text-4xl text-foreground">v0.26.1</p>
+          <p className="mt-2 text-lg text-foreground">Bulk payments + smoother difficulty</p>
           <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Fixed fresh-node syncing while preserving the open-network and pool reward rules
-            introduced in v0.25.1. This is the release new nodes should install today.
+            Both new rules switch on together at <strong className="text-foreground">block 364,100</strong>{" "}
+            (expected around 6 October 2026, 16:30 UTC). Every node must run v0.26.1 before
+            then. Builds for Ubuntu 22.04 and 24.04.
           </p>
         </div>
         <div className="border-t border-border py-8 md:border-t-0 md:pl-10">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-primary/50 px-2.5 py-1 text-mono-label text-primary">in development</span>
+            <span className="rounded-full border border-primary/50 px-2.5 py-1 text-mono-label text-primary">on deck</span>
             <span className="text-mono-label text-muted-foreground">activation not scheduled</span>
           </div>
-          <p className="mt-5 font-display text-4xl text-foreground">v0.26.0</p>
-          <p className="mt-2 text-lg text-foreground">The next coordinated upgrade</p>
+          <p className="mt-5 font-display text-4xl text-foreground">v0.27.0</p>
+          <p className="mt-2 text-lg text-foreground">Checkpoint security</p>
           <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Bulk Omni payments and smoother per-block difficulty are being assembled and tested.
-            Checkpoint security is under review. Mainnet heights remain deliberately unset.
+            A limit on deep history rewrites, so a private higher-work fork cannot replace
+            settled blocks. Still in design review; no block chosen.
           </p>
         </div>
       </section>
@@ -197,7 +213,7 @@ function CodePage() {
       <section className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-mono-label text-primary">v0.26.0 work</p>
+            <p className="text-mono-label text-primary">v0.26.1 and next</p>
             <h2 className="mt-2 font-display text-3xl text-foreground">Features and upgrades</h2>
           </div>
           <span className="text-mono-label text-muted-foreground">3 workstreams</span>
@@ -208,31 +224,31 @@ function CodePage() {
             eyebrow="Omni layer 2"
             title="Send To Many"
             description="One Omni transaction can pay many recipients. Read the design, download the patch, build it, and reproduce the regtest proof."
-            status="proven on regtest"
+            status="v0.26.1 · live at block 364,100"
           />
           <FeatureTile
             to="/code/difficulty"
             eyebrow="Proof of work"
             title="Smoother difficulty"
             description="Replace 40-block jumps with a smaller adjustment every block, reducing the pool’s repeated fast-and-slow seesaw."
-            status="patch ready · test next"
+            status="v0.26.1 · live at block 364,100"
           />
           <FeatureTile
             to="/code/checkpoint-security"
             eyebrow="Chain security"
             title="Checkpoint security"
             description="Understand private higher-work forks, what majority hashpower can and cannot do, and the proposed limit on deep history rewrites."
-            status="design review"
+            status="v0.27.0 · design review"
           />
         </div>
       </section>
 
       <section className="mt-20 grid gap-5 md:grid-cols-3">
-        <Answer q="Why is v0.26.0 a minor release?">
+        <Answer q="Why is v0.26 a minor release?">
           <p>It changes rules every validating node must understand identically. That requires a coordinated upgrade, not a routine fixes-only update.</p>
         </Answer>
         <Answer q="When does it activate?">
-          <p>No mainnet activation height has been chosen. The placeholder stays at 999,999,999 until testing and operator coordination are complete.</p>
+          <p>Block 364,100 — expected around 6 October 2026, 16:30 UTC. Send To Many and the new difficulty rule both switch on at that block. Nodes still on v0.25.2 will split off the network there.</p>
         </Answer>
         <Answer q="When is v1.0.0?">
           <p>After the new rules are proven in production, public nodes agree on one release, and no consensus change remains queued behind it.</p>

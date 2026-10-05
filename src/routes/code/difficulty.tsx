@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 
-const title = "Smoother Difficulty (LWMA) — TXC Core v0.26.0";
+const title = "Smoother Difficulty (LWMA) — TXC Core v0.26.1";
 const description =
-  "Why TEXITcoin blocks come in lumps, the per-block difficulty fix planned for v0.26.0, a side-by-side simulation, and copy/paste test steps.";
+  "Why TEXITcoin blocks come in lumps, the per-block difficulty fix shipped in v0.26.1 (live at block 364,100), a simulation, and test steps.";
 
 export const Route = createFileRoute("/code/difficulty")({
   head: () => ({
@@ -141,8 +141,8 @@ function DifficultyPage() {
         Smoother difficulty — ending the 2-hour seesaw
       </h1>
       <p className="mt-3 text-sm leading-7 text-muted-foreground">
-        Planned for <strong className="text-foreground">v0.26.0</strong>, together with Send To
-        Many. Confirmed in the code: TEXITcoin targets 3-minute blocks and recalculates difficulty
+        Shipped in <strong className="text-foreground">v0.26.1</strong>, together with Send To
+        Many — both switch on at <strong className="text-foreground">block 364,100</strong>. Confirmed in the code: TEXITcoin targets 3-minute blocks and recalculates difficulty
         only every 40 blocks, using only those 40. Luck alone makes a 40-block set look 15–20% fast
         or slow, and the chain then corrects fully for that luck. That's the seesaw the pool is
         seeing. The fix recalculates a little every block from the last 60 blocks (LWMA, used by
