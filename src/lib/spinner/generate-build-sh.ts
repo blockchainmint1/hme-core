@@ -371,6 +371,9 @@ CONFIGURE_FLAGS=(
   --without-gui
   --with-incompatible-bdb
   --enable-hardening
+  # Public release zips never carry mining RPCs (getblocktemplate etc.).
+  # Mining builds are produced privately and never uploaded.
+  --enable-feature="block-all-mining"
 )
 if ! ./configure "\${CONFIGURE_FLAGS[@]}"; then
   warn "Configure failed — showing the useful tail of config.log now"

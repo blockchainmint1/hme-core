@@ -1,0 +1,359 @@
+#!/usr/bin/env bash
+# TXC Node-Spinner-Upper — build.sh
+# Builds TEXITcoin (TXC) from source on a fresh Ubuntu 22.04/24.04
+# amd64 box and packages the binaries into a release zip matching the layout
+# install.sh expects (archive/artifacts/usr/local/bin/...).
+#
+# Output: ./txc-amd-ubuntu22-v0.26.1.zip
+#
+# Upload it as a GitHub release asset under https://github.com/blockchainmint1/texitcoin
+# and the existing installer (Tag mode / Install-latest mode) will find it.
+set -euo pipefail
+
+REPO="blockchainmint1/texitcoin"
+RELEASE_TAG="v0.26.1"   # leave blank to build the newest tag in the repo
+SRC_DIR="${SRC_DIR:-$HOME/texitcoin-src}"
+OUT_DIR="${OUT_DIR:-$PWD}"
+# Auto-pick JOBS conservatively. The compile phase can parallelize, but the
+# final links can spike >2GB each; on small boxes, too much -j can OOM-kill
+# sshd/cloud console and boot you off the machine.
+_cpus=$(nproc 2>/dev/null || echo 2)
+_mem_kb=$(awk '/MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 2000000)
+_mem_gb=$(( _mem_kb / 1024 / 1024 ))
+_jobs_by_mem=$(( _mem_gb / 2 ))
+[[ "$_jobs_by_mem" -lt 1 ]] && _jobs_by_mem=1
+_auto_jobs=$_cpus
+[[ "$_jobs_by_mem" -lt "$_cpus" ]] && _auto_jobs=$_jobs_by_mem
+[[ "$_mem_gb" -lt 4 ]] && _auto_jobs=1
+JOBS="${JOBS:-$_auto_jobs}"
+
+log()  { printf "\033[1;36m[txc-build]\033[0m %s\n" "$*"; }
+warn() { printf "\033[1;33m[txc-build]\033[0m %s\n" "$*"; }
+
+LOG_DIR="${LOG_DIR:-$HOME/texitcoin-build-logs}"
+mkdir -p "$LOG_DIR"
+BUILD_LOG="${BUILD_LOG:-$LOG_DIR/txc-build-$(date -u +%Y%m%dT%H%M%SZ).log}"
+RESOURCE_LOG="${RESOURCE_LOG:-$LOG_DIR/txc-resources-$(date -u +%Y%m%dT%H%M%SZ).log}"
+ln -sfn "$BUILD_LOG" "$LOG_DIR/latest.log"
+ln -sfn "$RESOURCE_LOG" "$LOG_DIR/latest-resources.log"
+
+_script_source="${BASH_SOURCE[0]:-$0}"
+SCRIPT_PATH="$(readlink -f "$SCRIPT_PATH" 2>/dev/null || realpath "$SCRIPT_PATH" 2>/dev/null || echo "$SCRIPT_PATH")"
+_can_reexec=1
+if [[ ! -f "$SCRIPT_PATH" || ! -r "$SCRIPT_PATH" ]]; then
+  _can_reexec=0
+fi
+case "$SCRIPT_PATH" in
+  */bash|*/sh|*/env) _can_reexec=0 ;;
+esac
+if [[ "$_can_reexec" == "1" ]] && ! head -n 8 "$SCRIPT_PATH" 2>/dev/null | grep -q 'Node-Spinner-Upper — build.sh'; then
+  _can_reexec=0
+fi
+# Auto-detach by default so an SSH/console disconnect can't kill the build.
+# Opt out with FOREGROUND_BUILD=1 (e.g. when already inside tmux/screen or for debugging).
+_should_detach=1
+[[ "${FOREGROUND_BUILD:-0}" == "1" ]] && _should_detach=0
+[[ "${DETACH_BUILD:-}" == "0" ]] && _should_detach=0
+[[ -n "${TMUX:-}" || -n "${STY:-}" ]] && _should_detach=0
+[[ "${BUILD_DETACHED_CHILD:-0}" == "1" ]] && _should_detach=0
+if [[ "$_should_detach" == "1" && "$_can_reexec" == "1" ]]; then
+  _detach_cmd=(nohup)
+  command -v setsid >/dev/null 2>&1 && _detach_cmd+=(setsid)
+  "${_detach_cmd[@]}" env BUILD_DETACHED_CHILD=1 BUILD_LOG="$BUILD_LOG" RESOURCE_LOG="$RESOURCE_LOG" LOG_DIR="$LOG_DIR" JOBS="$JOBS" SRC_DIR="$SRC_DIR" OUT_DIR="$OUT_DIR" bash "$SCRIPT_PATH" "$@" > /dev/null 2>&1 < /dev/null &
+  _bg_pid=$!
+  disown "$_bg_pid" 2>/dev/null || true
+  echo ""
+  echo "============================================================"
+  echo " TXC build started in background (PID $_bg_pid)"
+  echo " Disconnect-proof: SSH drops will NOT kill the build."
+  echo ""
+  echo " Log dir:       $LOG_DIR"
+  echo ""
+  echo " COPY/PASTE COMMANDS:"
+  echo "   tail -n 200 -f $LOG_DIR/latest.log"
+  echo "   tail -n 200 $BUILD_LOG"
+  echo "   tail -n 120 -f $LOG_DIR/latest-resources.log"
+  echo "   ps -p $_bg_pid -o pid,etime,cmd"
+  echo "   ls -la $LOG_DIR"
+  echo ""
+  echo " Check running: ps -p $_bg_pid -o pid,etime,cmd"
+  echo " To run in foreground instead: FOREGROUND_BUILD=1 bash $SCRIPT_PATH"
+  echo "============================================================"
+  exit 0
+elif [[ "$_should_detach" == "1" ]]; then
+  warn "Auto-detach skipped: this build was not launched from a saved build.sh file."
+  warn "Save/download build.sh first, then run: bash build.sh"
+  warn "Continuing in foreground with logging enabled."
+fi
+
+if [[ "${BUILD_DETACHED_CHILD:-0}" == "1" ]]; then
+  exec >> "$BUILD_LOG" 2>&1
+else
+  exec > >(tee -a "$BUILD_LOG") 2>&1
+fi
+trap '' HUP
+log "Logging to $BUILD_LOG"
+log "Resource snapshots: $RESOURCE_LOG"
+if [[ "${BUILD_DETACHED_CHILD:-0}" != "1" && -z "${TMUX:-}" && -z "${STY:-}" ]]; then
+  warn "Running in FOREGROUND mode — SSH disconnect WILL kill this build."
+  warn "If dropped, reconnect and copy/paste: tail -n 200 $LOG_DIR/latest.log"
+  warn "Current log copy/paste: tail -n 200 $BUILD_LOG"
+fi
+
+MONITOR_PID=""
+dump_diagnostics() {
+  local rc="$1"
+  warn "Build exited with status $rc — collecting diagnostics"
+  log "Last resource snapshots:"
+  tail -n 160 "$RESOURCE_LOG" 2>/dev/null || true
+  log "Recent kernel OOM/crash messages:"
+  (dmesg -T 2>/dev/null || ${SUDO:-} journalctl -k -b --no-pager 2>/dev/null || true)     | grep -Ei 'out of memory|oom|killed process|segfault|cc1plus|collect2|ld|g\+\+|make'     | tail -n 120 || true
+  log "Recent SSH/session messages:"
+  ${SUDO:-} journalctl -u ssh -u sshd -b --no-pager -n 120 2>/dev/null || true
+  log "Full build log: $BUILD_LOG"
+  log "Full resource log: $RESOURCE_LOG"
+}
+start_resource_monitor() {
+  (
+    while true; do
+      {
+        echo ""
+        echo "=== $(date -u '+%Y-%m-%dT%H:%M:%SZ') ==="
+        free -h || true
+        swapon --show || true
+        df -h / "$OUT_DIR" "$SRC_DIR" 2>/dev/null || true
+        ps -eo pid,ppid,%mem,%cpu,rss,stat,comm,args --sort=-rss | head -n 16 || true
+      } >> "$RESOURCE_LOG" 2>&1
+      sleep 30
+    done
+  ) &
+  MONITOR_PID=$!
+}
+on_exit() {
+  local rc=$?
+  if [[ -n "$MONITOR_PID" ]]; then
+    kill "$MONITOR_PID" >/dev/null 2>&1 || true
+    wait "$MONITOR_PID" 2>/dev/null || true
+  fi
+  if [[ "$rc" -ne 0 ]]; then
+    dump_diagnostics "$rc"
+  else
+    log "Build completed successfully. Full log: $BUILD_LOG"
+  fi
+  exit "$rc"
+}
+trap on_exit EXIT
+start_resource_monitor
+
+# --- Preflight ------------------------------------------------------------
+if [[ ! -r /etc/os-release ]]; then
+  echo "Cannot read /etc/os-release — this script targets Ubuntu 22.04/24.04." >&2
+  exit 1
+fi
+# shellcheck disable=SC1091
+. /etc/os-release
+[[ "${ID:-}" == "ubuntu" ]] || { echo "Unsupported distro: ${ID:-unknown}"; exit 1; }
+case "${VERSION_ID:-}" in
+  22.04|24.04) UBUNTU_TAG="ubuntu${VERSION_ID%%.*}";;
+  *) echo "Unsupported Ubuntu version: ${VERSION_ID}"; exit 1;;
+esac
+ARCH="$(dpkg --print-architecture)"
+[[ "$ARCH" == "amd64" ]] || { echo "Unsupported arch: $ARCH (amd64 only)"; exit 1; }
+log "Detected Ubuntu $VERSION_ID / $ARCH — building for $UBUNTU_TAG"
+
+SUDO=""
+if [[ $EUID -ne 0 ]]; then
+  command -v sudo >/dev/null 2>&1 || { echo "Need sudo or run as root."; exit 1; }
+  SUDO="sudo"
+fi
+
+# Prevent accidental overlapping builds from previous failed/disconnected runs.
+# If this trips, check with: ps -eo pid,ppid,cmd | grep -E '(make|g\+\+|ld|texitcoin-src)'
+exec 9>"${TMPDIR:-/tmp}/txc-build.lock"
+flock -n 9 || { echo "Another TXC build appears to still be running. Stop it or wait, then rerun." >&2; exit 1; }
+if [[ -d "$SRC_DIR" ]]; then
+  _stuck_pids=()
+  for _proc in /proc/[0-9]*; do
+    _pid="${_proc##*/}"
+    [[ "$_pid" == "$$" ]] && continue
+    _cwd=$(readlink "$_proc/cwd" 2>/dev/null || true)
+    [[ "$_cwd" == "$SRC_DIR"* ]] && _stuck_pids+=("$_pid")
+  done
+  if [[ "${#_stuck_pids[@]}" -gt 0 ]]; then
+    warn "Found previous build process(es) still running under $SRC_DIR: ${_stuck_pids[*]}"
+    ps -o pid,ppid,stat,cmd -p "$(IFS=,; echo "${_stuck_pids[*]}")" || true
+    echo "Stop those stale jobs first, for example: sudo kill ${_stuck_pids[*]}" >&2
+    exit 1
+  fi
+fi
+
+# --- Ensure swap exists ---------------------------------------------------
+# Linking bitcoind can spike >2GB RAM per job. Without swap, a small VPS will
+# OOM-kill processes — often sshd — and boot you off the box mid-build.
+_swap_kb=$(awk '/SwapTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+_swap_gb=$(( _swap_kb / 1024 / 1024 ))
+_need_swap_gb=4
+if [[ "$_mem_gb" -lt 4 || "$_swap_gb" -lt "$_need_swap_gb" ]]; then
+  log "Ensuring swap is active: ram=${_mem_gb}GB current_swap=${_swap_gb}GB target=${_need_swap_gb}GB"
+  if [[ -f /swapfile && ! -s /swapfile ]]; then
+    warn "Existing /swapfile is empty from a previous failed run — rebuilding it"
+    $SUDO rm -f /swapfile
+  fi
+  if [[ -f /swapfile ]]; then
+    _swapfile_bytes=$(stat -c '%s' /swapfile 2>/dev/null || echo 0)
+    _swapfile_gb=$(( _swapfile_bytes / 1024 / 1024 / 1024 ))
+    if [[ "$_swapfile_gb" -lt "$_need_swap_gb" ]]; then
+      warn "Existing /swapfile is only ${_swapfile_gb}GB — rebuilding it"
+      $SUDO swapoff /swapfile >/dev/null 2>&1 || true
+      $SUDO rm -f /swapfile
+    fi
+  fi
+  if [[ ! -f /swapfile ]]; then
+    $SUDO fallocate -l ${_need_swap_gb}G /swapfile 2>/dev/null \
+      || $SUDO dd if=/dev/zero of=/swapfile bs=1M count=$(( _need_swap_gb * 1024 )) status=progress
+    $SUDO chmod 600 /swapfile
+    $SUDO mkswap /swapfile >/dev/null
+  fi
+  if ! $SUDO swapon /swapfile 2>/dev/null; then
+    warn "Existing /swapfile is not usable — rebuilding it"
+    $SUDO swapoff /swapfile >/dev/null 2>&1 || true
+    $SUDO rm -f /swapfile
+    $SUDO fallocate -l ${_need_swap_gb}G /swapfile 2>/dev/null       || $SUDO dd if=/dev/zero of=/swapfile bs=1M count=$(( _need_swap_gb * 1024 )) status=progress
+    $SUDO chmod 600 /swapfile
+    $SUDO mkswap /swapfile >/dev/null
+    $SUDO swapon /swapfile
+  fi
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' | $SUDO tee -a /etc/fstab >/dev/null
+  $SUDO sysctl -w vm.swappiness=10 >/dev/null || true
+  _swap_kb=$(awk '/SwapTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+  _swap_gb=$(( _swap_kb / 1024 / 1024 ))
+fi
+log "Build resources: cpus=$_cpus ram=${_mem_gb}GB swap=${_swap_gb}GB -> JOBS=$JOBS"
+
+# Make the OOM-killer prefer THIS shell (and its children: make/gcc/ld) over
+# sshd, so a runaway link kills the build, not your session.
+if [[ -w /proc/self/oom_score_adj ]]; then
+  echo 800 > /proc/self/oom_score_adj || true
+fi
+if [[ -n "${SSH_CONNECTION:-}" ]]; then
+  for _p in $(pgrep -u "$(id -u)" sshd 2>/dev/null || true); do
+    if [[ -w "/proc/$_p/oom_score_adj" ]]; then
+      echo -900 > "/proc/$_p/oom_score_adj" 2>/dev/null || true
+    fi
+  done
+fi
+
+# --- Build deps (Bitcoin-style autotools build) ---------------------------
+log "Installing build dependencies"
+export DEBIAN_FRONTEND=noninteractive
+$SUDO apt-get update -y
+$SUDO apt-get install -y --no-install-recommends   build-essential libtool autotools-dev automake pkg-config bsdmainutils   python3 git curl ca-certificates zip unzip   libssl-dev libevent-dev libboost-dev   libboost-system-dev libboost-filesystem-dev libboost-thread-dev   libsqlite3-dev libzmq3-dev libfmt-dev libdb-dev libdb++-dev
+
+# --- Fetch source at tag --------------------------------------------------
+if [[ -z "$RELEASE_TAG" ]]; then
+  log "No tag pinned — resolving newest tag from $REPO"
+  RELEASE_TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/tags?per_page=1" \
+    | grep -m1 '"name"' | sed -E 's/.*"name": *"([^"]+)".*/\1/')
+  [[ -n "$RELEASE_TAG" ]] || { echo "Could not resolve latest tag"; exit 1; }
+fi
+log "Building tag $RELEASE_TAG"
+
+if [[ ! -d "$SRC_DIR/.git" ]]; then
+  log "Cloning $REPO -> $SRC_DIR"
+  git clone --filter=blob:none "https://github.com/$REPO.git" "$SRC_DIR"
+fi
+cd "$SRC_DIR"
+git fetch --tags --force origin
+git checkout --force "$RELEASE_TAG"
+git clean -fdx
+
+# --- Configure + compile --------------------------------------------------
+log "Running autogen"
+./autogen.sh
+log "Configuring (--disable-tests --disable-bench, no GUI)"
+CONFIGURE_FLAGS=(
+  --disable-tests
+  --disable-bench
+  --disable-gui-tests
+  --without-gui
+  --with-incompatible-bdb
+  --enable-hardening
+  # Public release zips never carry mining RPCs (getblocktemplate etc.).
+  # Mining builds are produced privately and never uploaded.
+  --enable-feature="block-all-mining"
+)
+if ! ./configure "${CONFIGURE_FLAGS[@]}"; then
+  warn "Configure failed — showing the useful tail of config.log now"
+  if [[ -f config.log ]]; then
+    tail -n 240 config.log || true
+    warn "Copy/paste after reconnect to inspect the configure failure:"
+    echo "  tail -n 240 $SRC_DIR/config.log"
+    echo "  grep -nEi 'error:|fatal|not found|missing|Berkeley|BDB|db_cxx|boost|ssl|event|sqlite|zmq' $SRC_DIR/config.log | tail -n 80"
+  else
+    warn "No config.log was created. Copy/paste after reconnect:"
+    echo "  cd $SRC_DIR && ./autogen.sh && ./configure --disable-tests --disable-bench --disable-gui-tests --without-gui --with-incompatible-bdb --enable-hardening"
+  fi
+  exit 1
+fi
+
+log "Compiling with -j$JOBS — this takes a while on small boxes"
+make -j"$JOBS"
+make -C src strip || true
+
+# --- Stage binaries in the layout install.sh expects ---------------------
+STAGE="$(mktemp -d)"
+ART="$STAGE/archive/artifacts/usr/local/bin"
+mkdir -p "$ART"
+
+# Map each expected binary to possible upstream names. Many Bitcoin forks
+# never rename the build outputs, so we fall back to bitcoin-* names and
+# rename on stage so the installer always sees the spec names.
+stage_bin() {
+  local target="$1"; shift
+  local candidate
+  for candidate in "$@"; do
+    if [[ -x "src/$candidate" ]]; then
+      install -m 0755 "src/$candidate" "$ART/$target"
+      if [[ "$candidate" == "$target" ]]; then
+        log "  packaged $target"
+      else
+        log "  packaged $target (from src/$candidate)"
+      fi
+      return 0
+    fi
+  done
+  warn "  missing $target — tried: $*"
+  return 1
+}
+
+# Fallback candidates cover forks that strip the "coin" suffix
+# (e.g. iskanderd / iskander-cli) or never rename from bitcoin-*.
+_alt_prefix="texitcoin"
+_alt_short="${_alt_prefix%coin}"
+stage_bin "texitcoind" "texitcoind" "${_alt_short}d"      "bitcoind"      || true
+stage_bin "texitcoin-cli"    "texitcoin-cli"    "${_alt_short}-cli"   "bitcoin-cli"   || true
+stage_bin "texitcoin-tx"     "texitcoin-tx"     "${_alt_short}-tx"    "bitcoin-tx"    || true
+stage_bin "texitcoin-wallet" "texitcoin-wallet" "${_alt_short}-wallet" "bitcoin-wallet" || true
+
+# If nothing matched, dump everything executable in src/ to help diagnose.
+if [[ -z "$(ls -A "$ART" 2>/dev/null)" ]]; then
+  warn "No expected binaries found. Executables present in src/:"
+  find src -maxdepth 2 -type f -executable -printf '    %p\n' 2>/dev/null | sort | while IFS= read -r line; do warn "$line"; done
+  warn "Nothing was staged — aborting before producing an empty zip."
+  exit 1
+fi
+
+ZIP_NAME="txc-amd-${UBUNTU_TAG}-${RELEASE_TAG}.zip"
+mkdir -p "$OUT_DIR"
+(cd "$STAGE" && zip -qr "$OUT_DIR/$ZIP_NAME" archive)
+rm -rf "$STAGE"
+
+log "Wrote $OUT_DIR/$ZIP_NAME"
+log ""
+log "Next steps:"
+log "  1) Sanity-check:  unzip -l $OUT_DIR/$ZIP_NAME"
+log "  2) Upload as a release asset:"
+log "       gh release upload $RELEASE_TAG $OUT_DIR/$ZIP_NAME --repo $REPO"
+log "     (or create the release first:  gh release create $RELEASE_TAG --repo $REPO --generate-notes)"
+log "  3) Back in Node-Spinner-Upper, switch install mode to 'Specific tag' = $RELEASE_TAG"
+log "     and the installer will pull this exact zip."
