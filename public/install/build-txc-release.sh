@@ -283,10 +283,14 @@ CONFIGURE_FLAGS=(
   --without-gui
   --with-incompatible-bdb
   --enable-hardening
-  # Public release zips never carry mining RPCs (getblocktemplate etc.).
-  # Mining builds are produced privately and never uploaded.
-  --enable-feature="block-all-mining"
 )
+# Public release zips never carry mining RPCs (getblocktemplate etc.).
+# Mining builds are produced privately and never uploaded: run with MINING=1.
+if [[ "${MINING:-0}" == "1" ]]; then
+  log "MINING=1 — private mining build, NEVER upload this zip"
+else
+  CONFIGURE_FLAGS+=(--enable-feature="block-all-mining")
+fi
 if ! ./configure "${CONFIGURE_FLAGS[@]}"; then
   warn "Configure failed — showing the useful tail of config.log now"
   if [[ -f config.log ]]; then
@@ -348,7 +352,11 @@ if [[ -z "$(ls -A "$ART" 2>/dev/null)" ]]; then
   exit 1
 fi
 
-ZIP_NAME="txc-amd-${UBUNTU_TAG}-${RELEASE_TAG}.zip"
+if [[ "${MINING:-0}" == "1" ]]; then
+  ZIP_NAME="txc-MINING-PRIVATE-amd-${UBUNTU_TAG}-${RELEASE_TAG}.zip"
+else
+  ZIP_NAME="txc-amd-${UBUNTU_TAG}-${RELEASE_TAG}.zip"
+fi
 mkdir -p "$OUT_DIR"
 (cd "$STAGE" && zip -qr "$OUT_DIR/$ZIP_NAME" archive)
 rm -rf "$STAGE"
