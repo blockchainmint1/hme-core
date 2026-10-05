@@ -398,9 +398,23 @@ if ! ./configure "\${CONFIGURE_FLAGS[@]}"; then
   exit 1
 fi
 
+# configure rewrites a tracked Windows-installer file
+# (src/omnicore/res/omnicore-setup-win.nsi). genbuild.sh then sees a modified
+# tracked file and stamps the version "-dirty". Put tracked files back before
+# compiling so the version string comes out clean.
+log "Restoring tracked files touched by configure (keeps the version stamp clean)"
+git diff --name-only | while IFS= read -r _f; do log "  restoring $_f"; git checkout -- "$_f" || true; done
+git update-index -q --refresh >/dev/null 2>&1 || true
+rm -f src/obj/build.h
+
 log "Compiling with -j$JOBS — this takes a while on small boxes"
 make -j"$JOBS"
 make -C src strip || true
+_built_ver=$(src/texitcoind --version 2>/dev/null | head -1 || true)
+log "Built version: $_built_ver"
+case "$_built_ver" in
+  *-dirty*) warn "Version still says -dirty. Tracked changes:"; git status --porcelain --untracked-files=no || true ;;
+esac
 
 # --- Stage binaries in the layout install.sh expects ---------------------
 STAGE="$(mktemp -d)"
