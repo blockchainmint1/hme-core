@@ -113,6 +113,12 @@ export const KNOWN_NODES: Record<
     ip: "184.73.142.155",
     aliases: ["txc-node-01", "54.159.190.116"],
   },
+  "node-omni.texitcoin.org": {
+    label: "node-omni.texitcoin.org",
+    role: "Send To Many test box / build box",
+    ip: "52.55.22.141",
+    aliases: ["node-omni", "ip-172-31-20-42"],
+  },
   "stratum.pool.texitcoin.org": {
     label: "stratum.pool.texitcoin.org",
     role: "Mining pool (yiimp) / full node",
