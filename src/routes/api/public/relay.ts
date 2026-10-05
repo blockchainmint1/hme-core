@@ -97,10 +97,9 @@ const issue = async ({ request }: { request: Request }) => {
     typeof entry.name === "string" && !entry.name.endsWith("/"),
   );
   if (wanted) files = files.filter((entry) => entry.name.endsWith(`-${safeName(wanted)}`));
-  if (files.length === 0) return text("no artifacts stored", 404);
-
   files.sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")));
   const newest = files[0];
+  if (!newest) return text("no artifacts stored", 404);
 
   const signed = await supabaseAdmin.storage
     .from(BUCKET)
