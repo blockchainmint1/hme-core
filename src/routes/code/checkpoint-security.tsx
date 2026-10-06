@@ -36,7 +36,7 @@ function CheckpointSecurityPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
       <Link to="/code" className="text-mono-label text-brass hover:text-foreground">← Code & releases</Link>
-      <p className="mt-10 text-mono-label text-primary">v0.26.0 design review · chain security</p>
+      <p className="mt-10 text-mono-label text-primary">v0.26.1 · chain security · shipped</p>
       <h1 className="mt-4 text-4xl font-semibold text-foreground">Checkpoint security — limiting deep chain rewrites</h1>
       <p className="mt-5 text-base leading-8 text-muted-foreground">
         TEXITcoin nodes follow the valid chain with the most accumulated proof of work. That rule
@@ -105,7 +105,7 @@ function CheckpointSecurityPage() {
         </ul>
       </Section>
 
-      <Section number="05" title="Proposed v0.26.0 approach">
+      <Section number="05" title="What shipped in v0.26.1">
         <p>
           Add one recent, deeply confirmed mainnet checkpoint to the normal checkpoint table and test
           that the release accepts the canonical chain while rejecting a mismatched block at that

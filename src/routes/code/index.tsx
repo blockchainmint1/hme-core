@@ -202,10 +202,10 @@ function CodePage() {
             <span className="text-mono-label text-muted-foreground">activation not scheduled</span>
           </div>
           <p className="mt-5 font-display text-4xl text-foreground">v0.27.0</p>
-          <p className="mt-2 text-lg text-foreground">Checkpoint security</p>
+          <p className="mt-2 text-lg text-foreground">Bigger Send To Many</p>
           <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            A limit on deep history rewrites, so a private higher-work fork cannot replace
-            settled blocks. Still in design review; no block chosen.
+            Larger Omni payloads so wallets can pay more than 7 receivers in one send, plus
+            reproducible builds with published hashes. Still in planning; no block chosen.
           </p>
         </div>
       </section>
@@ -237,8 +237,8 @@ function CodePage() {
             to="/code/checkpoint-security"
             eyebrow="Chain security"
             title="Checkpoint security"
-            description="Understand private higher-work forks, what majority hashpower can and cannot do, and the proposed limit on deep history rewrites."
-            status="v0.27.0 · design review"
+            description="Understand private higher-work forks, what majority hashpower can and cannot do, and how the checkpoint at block 362,494 locks settled history."
+            status="v0.26.1 · checkpoint 362,494 shipped"
           />
         </div>
       </section>

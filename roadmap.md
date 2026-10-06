@@ -16,6 +16,6 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Tor hidden-service node
 
 ## v0.27.0 candidates
-- [ ] Checkpoint security (limit deep history rewrites) — design review
+- [x] Checkpoint security — shipped in v0.26.1 (checkpoint 362,494); add newer checkpoints each release
 - [ ] Multi-OP_RETURN / larger payloads so wallets can send to more than 7 receivers per tx
 - [ ] Reproducible build + published release hashes on /code
