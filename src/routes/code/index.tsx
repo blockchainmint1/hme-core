@@ -202,10 +202,12 @@ function CodePage() {
             <span className="text-mono-label text-muted-foreground">activation not scheduled</span>
           </div>
           <p className="mt-5 font-display text-4xl text-foreground">v0.27.0</p>
-          <p className="mt-2 text-lg text-foreground">Bigger Send To Many</p>
+          <p className="mt-2 text-lg text-foreground">Bigger Send To Many + rolling checkpoint</p>
           <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Larger Omni payloads so wallets can pay more than 7 receivers in one send, plus
-            reproducible builds with published hashes. Still in planning; no block chosen.
+            Larger Omni payloads so wallets can pay more than 7 receivers in one send; a rolling
+            checkpoint that refuses any reorg deeper than 2,000 blocks (about 4–5 days), so running
+            nodes stay protected between releases; plus reproducible builds with published hashes.
+            Still in planning; no block chosen.
           </p>
         </div>
       </section>

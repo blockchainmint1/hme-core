@@ -17,5 +17,6 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## v0.27.0 candidates
 - [x] Checkpoint security — shipped in v0.26.1 (checkpoint 362,494); add newer checkpoints each release
+- [ ] Rolling checkpoint: nodes reject reorgs deeper than 2,000 blocks (~4–5 days); keep one hardcoded checkpoint per release for new nodes
 - [ ] Multi-OP_RETURN / larger payloads so wallets can send to more than 7 receivers per tx
 - [ ] Reproducible build + published release hashes on /code
