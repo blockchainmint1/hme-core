@@ -162,6 +162,14 @@ function Answer({ q, children }: { q: string; children: ReactNode }) {
   );
 }
 
+function Code({ children }: { children: ReactNode }) {
+  return (
+    <pre className="mt-3 overflow-x-auto rounded-md border border-border bg-card/60 p-4 text-xs leading-6 text-foreground">
+      <code>{children}</code>
+    </pre>
+  );
+}
+
 function CodePage() {
   return (
     <main className="mx-auto max-w-6xl px-6 pt-16">
@@ -295,6 +303,39 @@ function CodePage() {
           <p><strong className="text-foreground">Minor: 0.25 → 0.26</strong><br />Network rules change. Everyone upgrades before an announced activation block.</p>
           <p><strong className="text-foreground">Major: 0 → 1</strong><br />The network is considered stable, open, and ready for its long-term contract.</p>
         </div>
+      </section>
+
+      <section className="mt-20 border-t border-border pt-10">
+        <h2 className="font-display text-2xl text-foreground">Runtime dependencies</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
+          The release zips link against each Ubuntu release&rsquo;s shared libraries, and a fresh
+          install doesn&rsquo;t ship all of them. This list is read directly off the shipped
+          v0.26.1 binaries — install it before starting the node, and before you stop the old
+          daemon so downtime is only the file swap.
+        </p>
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div className="rounded-md border border-border bg-card/50 p-5">
+            <p className="text-mono-label text-brass">Ubuntu 22.04</p>
+            <Code>{`sudo apt update && sudo apt install -y \\
+    libboost-filesystem1.74.0 libboost-thread1.74.0 \\
+    libevent-2.1-7 libevent-pthreads-2.1-7 libssl3 \\
+    libzmq5 libfmt8 libsqlite3-0 libdb5.3++ libminiupnpc17`}</Code>
+          </div>
+          <div className="rounded-md border border-border bg-card/50 p-5">
+            <p className="text-mono-label text-brass">Ubuntu 24.04</p>
+            <Code>{`sudo apt update && sudo apt install -y \\
+    libboost-filesystem1.83.0 libboost-thread1.83.0 \\
+    libevent-2.1-7t64 libevent-pthreads-2.1-7t64 libssl3t64 \\
+    libzmq5 libfmt9 libsqlite3-0 libdb5.3++ libminiupnpc17`}</Code>
+          </div>
+        </div>
+        <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground">
+          The one most often missed is <code className="text-brass">libdb5.3++</code> — it provides{" "}
+          <code>libdb_cxx-5.3.so</code>, the Berkeley DB wallet library the binaries link against on
+          both Ubuntu versions. Core system libraries (libc6, libstdc++6) come with every install
+          and are not listed. Building from source is a different list: see{" "}
+          <code>doc/dependencies.md</code> in the repository.
+        </p>
       </section>
     </main>
   );
