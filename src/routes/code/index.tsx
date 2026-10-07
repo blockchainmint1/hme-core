@@ -220,6 +220,27 @@ function CodePage() {
         </div>
       </section>
 
+      <section className="mt-8">
+        <p className="text-mono-label text-primary">Looking further out</p>
+        <Link
+          to="/code/privacy"
+          className="group mt-3 flex flex-col rounded-md border border-border bg-card/50 p-6 transition-colors hover:border-brass sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+        >
+          <div>
+            <h3 className="font-display text-xl text-foreground">Privacy — options on the table</h3>
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
+              A working discussion of what a transparent chain leaks, the wallet and network fixes we
+              can ship cheaply, and an honest assessment of protocol-level privacy — nothing decided
+              yet.
+            </p>
+          </div>
+          <div className="mt-4 flex shrink-0 items-center gap-4 sm:mt-0">
+            <span className="text-mono-label text-muted-foreground">discussion</span>
+            <span aria-hidden="true" className="text-xl text-brass transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </Link>
+      </section>
+
       <section className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

@@ -25,6 +25,7 @@ import { Route as VersionsRouteImport } from './routes/versions'
 import { Route as CodeIndexRouteImport } from './routes/code/index'
 import { Route as CodeCheckpointSecurityRouteImport } from './routes/code/checkpoint-security'
 import { Route as CodeDifficultyRouteImport } from './routes/code/difficulty'
+import { Route as CodePrivacyRouteImport } from './routes/code/privacy'
 import { Route as CodeSendToManyRouteImport } from './routes/code/send-to-many'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
 import { Route as MonitorChainRouteImport } from './routes/monitor/chain'
@@ -121,6 +122,11 @@ const CodeDifficultyRoute = CodeDifficultyRouteImport.update({
   path: '/difficulty',
   getParentRoute: () => CodeRouteRoute,
 } as any)
+const CodePrivacyRoute = CodePrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => CodeRouteRoute,
+} as any)
 const CodeSendToManyRoute = CodeSendToManyRouteImport.update({
   id: '/send-to-many',
   path: '/send-to-many',
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/versions': typeof VersionsRoute
   '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/privacy': typeof CodePrivacyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/versions': typeof VersionsRoute
   '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/privacy': typeof CodePrivacyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
@@ -279,6 +287,7 @@ export interface FileRoutesById {
   '/versions': typeof VersionsRoute
   '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/privacy': typeof CodePrivacyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
@@ -314,6 +323,7 @@ export interface FileRouteTypes {
     | '/versions'
     | '/code/checkpoint-security'
     | '/code/difficulty'
+    | '/code/privacy'
     | '/code/send-to-many'
     | '/monitor/chain'
     | '/monitor/ecosystem'
@@ -345,6 +355,7 @@ export interface FileRouteTypes {
     | '/versions'
     | '/code/checkpoint-security'
     | '/code/difficulty'
+    | '/code/privacy'
     | '/code/send-to-many'
     | '/monitor/chain'
     | '/monitor/ecosystem'
@@ -378,6 +389,7 @@ export interface FileRouteTypes {
     | '/versions'
     | '/code/checkpoint-security'
     | '/code/difficulty'
+    | '/code/privacy'
     | '/code/send-to-many'
     | '/monitor/chain'
     | '/monitor/ecosystem'
@@ -532,6 +544,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CodeDifficultyRouteImport
       parentRoute: typeof CodeRouteRoute
     }
+    '/code/privacy': {
+      id: '/code/privacy'
+      path: '/privacy'
+      fullPath: '/code/privacy'
+      preLoaderRoute: typeof CodePrivacyRouteImport
+      parentRoute: typeof CodeRouteRoute
+    }
     '/code/send-to-many': {
       id: '/code/send-to-many'
       path: '/send-to-many'
@@ -643,6 +662,7 @@ declare module '@tanstack/react-router' {
 interface CodeRouteRouteChildren {
   CodeCheckpointSecurityRoute: typeof CodeCheckpointSecurityRoute
   CodeDifficultyRoute: typeof CodeDifficultyRoute
+  CodePrivacyRoute: typeof CodePrivacyRoute
   CodeSendToManyRoute: typeof CodeSendToManyRoute
   CodeIndexRoute: typeof CodeIndexRoute
 }
@@ -650,6 +670,7 @@ interface CodeRouteRouteChildren {
 const CodeRouteRouteChildren: CodeRouteRouteChildren = {
   CodeCheckpointSecurityRoute: CodeCheckpointSecurityRoute,
   CodeDifficultyRoute: CodeDifficultyRoute,
+  CodePrivacyRoute: CodePrivacyRoute,
   CodeSendToManyRoute: CodeSendToManyRoute,
   CodeIndexRoute: CodeIndexRoute,
 }
