@@ -93,6 +93,29 @@ function PatchPage() {
           </Link>
         </div>
 
+        <aside className="mt-10 rounded-lg border border-primary/40 bg-card/70 p-5">
+          <p className="text-mono-label text-primary">For wallet &amp; explorer developers</p>
+          <div className="mt-3 space-y-3 text-sm leading-7 text-muted-foreground">
+            <p>
+              If you list or send Omni transactions, one rule matters above everything else on
+              this page: <span className="font-medium text-foreground">in a Send To Many, the
+              receivers live in the transaction outputs, not in the OP_RETURN payload.</span>{" "}
+              The payload only carries 1-byte output indexes plus 8-byte amounts (9 bytes per
+              receiver). To show each receiver's history, look up that output index in the
+              funding transaction's outputs — do not try to parse addresses out of the payload.
+            </p>
+            <p>
+              RPCs: <code className="text-brass">omni_sendtomany</code> (addresses in,{" "}
+              dust outputs + payload out) and{" "}
+              <code className="text-brass">omni_createpayload_sendtomany</code> (output indexes
+              in, raw payload out). Wallet-scoped RPCs — they don't show in a plain{" "}
+              <code>help</code>. With a single 80-byte OP_RETURN output, a send fits 7
+              receivers (9 + 9n ≤ 80); the protocol itself caps at 255 per packet and chains
+              across multiple OP_RETURN outputs. Errors come back in the -86000 band.
+            </p>
+          </div>
+        </aside>
+
         <section className="mt-12 border-t border-border py-10">
           <p className="text-mono-label text-primary">Why this is a backport</p>
           <h2 className="mt-3 text-xl font-semibold text-foreground">New Omni capability, preserved modern core</h2>
