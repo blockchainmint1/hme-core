@@ -30,6 +30,31 @@ async function runPoll() {
     );
   }
 
+  // Telegram alerts: one message when a target goes down, one when it recovers.
+  try {
+    const { decideAlert, formatAlert, sendTelegram, FAILS_TO_ALERT } = await import(
+      "@/lib/monitor-alerts.server"
+    );
+    for (const { target, probe } of results) {
+      if ((target as { auto_discovered?: boolean }).auto_discovered) continue;
+      const { data: hist } = await supabaseAdmin
+        .from("monitor_checks")
+        .select("ok")
+        .eq("target_id", target.id)
+        .order("checked_at", { ascending: false })
+        .limit(FAILS_TO_ALERT + 1);
+      const decision = decideAlert((hist ?? []).map((h) => !!h.ok));
+      if (decision) {
+        await sendTelegram(
+          formatAlert(decision, { name: target.name, asset: target.asset ?? null, url: target.url }, probe.error),
+        );
+      }
+    }
+  } catch (err) {
+    console.error("Monitor alerts failed:", err);
+  }
+
+
   // Build one chain snapshot per asset from whichever RPC/mempool probes succeeded.
   const assets = [...new Set(list.map((t) => t.asset ?? "TXC"))];
   for (const asset of assets) {
