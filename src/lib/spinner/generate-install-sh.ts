@@ -3,6 +3,7 @@ import { MIN_CPU, MIN_RAM_GB } from "./types";
 import { getChainSpec, releaseUrl, zipFilename } from "./chains";
 import { generateConf } from "./generate-conf";
 import { generateSystemd } from "./generate-systemd";
+import { safeZcuApis, releaseVerificationSh } from "./security";
 import {
   GENESIS_JSON,
   STATIC_NODES_JSON,
@@ -20,7 +21,8 @@ export function generateInstallSh(c: NodeConfig): string {
 
 function generateZcuBootstrapSh(c: NodeConfig): string {
   const spec = getChainSpec(c.chain);
-  const g = spec.geth!;
+  const g = spec.geth;
+  if (!g) throw new Error("Missing ZCU configuration");
   const root = c.zcuDataDir || g.root;
   const user = g.user;
   const service = g.service;
@@ -33,8 +35,8 @@ function generateZcuBootstrapSh(c: NodeConfig): string {
   const wsPort = g.wsPort;
   const authRpcPort = g.authRpcPort;
   const syncMode = c.zcuSyncMode;
-  const httpApi = c.zcuHttpApi;
-  const wsApi = c.zcuWsApi;
+  const httpApi = safeZcuApis(c.zcuHttpApi);
+  const wsApi = safeZcuApis(c.zcuWsApi);
   const autoExtIp = c.zcuAutoExtIp;
   const zcuCaddyDomain = c.enableCaddy ? c.caddyDomain.trim() : "";
   // geth rejects non-localhost Host headers (DNS rebinding protection); the
@@ -310,9 +312,9 @@ if ! command -v caddy >/dev/null 2>&1; then
   apt-get install -y caddy
 fi
 
-# NOTE: no HTTP basic auth here — MetaMask and most EVM wallets cannot send
-# credentials to an RPC endpoint. Access is restricted at the geth layer via
-# --http.vhosts / --http.corsdomain / --ws.origins instead.
+# Public wallet RPC deliberately has no basic auth. Host/origin checks are
+# not authentication; only the wallet-safe API allowlist is exposed.
+# Management commands remain available through local IPC, never HTTP/WS.
 log "Writing /etc/caddy/Caddyfile"
 cat > /etc/caddy/Caddyfile <<CADDY_EOF
 {
@@ -503,7 +505,7 @@ if [[ "\$RELEASE_MODE" == "custom" ]]; then
   log "Using \$ZIP_NAME"
 elif [[ "\$RELEASE_MODE" == "tag" ]]; then
   log "Tag mode: using deterministic release asset URL for \$RELEASE_TAG"
-  ZIP_NAME="${spec.zipPrefix}-ubuntu22-\$RELEASE_TAG.zip"
+  ZIP_NAME="${spec.zipPrefix}-\$UBUNTU_TAG-\$RELEASE_TAG.zip"
   RELEASE_URL="https://github.com/\$RELEASE_REPO/releases/download/\$RELEASE_TAG/\$ZIP_NAME"
   log "Resolved \$RELEASE_TAG (\$ZIP_NAME)"
 elif [[ "\$RELEASE_MODE" == "latest" ]]; then
@@ -512,13 +514,18 @@ elif [[ "\$RELEASE_MODE" == "latest" ]]; then
 else
   RELEASE_URL="\$PINNED_RELEASE_URL"; ZIP_NAME="\$PINNED_ZIP_NAME"
 fi
+# Use the native archive for the detected Ubuntu release.
+if [[ "$RELEASE_MODE" == "pinned" || "$RELEASE_MODE" == "latest" ]]; then
+  ZIP_NAME="${spec.zipPrefix}-$UBUNTU_TAG-${spec.pinnedVersion}.zip"
+  RELEASE_URL="https://github.com/$RELEASE_REPO/releases/download/${spec.pinnedVersion}/$ZIP_NAME"
+fi
 
 log "Downloading \$ZIP_NAME"
 log "  from \$RELEASE_URL"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "\$RELEASE_URL" -o "\$TMP/\$ZIP_NAME"
-# TODO: verify SHA256 once upstream publishes a checksums file
+${releaseVerificationSh()}
 
 log "Unpacking and installing binaries to /usr/local/bin"
 unzip -q "$TMP/$ZIP_NAME" -d "$TMP/unpacked"
@@ -528,43 +535,11 @@ install -m 0755 "$TMP/unpacked/archive/artifacts/usr/local/bin/${spec.txBin}" /u
 install -m 0755 "$TMP/unpacked/archive/artifacts/usr/local/bin/${spec.walletBin}" /usr/local/bin/
 
 log "Checking installed daemon shared-library dependencies"
-# The published release assets are built on Ubuntu 22.04 (jammy) and link
-# against libboost 1.74 / libfmt8. Ubuntu 24.04 (noble) ships boost 1.83 /
-# libfmt9, so those SOnames are simply absent. Install the jammy runtime
-# .debs side-by-side — they only depend on libc/libstdc++, which noble has.
-install_jammy_compat_libs() {
-  local pool_base="http://archive.ubuntu.com/ubuntu/pool"
-  local tmpdeb; tmpdeb="\$(mktemp -d)"
-  local got=0
-  fetch_deb() {
-    # \$1 = pool dir URL, \$2 = package name prefix
-    local idx name
-    idx="\$(curl -fsSL "\$1/" || true)"
-    name="\$(printf '%s' "\$idx" | grep -oE "\$2[^\\"<>]*_amd64\\.deb" | sort -V | tail -n1)"
-    [[ -n "\$name" ]] || return 1
-    curl -fsSL "\$1/\$name" -o "\$tmpdeb/\$name" || return 1
-    got=1
-  }
-  fetch_deb "\$pool_base/main/b/boost1.74" "libboost-system1.74.0_" || true
-  fetch_deb "\$pool_base/main/b/boost1.74" "libboost-filesystem1.74.0_" || true
-  fetch_deb "\$pool_base/main/b/boost1.74" "libboost-thread1.74.0_" || true
-  fetch_deb "\$pool_base/universe/f/fmtlib" "libfmt8_" || true
-  fetch_deb "\$pool_base/main/m/miniupnpc" "libminiupnpc17_" || true
-  if (( got == 1 )); then
-    dpkg -i "\$tmpdeb"/*.deb >/dev/null 2>&1 || apt-get -f install -y >/dev/null 2>&1 || true
-    ldconfig
-  fi
-  rm -rf "\$tmpdeb"
-}
-
-if ldd /usr/local/bin/${spec.daemonBin} | grep -q "not found"; then
-  warn "Missing shared libraries detected — installing Ubuntu 22.04 compatibility runtime libs"
-  install_jammy_compat_libs
-fi
+# Use signed apt repositories and the native Ubuntu archive only. Never scrape
+# and install compatibility .debs from an unauthenticated package index.
 if ldd /usr/local/bin/${spec.daemonBin} | grep -q "not found"; then
   ldd /usr/local/bin/${spec.daemonBin} || true
-  echo "Missing shared library dependencies for ${spec.daemonBin}; install cannot continue." >&2
-  echo "The release asset is built for Ubuntu 22.04. If this persists, run the installer on Ubuntu 22.04." >&2
+  echo "Missing runtime library; use the matching Ubuntu archive and the documented apt dependencies." >&2
   exit 1
 fi
 if ! /usr/local/bin/${spec.daemonBin} --version >/tmp/${spec.daemonBin}-version.log 2>&1; then
@@ -740,7 +715,7 @@ echo "  sudo -u $RUN_USER ${spec.cliBin} -datadir=$DATA_DIR -conf=$CONF_PATH -rp
 echo "  sudo journalctl -u ${spec.service} -n 50 --no-pager   # look for 'init message: Done loading'"
 echo ""
 echo "  # Direct RPC over HTTP (loopback):"
-echo "  curl -u \$RPC_USER:\$RPC_PASS -H 'content-type: text/plain' \\"
+echo "  curl -u \$RPC_USER:<rpcpass> -H 'content-type: text/plain' \\"
 echo "    --data '{\\"jsonrpc\\":\\"1.0\\",\\"method\\":\\"getblockchaininfo\\",\\"params\\":[]}' \\"
 echo "    http://127.0.0.1:\$RPC_PORT/"
 ${c.phoneHome ? `
@@ -751,7 +726,7 @@ ${c.phoneHome ? `
 log "Installing the node reporting agent"
 if curl -fsSL --max-time 20 "${MONITOR_AGENT_URL}?v=\$(date +%s)" -o /tmp/txc-node-agent.sh; then
   NODE_NAME="${c.moniker}" ASSET="${spec.short}" TXC_CONF="$DATA_DIR/${spec.confName}" TXC_DATADIR="$DATA_DIR" bash /tmp/txc-node-agent.sh install \\
-    && log "Node registered with the Monitor" \\
+    && log "Monitor agent installed and report accepted" \\
     || warn "Monitor agent install failed (non-fatal) — run it by hand later"
 else
   warn "Could not download the Monitor agent — skipping (non-fatal)"
