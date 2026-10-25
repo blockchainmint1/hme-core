@@ -12,3 +12,9 @@
 - Public development documentation lives under `/code`, organized by release and upgrade; legacy development URLs redirect into that section so old links remain valid.
 - Release zips for the Spinner must be named `txc-amd-ubuntu22-vX.Y.Z.zip` and unpack to `archive/artifacts/usr/local/bin/` with all four binaries (texitcoind, texitcoin-cli, texitcoin-tx, texitcoin-wallet) — the v0.26.1 rollout proved the spinner's installer paths require exactly that layout and name.
 - Monitor outage alerts go to Telegram from the 15-minute poll, decided statelessly from recent checks (2 fails = down) so replays never spam — see src/lib/monitor-alerts.server.ts.
+- Monitor polling requires a signed current 15-minute slot and an atomic database claim; scheduler credentials remain server-only to prevent public triggering and replay.
+- Node reports require an enabled per-node credential hash bound to node_key and asset; existing machines must be explicitly enrolled, never silently trusted or auto-enrolled.
+- Short install links require a validated user session and store no user passwords; the target generates its RPC password locally, with a one-day link expiry.
+- Release installers verify a trusted checksum before unpacking; native Ubuntu archives and signed apt repositories replace compatibility-package scraping.
+- ZCU HTTP and WebSocket generators enforce wallet-safe APIs even for custom config; management access stays on local IPC because reverse proxies and origin checks are not authentication.
+- The canonical Send To Many patch exists only under public/patches; never maintain a second documentation copy.

@@ -19,12 +19,13 @@
 # ------------------------------------------------------------------
 set -uo pipefail
 
-AGENT_VERSION="2.5"
+AGENT_VERSION="2.6"
 ENDPOINT="${ENDPOINT:-https://core.honest.money/api/public/hooks/node-report}"
 SCRIPT_URL="${SCRIPT_URL:-https://core.honest.money/install/node-agent.sh}"
 AGENT_PATH="/usr/local/bin/txc-node-agent.sh"
 ASSET="${ASSET:-TXC}"
 MODE="${1:-report}"
+TOKEN_FILE="${NODE_REPORT_TOKEN_FILE:-/etc/hme-node-report.token}"
 
 # ---------- find the CLI -------------------------------------------------
 CLI=""
@@ -294,6 +295,10 @@ nn() { # number or null
 }
 
 post() {
+  if [ ! -r "$TOKEN_FILE" ]; then
+    echo "Reporting is not enrolled: missing protected node credential file." >&2
+    return 1
+  fi
   payload=$(cat <<EOF
 {
   "node_key": "${HOSTNAME_V}",
@@ -348,8 +353,17 @@ post() {
 }
 EOF
 )
-  curl -s --max-time 20 -X POST "$ENDPOINT" -H 'content-type: application/json' -d "$payload"
+  # Read the credential through a protected curl config file, never a URL or
+  # command-line argument visible in process listings.
+  local auth_config
+  auth_config=$(mktemp)
+  chmod 600 "$auth_config"
+  printf 'header = "Authorization: Bearer %s"\n' "$(cat "$TOKEN_FILE")" > "$auth_config"
+  curl -fsS --max-time 20 --config "$auth_config" -X POST "$ENDPOINT" -H 'content-type: application/json' -d "$payload"
+  local status=$?
+  rm -f "$auth_config"
   echo
+  return "$status"
 }
 
 case "$MODE" in
@@ -381,11 +395,12 @@ case "$MODE" in
     echo " verdict   : ${VERDICT} (${FAILS} fail, ${WARNS} warn)"
     echo "--------------------------------------------------"
     echo "posting to core.honest.money ..."
-    post
+    post || exit 1
     echo "Done. See it at https://core.honest.money/monitor/reports"
     ;;
   install)
-    curl -fsSL "$SCRIPT_URL" -o "$AGENT_PATH" && chmod +x "$AGENT_PATH"
+    curl -fsSL "$SCRIPT_URL" -o "$AGENT_PATH" || exit 1
+    chmod 0755 "$AGENT_PATH"
     # Carry whatever we detected (or were handed) into the cron line so the
     # 15-minute reports use the same conf/datadir as this install run.
     ENVV="NODE_NAME=${NODE_NAME:-$(hostname)}"
@@ -394,8 +409,8 @@ case "$MODE" in
     [ -n "$DATADIR" ] && ENVV="$ENVV TXC_DATADIR=$DATADIR"
     LINE="*/15 * * * * $ENVV bash $AGENT_PATH report >/dev/null 2>&1"
     ( crontab -l 2>/dev/null | grep -v txc-node-agent ; echo "$LINE" ) | crontab -
-    echo "Installed. This node now reports every 15 minutes."
-    env $ENVV bash "$AGENT_PATH" report
+    echo "Agent and 15-minute schedule installed. An enrolled credential is required for accepted reports."
+    env $ENVV bash "$AGENT_PATH" report || exit 1
     ;;
   uninstall)
     crontab -l 2>/dev/null | grep -v txc-node-agent | crontab -
