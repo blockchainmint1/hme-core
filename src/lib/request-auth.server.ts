@@ -12,8 +12,8 @@ export function tokenHash(token: string): string {
 
 export async function requireSignedIn(request: Request): Promise<boolean> {
   const token = bearerToken(request);
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const url = process.env['SUPABASE_URL'];
+  const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
   if (!token || token.split(".").length !== 3 || !url || !key) return false;
   const client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

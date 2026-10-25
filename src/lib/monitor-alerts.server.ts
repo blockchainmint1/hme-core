@@ -21,9 +21,9 @@ export function decideAlert(okHistory: boolean[]): AlertDecision {
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
 
 export async function sendTelegram(text: string): Promise<void> {
-  const lovableKey = process.env.LOVABLE_API_KEY;
-  const telegramKey = process.env.TELEGRAM_API_KEY;
-  const chatId = process.env.TELEGRAM_ALERT_CHAT_ID;
+  const lovableKey = process.env['LOVABLE_API_KEY'];
+  const telegramKey = process.env['TELEGRAM_API_KEY'];
+  const chatId = process.env['TELEGRAM_ALERT_CHAT_ID'];
   if (!lovableKey || !telegramKey || !chatId) {
     console.warn("Monitor alert skipped: Telegram alert settings missing");
     return;

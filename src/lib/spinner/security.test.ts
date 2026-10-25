@@ -31,7 +31,7 @@ describe("installer security rules", () => {
     } finally { rmSync(dir, { recursive: true }); }
   });
   it("requires a checksum for unknown archives", () => {
-    expect(() => execFileSync("bash", ["-c", `set -e; RELEASE_URL=https://example.com/archive.zip; ${releaseVerificationSh()}`], { stdio: "pipe", env: { PATH: process.env.PATH } })).toThrow();
+    expect(() => execFileSync("bash", ["-c", `set -e; RELEASE_URL=https://example.com/archive.zip; ${releaseVerificationSh()}`], { stdio: "pipe", env: { PATH: process.env['PATH'] } })).toThrow();
   });
   it("pins both current official release fingerprints", () => {
     expect(TXC_RELEASE_HASHES["txc-amd-ubuntu22-v0.26.1.zip"]).toBe("c85c07f05036dc0f3d775fa8271f9cddbda0a4105a660a977116d15d3f533607");

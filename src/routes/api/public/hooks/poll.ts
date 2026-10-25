@@ -127,7 +127,7 @@ export const Route = createFileRoute("/api/public/hooks/poll")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!validPollSignature(request, process.env.MONITOR_POLL_SIGNING_KEY ?? "")) {
+        if (!validPollSignature(request, process.env['MONITOR_POLL_SIGNING_KEY'] ?? "")) {
           return Response.json({ error: "Unauthorized" }, { status: 401 });
         }
         try {
