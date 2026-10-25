@@ -228,6 +228,21 @@ export type Database = {
         }
         Relationships: []
       }
+      monitor_scheduler_secret: {
+        Row: {
+          id: boolean
+          signing_key: string
+        }
+        Insert: {
+          id?: boolean
+          signing_key: string
+        }
+        Update: {
+          id?: boolean
+          signing_key?: string
+        }
+        Relationships: []
+      }
       monitor_targets: {
         Row: {
           asset: string
@@ -556,6 +571,7 @@ export type Database = {
     }
     Functions: {
       claim_monitor_poll: { Args: { p_slot: number }; Returns: boolean }
+      dispatch_monitor_poll: { Args: never; Returns: number }
     }
     Enums: {
       check_method: "rpc" | "http_json" | "http_head"

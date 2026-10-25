@@ -8,6 +8,13 @@
       "when": 1792950578950,
       "tag": "0000_audit_monitor_and_install_link_access",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792950727703,
+      "tag": "0001_signed_monitor_scheduler",
+      "breakpoints": true
     }
   ]
 }
