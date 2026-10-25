@@ -294,20 +294,25 @@ nn() { # number or null
   if [ -z "${1:-}" ]; then printf 'null'; else printf '"%s"' "$1"; fi
 }
 
+json_string() {
+  jq -Rn --arg value "${1:-}" '$value'
+}
+
 post() {
+  command -v jq >/dev/null || { echo "jq is required for safe report encoding" >&2; return 1; }
   if [ ! -r "$TOKEN_FILE" ]; then
     echo "Reporting is not enrolled: missing protected node credential file." >&2
     return 1
   fi
   payload=$(cat <<EOF
 {
-  "node_key": "${HOSTNAME_V}",
-  "node_name": "${NODE_NAME_V}",
-  "asset": "${ASSET}",
-  "hostname": "${HOSTNAME_V}",
-  "public_ip": "${PUBIP}",
-  "subversion": "${SUBVER}",
-  "omni_version": "${OMNIVER}",
+  "node_key": $(json_string "${HOSTNAME_V}"),
+  "node_name": $(json_string "${NODE_NAME_V}"),
+  "asset": $(json_string "${ASSET}"),
+  "hostname": $(json_string "${HOSTNAME_V}"),
+  "public_ip": $(json_string "${PUBIP}"),
+  "subversion": $(json_string "${SUBVER}"),
+  "omni_version": $(json_string "${OMNIVER}"),
   "blocks": $(nn "$BLOCKS"),
   "headers": $(nn "$HEADERS"),
   "connections": $(nn "$CONNS"),
@@ -316,7 +321,7 @@ post() {
   "banned_count": $(nn "$BANNED"),
   "listen_port": $(nn "$LISTEN_PORT"),
   "omni_block": $(nn "$OMNIBLOCK"),
-  "omni_consensus_hash": "${CONSENSUS}",
+  "omni_consensus_hash": $(json_string "${CONSENSUS}"),
   "has_send_to_many": ${STM},
   "feature19_active": ${F19},
   "difficulty": $(nn "$DIFF"),
@@ -327,27 +332,27 @@ post() {
   "chain_tip_unix": $(nn "$TIPTIME"),
   "sync_lag": $(nn "$SYNCLAG"),
   "size_on_disk": $(nn "$SIZEDISK"),
-  "pruned": "${PRUNED}",
+  "pruned": $(json_string "${PRUNED}"),
   "txindex": ${TXINDEX},
   "disk_pct": $(nn "$DISKPCT"),
-  "disk_free": "${DISKFREE}",
+  "disk_free": $(json_string "${DISKFREE}"),
   "mem_available_mb": $(nn "$MEMAVAIL"),
   "mem_total_mb": $(nn "$MEMTOTAL"),
   "swap_used_mb": $(nn "$SWAPUSED"),
   "cpu_count": $(nn "$CPUS"),
-  "uptime": "${UPTIME_V}",
+  "uptime": $(json_string "${UPTIME_V}"),
   "load1": $(nn "$LOAD1"),
   "load5": $(nn "$LOAD5"),
   "load15": $(nn "$LOAD15"),
-  "datadir": "${DATADIR}",
-  "conf_path": "${CONF}",
-  "binary_path": "${DAEMON}",
-  "build_date": "${BUILDDATE}",
-  "service_state": "${SERVICE_STATE}",
+  "datadir": $(json_string "${DATADIR}"),
+  "conf_path": $(json_string "${CONF}"),
+  "binary_path": $(json_string "${DAEMON}"),
+  "build_date": $(json_string "${BUILDDATE}"),
+  "service_state": $(json_string "${SERVICE_STATE}"),
   "log_errors": $(nn "$LOGERR"),
-  "agent_version": "${AGENT_VERSION}",
-  "extra": { "protocol_version": "${PROTO}", "best_block_hash": "${TIPHASH}", "service_unit": "${SERVICE_UNIT}", "node_kind": "${NODE_KIND}", "chain_id": "${CHAINID:-}", "geth_port": "${GETH_PORT}" },
-  "verdict": "${VERDICT}",
+  "agent_version": $(json_string "${AGENT_VERSION}"),
+  "extra": { "protocol_version": $(json_string "${PROTO}"), "best_block_hash": $(json_string "${TIPHASH}"), "service_unit": $(json_string "${SERVICE_UNIT}"), "node_kind": $(json_string "${NODE_KIND}"), "chain_id": $(json_string "${CHAINID:-}"), "geth_port": $(json_string "${GETH_PORT}") },
+  "verdict": $(json_string "${VERDICT}"),
   "failures": ${FAILS},
   "warnings": ${WARNS}
 }
@@ -403,14 +408,17 @@ case "$MODE" in
     chmod 0755 "$AGENT_PATH"
     # Carry whatever we detected (or were handed) into the cron line so the
     # 15-minute reports use the same conf/datadir as this install run.
-    ENVV="NODE_NAME=${NODE_NAME:-$(hostname)}"
-    [ -n "${ASSET:-}" ] && ENVV="$ENVV ASSET=$ASSET"
-    [ -n "$CONF" ] && ENVV="$ENVV TXC_CONF=$CONF"
-    [ -n "$DATADIR" ] && ENVV="$ENVV TXC_DATADIR=$DATADIR"
-    LINE="*/15 * * * * $ENVV bash $AGENT_PATH report >/dev/null 2>&1"
+    ENV_ARGS=("NODE_NAME=${NODE_NAME:-$(hostname)}" "ASSET=$ASSET" "NODE_REPORT_TOKEN_FILE=$TOKEN_FILE")
+    [ -n "$CONF" ] && ENV_ARGS+=("TXC_CONF=$CONF")
+    [ -n "$DATADIR" ] && ENV_ARGS+=("TXC_DATADIR=$DATADIR")
+    printf -v COMMAND '%q ' env "${ENV_ARGS[@]}" bash "$AGENT_PATH" report
+    # Cron treats percent signs specially even inside shell quotes.
+    COMMAND=${COMMAND//%/\%}
+    LINE="*/15 * * * * $COMMAND >/dev/null 2>&1"
     ( crontab -l 2>/dev/null | grep -v txc-node-agent ; echo "$LINE" ) | crontab -
+
     echo "Agent and 15-minute schedule installed. An enrolled credential is required for accepted reports."
-    env $ENVV bash "$AGENT_PATH" report || exit 1
+    env "${ENV_ARGS[@]}" bash "$AGENT_PATH" report || exit 1
     ;;
   uninstall)
     crontab -l 2>/dev/null | grep -v txc-node-agent | crontab -
