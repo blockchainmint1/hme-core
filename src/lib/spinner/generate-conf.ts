@@ -1,10 +1,12 @@
 import type { NodeConfig } from "./types";
 import { getChainSpec } from "./chains";
+import { safeZcuApis } from "./security";
 
 export function generateConf(c: NodeConfig): string {
   const spec = getChainSpec(c.chain);
   if (spec.kind === "geth") {
-    const g = spec.geth!;
+    const g = spec.geth;
+    if (!g) throw new Error("Missing ZCU configuration");
     return `# ${spec.confName} — ZCU (go-ethereum fork)
 # ZCU does not use a Bitcoin-style .conf file. All node settings are passed
 # as command-line flags to geth (see start-mainnet-geth.sh / systemd unit).
@@ -16,8 +18,8 @@ export function generateConf(c: NodeConfig): string {
 #   --http.port        ${g.httpPort}
 #   --ws.port          ${g.wsPort}
 #   --authrpc.port     ${g.authRpcPort}
-#   --http.api         ${c.zcuHttpApi}
-#   --ws.api           ${c.zcuWsApi}
+#   --http.api         ${safeZcuApis(c.zcuHttpApi)}
+#   --ws.api           ${safeZcuApis(c.zcuWsApi)}
 #   --zcu.rootkey      ${c.zcuDataDir || g.root}/keys/root_public_key.pem
 #   --zcu.authkey      ${c.zcuDataDir || g.root}/keys/node_cert.pem
 `;

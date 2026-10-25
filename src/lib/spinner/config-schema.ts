@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ZCU_SAFE_APIS, safeZcuApis } from "./security";
 
 // Shared validation for the node-setup ("spinner") config. Used by both the
 // direct installer endpoint and the short-link endpoint so they accept
@@ -6,7 +7,7 @@ import { z } from "zod";
 const safeText = z.string().trim().min(1).max(120).regex(/^[A-Za-z0-9._:@/+=, -]+$/);
 const safeOptionalText = z.string().trim().max(500).regex(/^[A-Za-z0-9._:@/+=,\s-]*$/);
 const looseOptionalText = z.string().trim().max(500).default("");
-const apiListText = z.string().trim().max(200).regex(/^[A-Za-z0-9,]+$/).default("eth,net,web3,debug,txpool,admin,scrypt");
+const apiListText = z.string().trim().max(200).regex(/^[A-Za-z0-9,]+$/).default(ZCU_SAFE_APIS).transform(safeZcuApis);
 
 export const spinnerPayload = z.object({
   chain: z.enum(["txc", "isk", "zcu"]),
