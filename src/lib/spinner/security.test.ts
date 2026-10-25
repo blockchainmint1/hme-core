@@ -20,7 +20,8 @@ describe("installer security rules", () => {
   it("never persists a selected password in a short-link script", () => {
     const script = shortLinkScript({ ...defaultConfigForChain("txc"), rpcPassword: "not-a-real-password", enableCaddy: true, caddyDomain: "rpc.example.com" });
     expect(script).not.toContain("not-a-real-password");
-    expect(script).toContain("rpcpassword=$LOCAL_RPC_PASSWORD");
+    expect(script).toContain('sed -i "s/^rpcpassword=LOCAL_RPC_PASSWORD$/rpcpassword=$LOCAL_RPC_PASSWORD/"');
+    expect(script).toContain("<<'CHAIN_CONF'");
     expect(script).toContain('--plaintext "$LOCAL_RPC_PASSWORD"');
   });
   it("rejects a mismatched download before installing", () => {

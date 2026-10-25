@@ -1,5 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bearerToken, tokenHash } from "@/lib/request-auth.server";
+import { z } from "zod";
+
+const reportPayload = z.object({
+  node_key: z.string().min(1).max(120),
+  asset: z.enum(["TXC", "ISK", "ZCU"]).default("TXC"),
+  extra: z.record(z.string(), z.unknown()).optional(),
+}).catchall(z.union([z.string().max(20000), z.number().finite(), z.boolean(), z.null()]));
 
 const CORS = {
   "content-type": "application/json",
@@ -21,7 +28,7 @@ function num(v: unknown): number | null {
 
 function int(v: unknown): number | null {
   const n = num(v);
-  return n === null ? null : Math.round(n);
+  return n === null || Math.abs(n) > Number.MAX_SAFE_INTEGER ? null : Math.round(n);
 }
 
 function bool(v: unknown): boolean | null {
@@ -33,7 +40,7 @@ function bool(v: unknown): boolean | null {
 
 function unixTime(v: unknown): string | null {
   const n = num(v);
-  if (n !== null && n > 1_000_000_000) return new Date(n * 1000).toISOString();
+  if (n !== null && n > 1_000_000_000 && n <= 253402300799) return new Date(n * 1000).toISOString();
   const s = str(v, 60);
   if (!s) return null;
   const d = new Date(s);
@@ -56,8 +63,9 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
           const raw = await request.text();
           if (raw.length > 32768) return Response.json({ error: "Report too large" }, { status: 413, headers: CORS });
           const parsed: unknown = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid report");
-          body = parsed as Record<string, unknown>;
+          const validated = reportPayload.safeParse(parsed);
+          if (!validated.success) throw new Error("Invalid report");
+          body = validated.data;
         } catch {
           return new Response(JSON.stringify({ error: "invalid json" }), {
             status: 400,

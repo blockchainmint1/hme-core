@@ -16,12 +16,17 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Tor hidden-service node
 
 ## Approved audit quick fixes
-- [ ] Lock monitor poll and authenticate node reports; coordinate scheduler and existing agent rollout
-- [ ] Verify release downloads and remove plaintext compatibility-package downloads
-- [ ] Remove the obsolete Send To Many patch copy
-- [ ] Stop storing passwords in short install links and restrict link creation
-- [ ] Harden ZCU installer HTTP and WebSocket API defaults
-- [ ] Verify tests, installer output, and endpoint access
+- [x] Lock monitor poll and configure privately signed callbacks on the existing 15-minute scheduler
+- [x] Require per-node credentials for reports and update the reporting agent
+- [ ] Enroll existing node agents — needs access to each box; reporting stops after publishing until enrolled
+- [x] Verify release downloads and remove plaintext compatibility-package downloads
+- [x] Remove the obsolete Send To Many patch copy
+- [x] Stop storing passwords in short install links, restrict creation, and revoke old links
+- [x] Harden ZCU installer HTTP and WebSocket API defaults
+- [x] Verify security tests, shell syntax, ZCU output, and anonymous endpoint denial
+- [ ] Signed-in short-link check — no matching Bobby account/session available
+- [ ] Publish hardened endpoints and installers — waiting for explicit publish request
+- [ ] Add .env ignore rule — .gitignore is platform read-only
 - [ ] ZCU source alignment — waiting for confirmation of the canonical live source
 - [ ] Public fleet information policy — waiting for Bobby's visibility decision
 
