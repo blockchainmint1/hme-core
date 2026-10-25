@@ -36,6 +36,7 @@ import { Route as MonitorPayoutsRouteImport } from './routes/monitor/payouts'
 import { Route as MonitorReportsRouteImport } from './routes/monitor/reports'
 import { Route as ApiPublicRelayRouteImport } from './routes/api/public/relay'
 import { Route as MonitorNodeKeyRouteImport } from './routes/monitor/node.$key'
+import { Route as ApiPublicHooksMonitorConfigRouteImport } from './routes/api/public/hooks/monitor-config'
 import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
 import { Route as ApiPublicSpinnerInstallRouteImport } from './routes/api/public/spinner/install'
@@ -177,6 +178,12 @@ const MonitorNodeKeyRoute = MonitorNodeKeyRouteImport.update({
   path: '/node/$key',
   getParentRoute: () => MonitorRouteRoute,
 } as any)
+const ApiPublicHooksMonitorConfigRoute =
+  ApiPublicHooksMonitorConfigRouteImport.update({
+    id: '/api/public/hooks/monitor-config',
+    path: '/api/public/hooks/monitor-config',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksNodeReportRoute =
   ApiPublicHooksNodeReportRouteImport.update({
     id: '/api/public/hooks/node-report',
@@ -232,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/monitor/': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
+  '/api/public/hooks/monitor-config': typeof ApiPublicHooksMonitorConfigRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -264,6 +272,7 @@ export interface FileRoutesByTo {
   '/monitor': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
+  '/api/public/hooks/monitor-config': typeof ApiPublicHooksMonitorConfigRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -299,6 +308,7 @@ export interface FileRoutesById {
   '/monitor/': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
+  '/api/public/hooks/monitor-config': typeof ApiPublicHooksMonitorConfigRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/monitor/'
     | '/api/public/relay'
     | '/monitor/node/$key'
+    | '/api/public/hooks/monitor-config'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/monitor'
     | '/api/public/relay'
     | '/monitor/node/$key'
+    | '/api/public/hooks/monitor-config'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -401,6 +413,7 @@ export interface FileRouteTypes {
     | '/monitor/'
     | '/api/public/relay'
     | '/monitor/node/$key'
+    | '/api/public/hooks/monitor-config'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -423,6 +436,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
   ApiPublicRelayRoute: typeof ApiPublicRelayRoute
+  ApiPublicHooksMonitorConfigRoute: typeof ApiPublicHooksMonitorConfigRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
   ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
@@ -621,6 +635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MonitorNodeKeyRouteImport
       parentRoute: typeof MonitorRouteRoute
     }
+    '/api/public/hooks/monitor-config': {
+      id: '/api/public/hooks/monitor-config'
+      path: '/api/public/hooks/monitor-config'
+      fullPath: '/api/public/hooks/monitor-config'
+      preLoaderRoute: typeof ApiPublicHooksMonitorConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/node-report': {
       id: '/api/public/hooks/node-report'
       path: '/api/public/hooks/node-report'
@@ -720,6 +741,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
   ApiPublicRelayRoute: ApiPublicRelayRoute,
+  ApiPublicHooksMonitorConfigRoute: ApiPublicHooksMonitorConfigRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
   ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,
