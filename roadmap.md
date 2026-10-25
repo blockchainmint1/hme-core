@@ -15,6 +15,16 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Backup public RPC off AWS (OVH) + HTTPS, then site failover
 - [ ] Tor hidden-service node
 
+## Approved audit quick fixes
+- [ ] Lock monitor poll and authenticate node reports; coordinate scheduler and existing agent rollout
+- [ ] Verify release downloads and remove plaintext compatibility-package downloads
+- [ ] Remove the obsolete Send To Many patch copy
+- [ ] Stop storing passwords in short install links and restrict link creation
+- [ ] Harden ZCU installer HTTP and WebSocket API defaults
+- [ ] Verify tests, installer output, and endpoint access
+- [ ] ZCU source alignment — waiting for confirmation of the canonical live source
+- [ ] Public fleet information policy — waiting for Bobby's visibility decision
+
 ## v0.27.0 candidates
 - [x] Checkpoint security — shipped in v0.26.1 (checkpoint 362,494); add newer checkpoints each release
 - [ ] Rolling checkpoint: nodes reject reorgs deeper than 2,000 blocks (~4–5 days); keep one hardcoded checkpoint per release for new nodes
