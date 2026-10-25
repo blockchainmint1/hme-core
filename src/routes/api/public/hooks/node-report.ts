@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { bearerToken, tokenHash } from "@/lib/request-auth.server";
 
 const CORS = {
   "content-type": "application/json",
   "access-control-allow-origin": "*",
-  "access-control-allow-headers": "content-type",
+  "access-control-allow-headers": "content-type, authorization",
   "access-control-allow-methods": "POST, OPTIONS",
 };
 
@@ -44,9 +45,19 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
     handlers: {
       OPTIONS: () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
+        const token = bearerToken(request);
+        if (!token) return Response.json({ error: "Node reporting credential required" }, { status: 401, headers: CORS });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: credential, error: credentialError } = await supabaseAdmin
+          .from("node_report_credentials").select("node_key, asset").eq("token_sha256", tokenHash(token)).eq("enabled", true).maybeSingle();
+        if (credentialError || !credential) return Response.json({ error: "Invalid node reporting credential" }, { status: 401, headers: CORS });
         let body: Record<string, unknown>;
         try {
-          body = (await request.json()) as Record<string, unknown>;
+          const raw = await request.text();
+          if (raw.length > 32768) return Response.json({ error: "Report too large" }, { status: 413, headers: CORS });
+          const parsed: unknown = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid report");
+          body = parsed as Record<string, unknown>;
         } catch {
           return new Response(JSON.stringify({ error: "invalid json" }), {
             status: 400,
@@ -54,7 +65,7 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
           });
         }
 
-        const nodeKey = str(body["node_key"], 120);
+        const nodeKey = credential.node_key;
         if (!nodeKey) {
           return new Response(JSON.stringify({ error: "node_key required" }), {
             status: 400,
@@ -62,15 +73,16 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
           });
         }
 
-        const asset = (str(body["asset"], 8) ?? "TXC").toUpperCase();
+        const asset = credential.asset;
+        if (body["node_key"] !== nodeKey || (str(body["asset"], 8) ?? "TXC").toUpperCase() !== asset) {
+          return Response.json({ error: "Credential does not authorize this node" }, { status: 403, headers: CORS });
+        }
         if (!["TXC", "ISK", "ZCU"].includes(asset)) {
           return new Response(JSON.stringify({ error: "unknown asset" }), {
             status: 400,
             headers: CORS,
           });
         }
-
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
         const { error } = await supabaseAdmin.from("node_reports").insert({
           node_key: nodeKey,

@@ -3,11 +3,12 @@ import { randomBytes } from "crypto";
 import { spinnerPayload } from "@/lib/spinner/config-schema";
 import { generateInstallSh } from "@/lib/spinner/generate-install-sh";
 import type { NodeConfig } from "@/lib/spinner/types";
+import { requireSignedIn } from "@/lib/request-auth.server";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Max-Age": "86400",
 } as const;
 
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/api/public/spinner/link")({
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
+        if (!(await requireSignedIn(request))) return json({ error: "Sign in to create an install link" }, 401);
         let body: unknown;
         try {
           body = await request.json();
@@ -40,8 +42,14 @@ export const Route = createFileRoute("/api/public/spinner/link")({
           );
         }
 
-        const config = parsed.data as NodeConfig;
-        const script = generateInstallSh(config);
+        const config = { ...parsed.data, rpcPassword: "LOCAL_RPC_PASSWORD" } as NodeConfig;
+        // A short link never stores the user's password. Generate it only on
+        // the target box and keep it in its protected config file.
+        const script = generateInstallSh(config)
+          .replace("set -Eeuo pipefail", "set -Eeuo pipefail\nLOCAL_RPC_PASSWORD=$(openssl rand -hex 32)\nexport LOCAL_RPC_PASSWORD")
+          .replace("<<'CHAIN_CONF'", "<<CHAIN_CONF")
+          .replace("rpcpassword=LOCAL_RPC_PASSWORD", "rpcpassword=$LOCAL_RPC_PASSWORD")
+          .replace("--plaintext 'LOCAL_RPC_PASSWORD'", '--plaintext "$LOCAL_RPC_PASSWORD"');
         // Lowercase letters + digits only: browser consoles (Hetzner) render
         // underscores like hyphens and need shift for capitals, which breaks pastes.
         const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -62,6 +70,7 @@ export const Route = createFileRoute("/api/public/spinner/link")({
           chain: config.chain,
           label: config.moniker,
           script,
+          expires_at: new Date(Date.now() + 86400_000).toISOString(),
         });
 
         if (error) {

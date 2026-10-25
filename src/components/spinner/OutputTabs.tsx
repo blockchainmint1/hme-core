@@ -11,8 +11,11 @@ import { generateBuildSh } from "@/lib/spinner/generate-build-sh";
 import { CodeBlock } from "./CodeBlock";
 import { downloadText } from "@/lib/spinner/download";
 import { GENESIS_JSON, STATIC_NODES_JSON, METAMASK } from "@/lib/spinner/zcu";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
 
 function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "save" }) {
+  const { session } = useAuth();
   const [url, setUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [paste, setPaste] = useState<"console" | "cloudinit">("cloudinit");
@@ -20,10 +23,11 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
   const create = async () => {
     setBusy(true);
     try {
+      if (!session) throw new Error("Sign in to create an install link");
       const res = await fetch("/api/public/spinner/link", {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(config),
+        headers: { "content-type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ ...config, rpcPassword: "LOCAL_RPC_PASSWORD" }),
       });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error ?? "Could not create the short link");
@@ -38,7 +42,7 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
   // Hetzner's console keyboard mangles ':', '|', quotes and backslashes on paste,
   // so the command below uses none of them. curl -L follows the http -> https
   // redirect, so the scheme can be dropped entirely.
-  const bare = url ? url.replace(/^https?:\/\//, "") : "";
+  const bare = url ?? "";
   const file = mode === "run" ? "/root/spin.sh" : "/root/bootstrap-zcu-node.sh";
   const cmd = url
     ? mode === "run"
@@ -59,7 +63,7 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
       </h3>
       <p className="text-xs text-muted-foreground mb-4">
         Hetzner's browser console mangles pastes (colons, pipes, underscores). You
-        have two ways around it. Links expire after 7 days.
+        have two ways around it. Links expire after 24 hours. The node creates its own password locally; your selected password is not stored in the link.
       </p>
       {url ? (
         <div>
@@ -108,14 +112,14 @@ function ShortLinkBlock({ config, mode }: { config: NodeConfig; mode: "run" | "s
           )}
         </div>
       ) : (
-        <button
+        <Button
           type="button"
           onClick={create}
-          disabled={busy}
+          disabled={busy || !session}
           className="py-2.5 px-5 bg-primary text-background font-bold rounded-lg hover:bg-primary/90 disabled:opacity-60 transition-colors uppercase tracking-widest text-xs"
         >
-          {busy ? "Creating…" : "Create short link"}
-        </button>
+          {busy ? "Creating…" : session ? "Create short link" : "Sign in for short links"}
+        </Button>
       )}
     </div>
   );
@@ -255,9 +259,8 @@ export function OutputTabs({ config }: { config: NodeConfig }) {
                   them on a mining pool box; pools need a separate mining (auxpow) build.
                 </div>
                 <div className="text-[11px] text-muted-foreground font-mono leading-relaxed bg-background/40 border border-border/50 rounded-lg p-3">
-                  Heads up: upstream doesn't publish SHA256 checksums for the release zip yet, so
-                  install.sh skips signature verification (marked with a TODO). Pin a known-good URL
-                  before piping to bash in production.
+                  TXC v0.26.1 downloads are checked against the verified release SHA256 before installation.
+                  Other downloads require an independently verified RELEASE_SHA256; a missing or mismatched checksum stops installation.
                 </div>
               </>
             )}
