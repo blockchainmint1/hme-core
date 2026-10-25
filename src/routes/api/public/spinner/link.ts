@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { randomBytes } from "crypto";
 import { spinnerPayload } from "@/lib/spinner/config-schema";
-import { generateInstallSh } from "@/lib/spinner/generate-install-sh";
+import { shortLinkScript } from "@/lib/spinner/short-link-script";
 import type { NodeConfig } from "@/lib/spinner/types";
 import { requireSignedIn } from "@/lib/request-auth.server";
 
@@ -45,11 +45,7 @@ export const Route = createFileRoute("/api/public/spinner/link")({
         const config = { ...parsed.data, rpcPassword: "LOCAL_RPC_PASSWORD" } as NodeConfig;
         // A short link never stores the user's password. Generate it only on
         // the target box and keep it in its protected config file.
-        const script = generateInstallSh(config)
-          .replace("set -Eeuo pipefail", "set -Eeuo pipefail\nLOCAL_RPC_PASSWORD=$(openssl rand -hex 32)\nexport LOCAL_RPC_PASSWORD")
-          .replace("<<'CHAIN_CONF'", "<<CHAIN_CONF")
-          .replace("rpcpassword=LOCAL_RPC_PASSWORD", "rpcpassword=$LOCAL_RPC_PASSWORD")
-          .replace("--plaintext 'LOCAL_RPC_PASSWORD'", '--plaintext "$LOCAL_RPC_PASSWORD"');
+        const script = shortLinkScript(config);
         // Lowercase letters + digits only: browser consoles (Hetzner) render
         // underscores like hyphens and need shift for capitals, which breaks pastes.
         const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
