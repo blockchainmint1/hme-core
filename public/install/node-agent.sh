@@ -413,7 +413,7 @@ case "$MODE" in
     [ -n "$DATADIR" ] && ENV_ARGS+=("TXC_DATADIR=$DATADIR")
     printf -v COMMAND '%q ' env "${ENV_ARGS[@]}" bash "$AGENT_PATH" report
     # Cron treats percent signs specially even inside shell quotes.
-    COMMAND=${COMMAND//%/\%}
+    COMMAND=${COMMAND//%/\\%}
     LINE="*/15 * * * * $COMMAND >/dev/null 2>&1"
     ( crontab -l 2>/dev/null | grep -v txc-node-agent ; echo "$LINE" ) | crontab -
 
