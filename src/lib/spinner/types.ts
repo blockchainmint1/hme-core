@@ -2,6 +2,7 @@ export type Network = "mainnet" | "testnet";
 
 import type { ChainId } from "./chains";
 import { getChainSpec } from "./chains";
+import { ZCU_SAFE_APIS } from "./security";
 
 export interface NodeConfig {
   chain: ChainId;
@@ -71,8 +72,8 @@ export function defaultConfigForChain(chain: ChainId): NodeConfig {
     phoneHome: true,
     zcuDataDir: spec.geth?.root ?? "/mnt/data/zcu-mainnet",
     zcuAutoExtIp: true,
-    zcuHttpApi: "eth,net,web3,debug,txpool,admin,scrypt",
-    zcuWsApi: "eth,net,web3,debug,txpool,admin,scrypt",
+    zcuHttpApi: ZCU_SAFE_APIS,
+    zcuWsApi: ZCU_SAFE_APIS,
     zcuSyncMode: "full",
   };
 }

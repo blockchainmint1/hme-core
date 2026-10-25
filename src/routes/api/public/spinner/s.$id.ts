@@ -42,7 +42,7 @@ export const Route = createFileRoute("/api/public/spinner/s/$id")({
           return new Response("Not found\n", { status: 404, headers: CORS });
         }
 
-        if (data.expires_at && new Date(data.expires_at as string).getTime() < Date.now()) {
+        if (!data.expires_at || !Number.isFinite(Date.parse(data.expires_at)) || Date.parse(data.expires_at) <= Date.now()) {
           return new Response("This install link has expired — generate a new one on the Node setup page.\n", {
             status: 410,
             headers: CORS,

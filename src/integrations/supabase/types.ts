@@ -213,6 +213,36 @@ export type Database = {
           },
         ]
       }
+      monitor_poll_slots: {
+        Row: {
+          claimed_at: string
+          slot: number
+        }
+        Insert: {
+          claimed_at?: string
+          slot: number
+        }
+        Update: {
+          claimed_at?: string
+          slot?: number
+        }
+        Relationships: []
+      }
+      monitor_scheduler_secret: {
+        Row: {
+          id: boolean
+          signing_key: string
+        }
+        Insert: {
+          id?: boolean
+          signing_key: string
+        }
+        Update: {
+          id?: boolean
+          signing_key?: string
+        }
+        Relationships: []
+      }
       monitor_targets: {
         Row: {
           asset: string
@@ -271,6 +301,30 @@ export type Database = {
             referencedColumns: ["symbol"]
           },
         ]
+      }
+      node_report_credentials: {
+        Row: {
+          asset: string
+          created_at: string
+          enabled: boolean
+          node_key: string
+          token_sha256: string
+        }
+        Insert: {
+          asset: string
+          created_at?: string
+          enabled?: boolean
+          node_key: string
+          token_sha256: string
+        }
+        Update: {
+          asset?: string
+          created_at?: string
+          enabled?: boolean
+          node_key?: string
+          token_sha256?: string
+        }
+        Relationships: []
       }
       node_reports: {
         Row: {
@@ -516,7 +570,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_monitor_poll: { Args: { p_slot: number }; Returns: boolean }
+      dispatch_monitor_poll: { Args: never; Returns: number }
     }
     Enums: {
       check_method: "rpc" | "http_json" | "http_head"

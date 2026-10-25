@@ -182,11 +182,11 @@ exec /mnt/data/zcu-mainnet/bin/geth \
   --http \
   --http.addr 127.0.0.1 \
   --http.port 8747 \
-  --http.api eth,net,web3,debug,txpool,admin,scrypt \
+  --http.api eth,net,web3,txpool,scrypt \
   --ws \
   --ws.addr 127.0.0.1 \
   --ws.port 8748 \
-  --ws.api eth,net,web3,debug,txpool,admin,scrypt \
+  --ws.api eth,net,web3,txpool,scrypt \
   --zcu.rootkey /mnt/data/zcu-mainnet/keys/root_public_key.pem \
   --zcu.authkey /mnt/data/zcu-mainnet/keys/node_cert.pem
 BASH

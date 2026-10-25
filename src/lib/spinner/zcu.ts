@@ -149,13 +149,13 @@ exec /mnt/data/zcu-mainnet/bin/geth \\
   --http \\
   --http.addr 127.0.0.1 \\
   --http.port 8747 \\
-   --http.api eth,net,web3,debug,txpool,admin,scrypt \\
+   --http.api eth,net,web3,txpool,scrypt \\
    --http.vhosts "localhost,127.0.0.1,node-zcu.honest.money" \\
    --http.corsdomain "*" \\
    --ws \\
    --ws.addr 127.0.0.1 \\
    --ws.port 8748 \\
-   --ws.api eth,net,web3,debug,txpool,admin,scrypt \\
+   --ws.api eth,net,web3,txpool,scrypt \\
    --ws.origins "*" \\
    --zcu.rootkey /mnt/data/zcu-mainnet/keys/root_public_key.pem \\
    --zcu.authkey /mnt/data/zcu-mainnet/keys/node_cert.pem`;
@@ -208,15 +208,13 @@ curl -s -X POST -H 'content-type: application/json' \\
   --data '{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}' \\
   http://127.0.0.1:8747
 
-# Node identity, chain id, genesis hash, enode URL
-curl -s -X POST -H 'content-type: application/json' \\
-  --data '{"jsonrpc":"2.0","id":1,"method":"admin_nodeInfo","params":[]}' \\
-  http://127.0.0.1:8747 | jq
-
-# Connected peers
-curl -s -X POST -H 'content-type: application/json' \\
-  --data '{"jsonrpc":"2.0","id":1,"method":"admin_peers","params":[]}' \\
-  http://127.0.0.1:8747 | jq '.result[].enode'
+# Management details are available only through the local IPC console:
+sudo -u zcu /mnt/data/zcu-mainnet/bin/geth attach \\
+  /mnt/data/zcu-mainnet/geth-datadir/geth.ipc \\
+  --exec 'admin.nodeInfo'
+sudo -u zcu /mnt/data/zcu-mainnet/bin/geth attach \\
+  /mnt/data/zcu-mainnet/geth-datadir/geth.ipc \\
+  --exec 'admin.peers'
 
 # Service logs
 sudo journalctl -u zcu-geth -n 100 --no-pager`;
@@ -224,7 +222,8 @@ sudo journalctl -u zcu-geth -n 100 --no-pager`;
 export const CADDY = `# /etc/caddy/Caddyfile — TLS in front of the ZCU RPC.
 # geth stays bound to 127.0.0.1; Caddy is the only public listener.
 # NOTE: MetaMask and most wallets cannot use HTTP Basic Auth in the RPC URL,
-# so authentication is handled by geth's --http.vhosts / --http.corsdomain instead.
+# this is a public wallet endpoint, not authenticated management access.
+# Host/origin checks are not authentication. Expose wallet-safe APIs only.
 {
     email admin@zerochill.com
 }
@@ -308,13 +307,13 @@ exec /mnt/data/zcu-mainnet/bin/geth \\
   --http \\
   --http.addr 127.0.0.1 \\
   --http.port 8747 \\
-  --http.api eth,net,web3,debug,txpool,admin,scrypt \\
+  --http.api eth,net,web3,txpool,scrypt \\
   --http.vhosts "localhost,127.0.0.1,node-zcu.honest.money" \\
   --http.corsdomain "*" \\
   --ws \\
   --ws.addr 127.0.0.1 \\
   --ws.port 8748 \\
-  --ws.api eth,net,web3,debug,txpool,admin,scrypt \\
+  --ws.api eth,net,web3,txpool,scrypt \\
   --ws.origins "*" \\
   --zcu.rootkey /mnt/data/zcu-mainnet/keys/root_public_key.pem \\
   --zcu.authkey /mnt/data/zcu-mainnet/keys/node_cert.pem`;
@@ -552,13 +551,13 @@ exec /mnt/data/zcu-mainnet/bin/geth \\
   --http \\
   --http.addr 127.0.0.1 \\
   --http.port 8747 \\
-  --http.api eth,net,web3,debug,txpool,admin,scrypt \\
+  --http.api eth,net,web3,txpool,scrypt \\
   --http.vhosts "localhost,127.0.0.1,node-zcu.honest.money" \\
   --http.corsdomain "*" \\
   --ws \\
   --ws.addr 127.0.0.1 \\
   --ws.port 8748 \\
-  --ws.api eth,net,web3,debug,txpool,admin,scrypt \\
+  --ws.api eth,net,web3,txpool,scrypt \\
   --ws.origins "*" \\
   --zcu.rootkey /mnt/data/zcu-mainnet/keys/root_public_key.pem \\
   --zcu.authkey /mnt/data/zcu-mainnet/keys/node_cert.pem

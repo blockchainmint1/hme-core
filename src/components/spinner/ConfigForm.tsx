@@ -350,7 +350,7 @@ export function ConfigForm({ config, setConfig }: Props) {
             />
             <Toggle
               label="Add this node to the Monitor"
-              hint="After install, drops the reporting agent on the box so the node posts its health (version, height, peers, disk, Send To Many) to Monitor → Node Reports now and every 15 minutes. Best-effort — failure does not abort install. Sends nothing private."
+              hint="Installs the 15-minute reporting agent. Accepted reports require a separately enrolled node credential. Reports include machine details; failure does not abort node installation."
               checked={config.phoneHome}
               onChange={(v) => setConfig((p) => ({ ...p, phoneHome: v }))}
             />

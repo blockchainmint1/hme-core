@@ -1,5 +1,6 @@
 import type { NodeConfig } from "./types";
 import { getChainSpec, releaseUrl, zipFilename } from "./chains";
+import { releaseVerificationSh } from "./security";
 
 export function generateUpdateSh(c: NodeConfig): string {
   const spec = getChainSpec(c.chain);
@@ -11,7 +12,8 @@ export function generateUpdateSh(c: NodeConfig): string {
 
 function generateZcuUpdateSh(c: NodeConfig): string {
   const spec = getChainSpec(c.chain);
-  const g = spec.geth!;
+  const g = spec.geth;
+  if (!g) throw new Error("Missing ZCU configuration");
   const root = c.zcuDataDir || g.root;
   const repo = g.sourceRepo;
   const commit = g.gethCommit;
@@ -135,8 +137,8 @@ RTAG=\$(printf '%s' "\$RESOLVED" | jq -r '.tag')
 RPRE=\$(printf '%s' "\$RESOLVED" | jq -r '.prerelease')
 log "Resolved \$RTAG -> \$ZIP_NAME\$([[ \$RPRE == true ]] && echo ' [pre-release]' || true)"`
         : `# --- Pinned release (no GitHub API call) ------------------------------
-RELEASE_URL="${PINNED_URL}"
-ZIP_NAME="${PINNED_ZIP}"
+ZIP_NAME="${spec.zipPrefix}-$UBUNTU_TAG-${spec.pinnedVersion}.zip"
+RELEASE_URL="https://github.com/${spec.releaseRepo}/releases/download/${spec.pinnedVersion}/$ZIP_NAME"
 log "Pinned release ${spec.pinnedVersion} (\$ZIP_NAME)"`;
 
   const needsApiTools = mode === "tag" || mode === "latest";
@@ -178,6 +180,7 @@ log "Current: \$CURRENT"
 log "Downloading \$ZIP_NAME"
 TMP=\$(mktemp -d); trap 'rm -rf "\$TMP"' EXIT
 curl -fsSL "\$RELEASE_URL" -o "\$TMP/\$ZIP_NAME"
+${releaseVerificationSh()}
 unzip -q "\$TMP/\$ZIP_NAME" -d "\$TMP/unpacked"
 
 # Verify the NEW binaries' shared libraries BEFORE touching the running

@@ -1,9 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { bearerToken, tokenHash } from "@/lib/request-auth.server";
+import { z } from "zod";
+
+const reportPayload = z.object({
+  node_key: z.string().min(1).max(120),
+  asset: z.enum(["TXC", "ISK", "ZCU"]).default("TXC"),
+  extra: z.record(z.string(), z.unknown()).optional(),
+}).catchall(z.union([z.string().max(20000), z.number().finite(), z.boolean(), z.null()]));
 
 const CORS = {
   "content-type": "application/json",
   "access-control-allow-origin": "*",
-  "access-control-allow-headers": "content-type",
+  "access-control-allow-headers": "content-type, authorization",
   "access-control-allow-methods": "POST, OPTIONS",
 };
 
@@ -20,7 +28,7 @@ function num(v: unknown): number | null {
 
 function int(v: unknown): number | null {
   const n = num(v);
-  return n === null ? null : Math.round(n);
+  return n === null || Math.abs(n) > Number.MAX_SAFE_INTEGER ? null : Math.round(n);
 }
 
 function bool(v: unknown): boolean | null {
@@ -32,7 +40,7 @@ function bool(v: unknown): boolean | null {
 
 function unixTime(v: unknown): string | null {
   const n = num(v);
-  if (n !== null && n > 1_000_000_000) return new Date(n * 1000).toISOString();
+  if (n !== null && n > 1_000_000_000 && n <= 253402300799) return new Date(n * 1000).toISOString();
   const s = str(v, 60);
   if (!s) return null;
   const d = new Date(s);
@@ -44,9 +52,20 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
     handlers: {
       OPTIONS: () => new Response(null, { status: 204, headers: CORS }),
       POST: async ({ request }) => {
+        const token = bearerToken(request);
+        if (!token) return Response.json({ error: "Node reporting credential required" }, { status: 401, headers: CORS });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: credential, error: credentialError } = await supabaseAdmin
+          .from("node_report_credentials").select("node_key, asset").eq("token_sha256", tokenHash(token)).eq("enabled", true).maybeSingle();
+        if (credentialError || !credential) return Response.json({ error: "Invalid node reporting credential" }, { status: 401, headers: CORS });
         let body: Record<string, unknown>;
         try {
-          body = (await request.json()) as Record<string, unknown>;
+          const raw = await request.text();
+          if (raw.length > 32768) return Response.json({ error: "Report too large" }, { status: 413, headers: CORS });
+          const parsed: unknown = JSON.parse(raw);
+          const validated = reportPayload.safeParse(parsed);
+          if (!validated.success) throw new Error("Invalid report");
+          body = validated.data;
         } catch {
           return new Response(JSON.stringify({ error: "invalid json" }), {
             status: 400,
@@ -54,7 +73,7 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
           });
         }
 
-        const nodeKey = str(body["node_key"], 120);
+        const nodeKey = credential.node_key;
         if (!nodeKey) {
           return new Response(JSON.stringify({ error: "node_key required" }), {
             status: 400,
@@ -62,15 +81,16 @@ export const Route = createFileRoute("/api/public/hooks/node-report")({
           });
         }
 
-        const asset = (str(body["asset"], 8) ?? "TXC").toUpperCase();
+        const asset = credential.asset;
+        if (body["node_key"] !== nodeKey || (str(body["asset"], 8) ?? "TXC").toUpperCase() !== asset) {
+          return Response.json({ error: "Credential does not authorize this node" }, { status: 403, headers: CORS });
+        }
         if (!["TXC", "ISK", "ZCU"].includes(asset)) {
           return new Response(JSON.stringify({ error: "unknown asset" }), {
             status: 400,
             headers: CORS,
           });
         }
-
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
         const { error } = await supabaseAdmin.from("node_reports").insert({
           node_key: nodeKey,
