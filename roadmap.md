@@ -16,6 +16,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Tor hidden-service node
 
 ## ZCU consolidation assessment
+- [ ] Review AWS bill and inventory VPC paid services (VPN, endpoints, NAT gateways, public IPs) before recommending removal — needs current AWS resource/dependency inventory
 - [ ] Inventory services and dependencies on AWS RPC, boot/validator, explorer/validator, and the mempool — requires read-only output from the boxes
 - [ ] Verify consensus, active block producers, boot peers, and explorer dependencies before proposing any shutdown
 - [ ] Assess moving scan.zerochill.com to the mempool — no DNS changes or shutdown until dependencies and replacement are verified
