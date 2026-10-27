@@ -15,6 +15,11 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Backup public RPC off AWS (OVH) + HTTPS, then site failover
 - [ ] Tor hidden-service node
 
+## ZCU consolidation assessment
+- [ ] Inventory services and dependencies on AWS RPC, boot/validator, explorer/validator, and the mempool — requires read-only output from the boxes
+- [ ] Verify consensus, active block producers, boot peers, and explorer dependencies before proposing any shutdown
+- [ ] Assess moving scan.zerochill.com to the mempool — no DNS changes or shutdown until dependencies and replacement are verified
+
 ## Approved audit quick fixes
 - [x] Lock monitor poll and configure privately signed callbacks on the existing 15-minute scheduler
 - [x] Require per-node credentials for reports and update the reporting agent
