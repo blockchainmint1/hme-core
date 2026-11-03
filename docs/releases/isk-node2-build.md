@@ -1,5 +1,9 @@
 # ISK node2 candidate build
 
+## Current hold: activation moved to 125544
+
+Bobby postponed both mainnet changes by 100 blocks on November 3. The canonical patch and boundary tests now target 125544. The previous 125444 final build passed both suites and was packaged privately as an Ubuntu 24.04 archive, but is superseded and must not be installed. Ubuntu 22.04 compatibility is unverified. Rebuild and retest the revised activation, inventory target operating systems, and prepare matching private binaries before rollout. Previously delivered final-build, packaging and publication scripts embed the old height/checksums; do not reuse them for this target. GitHub rejected the protected master push; source delivery requires review and merge before tagging.
+
 The copy/paste script delivered with this preparation builds the pinned upstream commit `91e9fe79d3f08faee992617398a8d8e9a711d62a` with the canonical `public/patches/isk-v1.1.3.patch`. Both downloads are SHA-256 checked. Builds remain private, under a fresh `/root/isk-v113-build-*` directory, with one compiler job and low scheduling priority.
 
 The original script does not install binaries, change node settings, restart the live node, push to GitHub, or choose an activation block. It built the placeholder activation candidate (999999999). Bobby subsequently selected 125444; the final continuation embeds the canonical patch and tests, reuses the isolated build, sets version 1.1.3, and reruns both suites plus isolated startup. It never installs or publishes binaries. Build dependencies and, if needed, a separate temporary swap file are the original script's only system changes; no existing swap file is replaced.

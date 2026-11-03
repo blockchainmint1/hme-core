@@ -5,7 +5,7 @@ BOOST_AUTO_TEST_CASE(payout_switch_boundary)
 {
     const auto params = CreateChainParams(*m_node.args, CBaseChainParams::MAIN);
     const int activation = params->GetConsensus().nCoinbaseAddressV3Height;
-    BOOST_CHECK_EQUAL(activation, 125444);
+    BOOST_CHECK_EQUAL(activation, 125544);
     BOOST_CHECK_EQUAL(params->GetRequiredCoinbaseAddress(activation - 1), "KLkngxf93xCb89k963NrwwRMDuvxvxCP1D");
     BOOST_CHECK_EQUAL(params->GetRequiredCoinbaseAddress(activation), "KLajK41L4iswXWwP3YckFePYRnxWNKCdtc");
     BOOST_CHECK_EQUAL(params->GetRequiredCoinbaseAddress(activation + 1), "KLajK41L4iswXWwP3YckFePYRnxWNKCdtc");
@@ -17,9 +17,9 @@ BOOST_AUTO_TEST_CASE(lwma_parameters)
     const auto& consensus = params->GetConsensus();
     BOOST_CHECK_EQUAL(consensus.nPowTargetSpacing, 180);
     BOOST_CHECK_EQUAL(consensus.nLwmaAveragingWindow, 60);
-    BOOST_CHECK_EQUAL(consensus.nLwmaHeight, 125444);
-    BOOST_CHECK(!consensus.IsLwmaActive(125443));
-    BOOST_CHECK(consensus.IsLwmaActive(125444));
+    BOOST_CHECK_EQUAL(consensus.nLwmaHeight, 125544);
+    BOOST_CHECK(!consensus.IsLwmaActive(125543));
+    BOOST_CHECK(consensus.IsLwmaActive(125544));
 }
 
 BOOST_AUTO_TEST_CASE(lwma_exact_targets_and_boundary)
