@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 RELEASE = pathlib.Path("/mnt/documents/isk-node2-release-v113-public24-v2.sh")
-INSTALL = pathlib.Path("/mnt/documents/isk-new-node-install-v113-24-v1.sh")
+INSTALL = pathlib.Path("/mnt/documents/isk-new-node-install-v113-24-v2.sh")
 PUBLIC_ZIP = "isk-amd-ubuntu24-v1.1.3.zip"
 PAYOUT = "KLajK41L4iswXWwP3YckFePYRnxWNKCdtc"
 
@@ -122,6 +122,31 @@ class TestInstallScript(unittest.TestCase):
         self.assertIn("rpcallowip=127.0.0.1", self.body)
         self.assertIn("port=25366", self.body)
         self.assertIn("listenonion=0", self.body)
+
+    def test_daemon_user_can_traverse_private_settings_folder(self):
+        import os
+        import pwd
+        import shutil
+        account = pwd.getpwnam('nobody')
+        lines = [line for line in self.body.splitlines() if line in (
+            'chown root:iskander /etc/iskandercoin',
+            'chmod 750 /etc/iskandercoin',
+            'chown root:iskander /etc/iskandercoin/iskandercoin.conf',
+            'chmod 640 /etc/iskandercoin/iskandercoin.conf',
+        )]
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chmod(tmp, 0o755)
+            folder = pathlib.Path(tmp) / 'settings'
+            folder.mkdir(mode=0o700)
+            config = folder / 'iskandercoin.conf'
+            config.write_text('test settings')
+            commands = '\n'.join(lines).replace('/etc/iskandercoin', str(folder)).replace('root:iskander', '0:%s' % account.pw_gid)
+            subprocess.run(['bash', '-eu', '-c', commands], check=True)
+            result = subprocess.run(['setpriv', '--reuid', str(account.pw_uid), '--regid', str(account.pw_gid), '--clear-groups', 'cat', str(config)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, 'test settings')
+            self.assertEqual(folder.stat().st_mode & 0o777, 0o750)
+            self.assertEqual(config.stat().st_mode & 0o777, 0o640)
 
     def test_service_and_no_firewall_changes(self):
         self.assertIn("iskandercoind.service", self.body)
