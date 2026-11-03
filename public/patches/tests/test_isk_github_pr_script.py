@@ -2,7 +2,7 @@
 """The GitHub pull-request script must carry the exact current tested patch at 125,544."""
 import base64, hashlib, pathlib, re, unittest
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 PATCH = ROOT / "public" / "patches" / "isk-v1.1.3.patch"
 SCRIPT = pathlib.Path("/mnt/documents/isk-github-pull-request-v4.sh")
 
