@@ -47,7 +47,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] New payout address KLajK41L4iswXWwP3YckFePYRnxWNKCdtc at activation block
 - [ ] LWMA difficulty for ISK (3-min target)
 - [ ] Port Send To Many to ISK, regtest first
-- [ ] Pick activation block, build 22.04/24.04 zips, upgrade nodes + pool
+- [x] Select ISK v1.1.3 payout + LWMA activation block: 125,444 (not deployed; postpone if rollout cannot finish safely)
+- [ ] Rebuild and recheck with final block 125,444, build 22.04/24.04 zips, upgrade every node + pool — needs node2 execution and fleet access
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
 - [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
 - [ ] ISK: public/private mining build split, same as TXC
@@ -56,4 +57,4 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Open P2P 25366 on node-isk — external handshake and RPC verified after restart
 - [x] Prepare isolated, disconnect-proof node2 candidate build script with pinned downloads and consensus unit tests
 - [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
-- [ ] Run actual private block acceptance/rejection tests on node2 — prepared test-only 151-block suite and continuation script; requires Bobby's result
+- [x] Run actual private block acceptance/rejection tests on node2 — Bobby's Nov 3 15:08 log confirms 151 blocks passed; payout boundary, wrong/split payout, invalid AuxPoW and wrong difficulty rejection verified; not installed or released

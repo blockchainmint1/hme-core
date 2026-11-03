@@ -57,7 +57,7 @@ const NODES = [
 
 const UPGRADES: [string, string, string][] = [
   ["v1.1.2", "Block 58,016", "Required payout address enforced; optional node-auth; fix letting no-key nodes keep syncing."],
-  ["Planned", "Block TBD", "New payout address, LWMA difficulty smoothing, Send To Many — one release, one activation block."],
+  ["v1.1.3 planned", "Block 125,444", "New payout address and LWMA difficulty smoothing; not installed or released. Send To Many deferred."],
 ];
 
 function IskPage() {
@@ -157,8 +157,8 @@ function IskPage() {
             ISK and test it on a private test chain first.
           </li>
           <li>
-            <strong className="text-foreground">Pick activation block</strong> ~2 days out, build Ubuntu 22.04 and
-            24.04 downloads, upgrade our nodes and the mining pool before it hits.
+            <strong className="text-foreground">Selected activation block: 125,444.</strong> Build Ubuntu 22.04 and
+            24.04 downloads and upgrade every node and the mining pool before it hits; postpone if rollout cannot finish safely.
           </li>
         </ol>
         <p>
@@ -169,8 +169,9 @@ function IskPage() {
 
       <Section number="04" title="Upgrade 1 — v1.1.3: payout address + smoother difficulty (planning)">
         <p>
-          <strong className="text-foreground">Status: drafted, not yet in the ISK repo.</strong> The change is ready to
-          review as a patch file. The switch-over block is a placeholder (999,999,999) until we pick the real one.
+          <strong className="text-foreground">Status: candidate tests passed; not installed, released or pushed to the ISK repo.</strong> Bobby selected
+          block 125,444 for both changes. The earlier placeholder candidate passed 151 private block tests, including payout boundaries,
+          wrong and split payout rejection, invalid mining proofs and wrong difficulty. The final activation-height build still needs testing.
         </p>
         <a
           href="/patches/isk-v1.1.3.patch"
@@ -209,7 +210,7 @@ function IskPage() {
         <h3 className="pt-2 font-semibold text-foreground">Decisions to make</h3>
         <ol className="list-decimal space-y-2 pl-5">
           <li>Decided: v1.1.3 = payout address + smoother difficulty. Send To Many and a fresh checkpoint come later.</li>
-          <li>Switch-over block (we run every node, so a few hours out is enough once all nodes are upgraded).</li>
+          <li>Selected switch-over block: 125,444 for payout and LWMA. Postpone if all nodes and the pool cannot be upgraded in time.</li>
           <li>Version number: 1.1.3.</li>
         </ol>
         <h3 className="pt-2 font-semibold text-foreground">Steps once decided</h3>
