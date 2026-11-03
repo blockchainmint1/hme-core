@@ -48,7 +48,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] LWMA difficulty for ISK (3-min target)
 - [ ] Port Send To Many to ISK, regtest first
 - [x] Select ISK v1.1.3 payout + LWMA activation block: 125,544 — Bobby postponed both by 100 blocks; not deployed
-- [ ] Prepare and run three-build batch: Ubuntu 22.04 PRIVATE-MINING, Ubuntu 22.04 public non-mining, Ubuntu 24.04 public non-mining; no live-node changes
+- [x] Prepare three-build batch: isolated Ubuntu 22.04 PRIVATE-MINING, 22.04 public, 24.04 public; embedded 125,544 patch, tested matrix, shell/Python/payload and patch checks passed
+- [ ] Run three-build batch on node2 and inspect all checks — needs Bobby to paste the delivered script; binaries not built here
 - [ ] Rebuild and retest revised 125,544 candidate; replace old-height delivery scripts before use — prior 125,444 binaries and scripts are superseded
 - [ ] Confirm Ubuntu version on every ISK target and prepare matching private builds — current packaged build is Ubuntu 24.04; 22.04 unverified
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
@@ -60,7 +61,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Build and verify non-mining Ubuntu 22.04/24.04 public downloads before any public binary release — existing candidate is mining-capable and must remain private
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
 - [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
-- [ ] ISK: public/private mining build split, same as TXC
+- [x] ISK: verify existing upstream public mining lock — pinned configure.ac supports block-all-mining; batch verifies actual macro and RPC rejection before packaging
 - [ ] ISK: 2,000-block rolling reorg limit alongside TXC v0.27
 - [ ] ISK v1.1.3 = payout address + LWMA + node-isk seed (patch public/patches/isk-v1.1.3.patch); regtest test, pick block, push, build, upgrade
 - [x] Open P2P 25366 on node-isk — external handshake and RPC verified after restart
