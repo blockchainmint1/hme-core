@@ -47,7 +47,7 @@ const FACTS: [string, string][] = [
 ];
 
 const NODES = [
-  { name: "node-isk.honest.money", where: "DigitalOcean · 168.144.130.177", version: "1.1.2", seen: "Main RPC (our monitor uses it); no public P2P", plan: "Keep (the DO node)" },
+  { name: "node-isk.honest.money", where: "DigitalOcean · 168.144.130.177", version: "1.1.2", seen: "Main RPC (our monitor uses it); public P2P on standard port 25366 since Nov 3, 2026", plan: "Keep (the DO node)" },
   { name: "node1.iskandercoin.com", where: "AWS · 98.94.107.11", version: "1.1.1", seen: "Public seed, block 125,315", plan: "Keep one seed" },
   { name: "node2.iskandercoin.com", where: "AWS · 44.192.2.191", version: "1.1.1", seen: "Public seed, block 125,315", plan: "Retire after re-linking" },
   { name: "rpc.iskandercoin.com", where: "AWS · 44.201.92.162", version: "unknown", seen: "No answer on P2P or HTTPS", plan: "Check on box" },
