@@ -14,6 +14,7 @@
 - Monitor outage alerts go to Telegram from the 15-minute poll, decided statelessly from recent checks (2 fails = down) so replays never spam — see src/lib/monitor-alerts.server.ts.
 - Monitor polling requires a signed current 15-minute slot and an atomic database claim; scheduler credentials remain server-only to prevent public triggering and replay.
 - Node reports require an enabled per-node credential hash bound to node_key and asset; existing machines must be explicitly enrolled, never silently trusted or auto-enrolled.
+- The shared node agent selects its collector from ASSET and persists explicit live CLI, daemon, data and service paths in its schedule; ISK must not probe TXC binaries or require Send To Many for a healthy verdict.
 - Short install links require a validated user session and store no user passwords; the target generates its RPC password locally, with a one-day link expiry.
 - Release installers verify a trusted checksum before unpacking; native Ubuntu archives and signed apt repositories replace compatibility-package scraping.
 - ZCU HTTP and WebSocket generators enforce wallet-safe APIs even for custom config; management access stays on local IPC because reverse proxies and origin checks are not authentication.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ------------------------------------------------------------------
-# TEXITcoin node reporter (agent) v2
+# HME node reporter (TXC / ISK / ZCU)
 #
 # Reads a set of harmless facts from the node and posts them to
 # https://core.honest.money so the Monitor pages can show this box
@@ -19,34 +19,40 @@
 # ------------------------------------------------------------------
 set -uo pipefail
 
-AGENT_VERSION="2.6"
+AGENT_VERSION="2.7"
 ENDPOINT="${ENDPOINT:-https://core.honest.money/api/public/hooks/node-report}"
 SCRIPT_URL="${SCRIPT_URL:-https://core.honest.money/install/node-agent.sh}"
 AGENT_PATH="/usr/local/bin/txc-node-agent.sh"
 ASSET="${ASSET:-TXC}"
+case "$ASSET" in
+  TXC) COIN=texitcoin; DEFAULT_PORT=15740; NODE_KIND=txc ;;
+  ISK) COIN=iskandercoin; DEFAULT_PORT=25366; NODE_KIND=isk ;;
+  ZCU) COIN=texitcoin; DEFAULT_PORT=8747; NODE_KIND=geth ;;
+  *) echo "Unsupported reporting asset" >&2; exit 1 ;;
+esac
 MODE="${1:-report}"
 TOKEN_FILE="${NODE_REPORT_TOKEN_FILE:-/etc/hme-node-report.token}"
 
 # ---------- find the CLI -------------------------------------------------
-CLI=""
-for c in /usr/bin/texitcoin-cli /usr/local/bin/texitcoin-cli "$HOME/texitcoin/src/texitcoin-cli" ./src/texitcoin-cli; do
+CLI="${NODE_CLI:-}"
+for c in "$CLI" "/usr/bin/$COIN-cli" "/usr/local/bin/$COIN-cli" "$HOME/$COIN/src/$COIN-cli" "./src/$COIN-cli"; do
   [ -x "$c" ] && CLI="$c" && break
 done
-DAEMON=""
-for d in /usr/bin/texitcoind /usr/local/bin/texitcoind "$HOME/texitcoin/src/texitcoind"; do
+DAEMON="${NODE_DAEMON:-}"
+for d in "$DAEMON" "/usr/bin/${COIN}d" "/usr/local/bin/${COIN}d" "$HOME/$COIN/src/${COIN}d"; do
   [ -x "$d" ] && DAEMON="$d" && break
 done
 
 # ---------- find conf + datadir -----------------------------------------
-DATADIR="${TXC_DATADIR:-}"
-CONF="${TXC_CONF:-}"
+DATADIR="${NODE_DATADIR:-${TXC_DATADIR:-}}"
+CONF="${NODE_CONF:-${TXC_CONF:-}}"
 if [ -z "$DATADIR" ]; then
-  for d in /var/lib/texitcoind /var/lib/texitcoin "$HOME/.texitcoin"; do
+  for d in "/var/lib/${COIN}d" "/var/lib/$COIN" "$HOME/.$COIN"; do
     [ -d "$d" ] && DATADIR="$d" && break
   done
 fi
 if [ -z "$CONF" ]; then
-  for f in /etc/texitcoin/texitcoin.conf "$DATADIR/texitcoin.conf" /var/lib/texitcoin/texitcoin.conf "$HOME/.texitcoin/texitcoin.conf"; do
+  for f in "/etc/$COIN/$COIN.conf" "$DATADIR/$COIN.conf" "/var/lib/$COIN/$COIN.conf" "$HOME/.$COIN/$COIN.conf"; do
     [ -f "$f" ] && CONF="$f" && break
   done
 fi
@@ -66,7 +72,6 @@ jget() { # jget <json> <key>  -- tiny scalar extractor, no jq needed
 
 # ---------- geth (ZCU / EVM) collector ------------------------------------
 # Used when there is no texitcoin-cli but a geth-compatible node is up.
-NODE_KIND="txc"
 GETH_PORT=""
 CHAINID=""
 
@@ -162,7 +167,7 @@ collect() {
   PUBIP="$(curl -s --max-time 5 ifconfig.me 2>/dev/null)"
 
   # No TEXITcoin node? If a geth is answering, report that instead.
-  if [ -z "$CLI" ] && { [ "${FORCE_GETH:-}" = "1" ] || pgrep -x geth >/dev/null 2>&1; }; then
+  if [ "$ASSET" = "ZCU" ] || { [ "$ASSET" = "TXC" ] && [ -z "$CLI" ] && { [ "${FORCE_GETH:-}" = "1" ] || pgrep -x geth >/dev/null 2>&1; }; }; then
     collect_geth
     return
   fi
@@ -186,7 +191,7 @@ collect() {
   if [ -n "$CONF" ]; then
     LISTEN_PORT="$(grep -E '^[[:space:]]*port[[:space:]]*=' "$CONF" 2>/dev/null | tail -n1 | cut -d= -f2 | tr -d ' ')"
   fi
-  [ -z "$LISTEN_PORT" ] && LISTEN_PORT=15740
+  [ -z "$LISTEN_PORT" ] && LISTEN_PORT="$DEFAULT_PORT"
 
   # ---- chain -----------------------------------------------------------
   CHAININFO="$(rpc getblockchaininfo)"
@@ -261,18 +266,18 @@ collect() {
   [ -n "$DAEMON" ] && BUILDDATE="$(date -u -r "$DAEMON" '+%Y-%m-%d' 2>/dev/null)"
   SERVICE_UNIT=""
   SERVICE_STATE="unknown"
-  for u in texitcoind texitcoin txc coind; do
+  for u in "${NODE_SERVICE:-${COIN}d}" "$COIN" "${ASSET,,}" coind; do
     st="$(systemctl is-active "$u" 2>/dev/null)"
     [ -z "$st" ] && continue
     [ "$SERVICE_STATE" = "unknown" ] && { SERVICE_STATE="$st"; SERVICE_UNIT="$u"; }
     if [ "$st" = "active" ]; then SERVICE_STATE="active"; SERVICE_UNIT="$u"; break; fi
   done
-  if [ "$SERVICE_STATE" != "active" ] && pgrep -x texitcoind >/dev/null 2>&1; then
+  if [ "$SERVICE_STATE" != "active" ] && pgrep -x "${COIN}d" >/dev/null 2>&1; then
     SERVICE_STATE="running"; SERVICE_UNIT="process (no systemd unit found)"
   fi
   LOGERR=0
   DEBUGLOG=""
-  for l in "$DATADIR/debug.log" "$DATADIR/texitcoin/debug.log" /var/log/texitcoind/debug.log; do
+  for l in "$DATADIR/debug.log" "$DATADIR/$COIN/debug.log" "/var/log/${COIN}d/debug.log"; do
     [ -f "$l" ] && DEBUGLOG="$l" && break
   done
   if [ -n "$DEBUGLOG" ]; then
@@ -283,7 +288,7 @@ collect() {
   FAILS=0; WARNS=0
   [ -z "$SUBVER" ] && FAILS=$((FAILS+1))
   [ -z "$OMNIBLOCK" ] && WARNS=$((WARNS+1))
-  [ "$STM" = false ] && WARNS=$((WARNS+1))
+  [ "$ASSET" = "TXC" ] && [ "$STM" = false ] && WARNS=$((WARNS+1))
   [ -n "$DISKPCT" ] && [ "$DISKPCT" -ge 85 ] && WARNS=$((WARNS+1))
   [ "$SYNCLAG" -gt 3 ] && WARNS=$((WARNS+1))
   [ -n "$CONNS" ] && [ "$CONNS" -lt 3 ] && WARNS=$((WARNS+1))
@@ -306,7 +311,7 @@ post() {
   fi
   payload=$(cat <<EOF
 {
-  "node_key": $(json_string "${HOSTNAME_V}"),
+  "node_key": $(json_string "${NODE_KEY:-$HOSTNAME_V}"),
   "node_name": $(json_string "${NODE_NAME_V}"),
   "asset": $(json_string "${ASSET}"),
   "hostname": $(json_string "${HOSTNAME_V}"),
@@ -411,6 +416,11 @@ case "$MODE" in
     ENV_ARGS=("NODE_NAME=${NODE_NAME:-$(hostname)}" "ASSET=$ASSET" "NODE_REPORT_TOKEN_FILE=$TOKEN_FILE")
     [ -n "$CONF" ] && ENV_ARGS+=("TXC_CONF=$CONF")
     [ -n "$DATADIR" ] && ENV_ARGS+=("TXC_DATADIR=$DATADIR")
+    [ -n "$CLI" ] && ENV_ARGS+=("NODE_CLI=$CLI")
+    [ -n "$DAEMON" ] && ENV_ARGS+=("NODE_DAEMON=$DAEMON")
+    [ -n "${NODE_SERVICE:-}" ] && ENV_ARGS+=("NODE_SERVICE=$NODE_SERVICE")
+    [ -n "${NODE_KEY:-}" ] && ENV_ARGS+=("NODE_KEY=$NODE_KEY")
+    [ -n "${GETH_PORT_OVERRIDE:-}" ] && ENV_ARGS+=("GETH_PORT_OVERRIDE=$GETH_PORT_OVERRIDE")
     printf -v COMMAND '%q ' env "${ENV_ARGS[@]}" bash "$AGENT_PATH" report
     # Cron treats percent signs specially even inside shell quotes.
     COMMAND=${COMMAND//%/\\%}
