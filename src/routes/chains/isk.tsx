@@ -178,11 +178,15 @@ function IskPage() {
         >
           Download isk-payout-address.patch
         </a>
-        <h3 className="pt-2 font-semibold text-foreground">What it changes (3 files, 10 lines)</h3>
+        <h3 className="pt-2 font-semibold text-foreground">What it changes (3 files, 11 lines)</h3>
         <ul className="list-disc space-y-2 pl-5">
           <li>Adds a third payout address, KLajK41L4iswXWwP3YckFePYRnxWNKCdtc, that takes over at one chosen block.</li>
           <li>Blocks before that block still must pay the current address — history stays valid.</li>
           <li>The existing "whole reward must go to our address" check carries over unchanged.</li>
+          <li>
+            Built-in node list: node1.iskandercoin.com, node2.iskandercoin.com, node-isk.honest.money (nothing else was
+            in there). A mempool node will be added once it has its own node address.
+          </li>
           <li>Test networks are untouched.</li>
           <li>Address checked: valid ISK "K" address with a correct checksum.</li>
         </ul>
