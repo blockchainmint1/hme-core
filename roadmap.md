@@ -44,6 +44,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ISK upgrade (planned)
 - [ ] Upgrade and enroll node1.iskandercoin.com (Ubuntu 24.04.4 confirmed by Bobby) — collect live process, CLI and data paths first; defer pending OS restart until node health and safe restart procedure are verified
+- [ ] Check and harden node1 access before rollout — awaiting attached AWS security groups, listening ports and host firewall output; preserve fresh browser-console access and required peer/RPC connections
 - [x] Prepare ISK reporting support in shared agent v2.7 — ISK binaries, port 25366, service/path overrides, no false missing-multisend warning; four reporter tests passed
 - [ ] Install authenticated 15-minute reporting on each ISK node (not build-only boxes) — blocked on each live daemon path/hostname and explicit credential enrollment; publishing updated agent and live Monitor readback still required
 - [x] ISK tracking page at /code/isk
