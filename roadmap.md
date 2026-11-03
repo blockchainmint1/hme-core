@@ -41,3 +41,10 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Rolling checkpoint: nodes reject reorgs deeper than 2,000 blocks (~4–5 days); keep one hardcoded checkpoint per release for new nodes
 - [ ] Multi-OP_RETURN / larger payloads so wallets can send to more than 7 receivers per tx
 - [ ] Reproducible build + published release hashes on /code
+
+## ISK upgrade (planned)
+- [x] ISK tracking page at /code/isk
+- [ ] New payout address KLajK41L4iswXWwP3YckFePYRnxWNKCdtc at activation block
+- [ ] LWMA difficulty for ISK (3-min target)
+- [ ] Port Send To Many to ISK, regtest first
+- [ ] Pick activation block, build 22.04/24.04 zips, upgrade nodes + pool
