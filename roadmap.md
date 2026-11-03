@@ -56,4 +56,4 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Open P2P 25366 on node-isk — external handshake and RPC verified after restart
 - [x] Prepare isolated, disconnect-proof node2 candidate build script with pinned downloads and consensus unit tests
 - [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
-- [ ] Run actual private block acceptance/rejection tests on node2 — test script preparation underway; requires Bobby's result
+- [ ] Run actual private block acceptance/rejection tests on node2 — prepared test-only 151-block suite and continuation script; requires Bobby's result

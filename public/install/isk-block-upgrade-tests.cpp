@@ -97,6 +97,13 @@ BOOST_AUTO_TEST_CASE(actual_blocks_payout_difficulty_and_auxpow)
             SealIskTestBlock(split, params.GetConsensus());
             validate(split, false, "bad-cb-address");
 
+            CBlock zeroValue = block;
+            cb = CMutableTransaction(*zeroValue.vtx[0]);
+            cb.vout.emplace_back(0, height < 150 ? newScript : oldScript);
+            zeroValue.vtx[0] = MakeTransactionRef(cb);
+            SealIskTestBlock(zeroValue, params.GetConsensus());
+            validate(zeroValue, true, "");
+
             CBlock badProof = block;
             SealIskTestBlock(badProof, params.GetConsensus());
             badProof.auxpow->parentBlock.hashMerkleRoot.SetNull();
