@@ -23,7 +23,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## Approved audit quick fixes
 - [x] Enroll DO ISK RPC (node-isk) with its own key and 15-minute reporter — first report confirmed Nov 3 at 22:30:53 UTC.
-- [ ] Enroll new ISK node2 (isk-node2-new) — dedicated key saved and binding/install command prepared; needs publish, box execution and first report readback.
+- [x] Enroll new ISK node2 (isk-node2-new) — first report confirmed Nov 3 at 22:35:18 UTC; version 1.1.3, synced at 125455, 4 peers, no failures or warnings.
 - [x] Lock monitor poll and configure privately signed callbacks on the existing 15-minute scheduler
 - [x] Require per-node credentials for reports and update the reporting agent
 - [x] Token self-enrollment endpoint (/api/public/hooks/node-enroll): proof-of-possession against the node's server-only secret, per-IP throttle, generic rejections — so a box can enroll by presenting its key without the key touching chat
