@@ -48,8 +48,11 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] LWMA difficulty for ISK (3-min target)
 - [ ] Port Send To Many to ISK, regtest first
 - [x] Select ISK v1.1.3 payout + LWMA activation block: 125,444 (not deployed; postpone if rollout cannot finish safely)
-- [ ] Run final node2 continuation script with version 1.1.3 and block 125,444 — waiting for Bobby's console result; live node stays untouched
-- [ ] Rebuild and recheck with final block 125,444, build 22.04/24.04 zips, upgrade every node + pool — needs node2 execution and fleet access
+- [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
+- [ ] Package tested binaries into release zip (isk-node2-package-v113.sh) — waiting for Bobby's console result
+- [ ] Push patch + tag v1.1.3 + GitHub release (isk-github-push-v113.sh) — needs Bobby's GitHub token pasted, never stored
+- [ ] Upgrade every ISK node + pool before block 125,444 (mining node first) — needs fleet access; postpone activation if rollout cannot finish safely
+- [ ] ISK public builds have no mining block this round (consensus already forces 100% of reward to the required address); add block-all-mining equivalent in a later release
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
 - [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
 - [ ] ISK: public/private mining build split, same as TXC
