@@ -21,3 +21,4 @@
 - ISK candidate build scripts use pinned, checksum-verified source and patches in isolated directories and never install or publish mining-capable outputs; consensus regression tests accompany the candidate so preparation cannot silently become deployment.
 - ISK private packaging verifies the frozen binary manifest, labels archives PRIVATE-MINING and uses owner-only permissions; source publication scripts never upload candidate binaries, preventing private builds from entering public releases.
 - ISK source delivery respects protected branches by submitting a review branch and pull request before tagging or releasing; never bypass repository protections to accelerate activation.
+- ISK release variants are defined in a tested build matrix and built in separate native Ubuntu chroots; public builds use upstream block-all-mining and must reject mining RPCs, while private builds run block-acceptance tests before packaging.
