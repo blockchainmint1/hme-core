@@ -1,5 +1,5 @@
 diff --git a/src/chainparams.cpp b/src/chainparams.cpp
-index 7793a7f..8a9ae1b 100644
+index 7793a7f..d1bc0c5 100644
 --- a/src/chainparams.cpp
 +++ b/src/chainparams.cpp
 @@ -110,6 +110,7 @@ public:
@@ -10,7 +10,15 @@ index 7793a7f..8a9ae1b 100644
          consensus.nNodeAuthOptionalHeight = 58016;
          consensus.nProtocolUpgradeHeight = 9500;
  
-@@ -158,6 +159,7 @@ public:
+@@ -145,6 +146,7 @@ public:
+         // release ASAP to avoid it where possible.
+         vSeeds.emplace_back("node1.iskandercoin.com");
+         vSeeds.emplace_back("node2.iskandercoin.com");
++        vSeeds.emplace_back("node-isk.honest.money");
+ 
+         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,45); // K addresses
+         base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,5);
+@@ -158,6 +160,7 @@ public:
  
          strRequiredCoinbaseAddress = "isk1qkhkgstu0drshrzj9342ftln3s7km8p3vd83ezu";
          strNewRequiredCoinbaseAddress = "KLkngxf93xCb89k963NrwwRMDuvxvxCP1D";
@@ -18,7 +26,7 @@ index 7793a7f..8a9ae1b 100644
  
          fDefaultConsistencyChecks = false;
          fRequireStandard = true;
-@@ -229,6 +231,7 @@ public:
+@@ -229,6 +232,7 @@ public:
          
          consensus.nCoinbaseAddressEnforcementHeight = 10;
          consensus.nNewCoinbaseAddressEnforcementHeight = 2147483647;
@@ -26,7 +34,7 @@ index 7793a7f..8a9ae1b 100644
          consensus.nNodeAuthOptionalHeight = 2147483647;
          consensus.nProtocolUpgradeHeight = 10;
  
-@@ -351,6 +354,7 @@ public:
+@@ -351,6 +355,7 @@ public:
  
          consensus.nCoinbaseAddressEnforcementHeight = 8;
          consensus.nNewCoinbaseAddressEnforcementHeight = 2147483647;
