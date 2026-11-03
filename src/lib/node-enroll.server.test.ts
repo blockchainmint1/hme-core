@@ -12,6 +12,7 @@ const SECRET_ENV = "ISK_NEW_NODE1_REPORT_TOKEN";
 
 afterEach(() => {
   delete process.env[SECRET_ENV];
+  delete process.env["ISK_DO_REPORT_TOKEN"];
 });
 
 describe("node report enrollment", () => {
@@ -25,10 +26,22 @@ describe("node report enrollment", () => {
     process.env[SECRET_ENV] = FIXTURE_TOKEN;
     const target = enrollmentTarget("isk-node1-new");
     expect(target).not.toBeNull();
-    expect(tokenMatches(FIXTURE_TOKEN, target!.expected)).toBe(true);
-    expect(tokenMatches(FIXTURE_TOKEN + "x", target!.expected)).toBe(false);
-    expect(tokenMatches("a".repeat(40), target!.expected)).toBe(false);
+    if (!target) throw new Error("Missing enrollment target");
+    expect(tokenMatches(FIXTURE_TOKEN, target.expected)).toBe(true);
+    expect(tokenMatches(FIXTURE_TOKEN + "x", target.expected)).toBe(false);
+    expect(tokenMatches("a".repeat(40), target.expected)).toBe(false);
     expect(tokenFingerprint(FIXTURE_TOKEN)).toHaveLength(64);
+  });
+
+  it("binds the DO node to its own ISK key, never node1's key", () => {
+    process.env[SECRET_ENV] = FIXTURE_TOKEN;
+    expect(enrollmentTarget("node-isk")).toBeNull();
+    process.env["ISK_DO_REPORT_TOKEN"] = "do-fixture-report-token-0123456789abcdef";
+    const target = enrollmentTarget("node-isk");
+    expect(target?.asset).toBe("ISK");
+    if (!target) throw new Error("Missing DO enrollment target");
+    expect(tokenMatches("do-fixture-report-token-0123456789abcdef", target.expected)).toBe(true);
+    expect(tokenMatches(FIXTURE_TOKEN, target.expected)).toBe(false);
   });
 
   it("refuses unknown node keys and unconfigured secrets", () => {
