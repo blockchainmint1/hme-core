@@ -55,4 +55,5 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] ISK v1.1.3 = payout address + LWMA + node-isk seed (patch public/patches/isk-v1.1.3.patch); regtest test, pick block, push, build, upgrade
 - [x] Open P2P 25366 on node-isk — external handshake and RPC verified after restart
 - [x] Prepare isolated, disconnect-proof node2 candidate build script with pinned downloads and consensus unit tests
-- [ ] Run node2 build and candidate tests — waiting for Bobby's build log; no node replacements or release yet
+- [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
+- [ ] Run actual private block acceptance/rejection tests on node2 — test script preparation underway; requires Bobby's result
