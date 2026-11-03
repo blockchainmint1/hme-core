@@ -167,18 +167,18 @@ function IskPage() {
         </p>
       </Section>
 
-      <Section number="04" title="Upgrade 1 — payout address change (planning)">
+      <Section number="04" title="Upgrade 1 — v1.1.3: payout address + smoother difficulty (planning)">
         <p>
           <strong className="text-foreground">Status: drafted, not yet in the ISK repo.</strong> The change is ready to
           review as a patch file. The switch-over block is a placeholder (999,999,999) until we pick the real one.
         </p>
         <a
-          href="/patches/isk-payout-address.patch"
+          href="/patches/isk-v1.1.3.patch"
           className="inline-block rounded-md border border-primary px-4 py-2 text-mono-label text-primary hover:bg-primary/10"
         >
-          Download isk-payout-address.patch
+          Download isk-v1.1.3.patch
         </a>
-        <h3 className="pt-2 font-semibold text-foreground">What it changes (3 files, 11 lines)</h3>
+        <h3 className="pt-2 font-semibold text-foreground">What it changes (4 files, 64 lines)</h3>
         <ul className="list-disc space-y-2 pl-5">
           <li>Adds a third payout address, KLajK41L4iswXWwP3YckFePYRnxWNKCdtc, that takes over at one chosen block.</li>
           <li>Blocks before that block still must pay the current address — history stays valid.</li>
@@ -187,7 +187,12 @@ function IskPage() {
             Built-in node list: node1.iskandercoin.com, node2.iskandercoin.com, node-isk.honest.money (nothing else was
             in there). A mempool node will be added once it has its own node address.
           </li>
-          <li>Test networks are untouched.</li>
+          <li>
+            Smoother difficulty (LWMA, same as TXC v0.26.1): adjusts every block from the last 60 blocks, aiming for 3
+            minutes, with a cap so one fake timestamp can't crash difficulty. Switches on at the same block as the new
+            payout address; before it, the old 40-block rule is untouched.
+          </li>
+          <li>Test network is untouched; the private practice chain switches at block 150 for testing.</li>
           <li>Address checked: valid ISK "K" address with a correct checksum.</li>
         </ul>
         <h3 className="pt-2 font-semibold text-foreground">Good to know</h3>
@@ -203,9 +208,9 @@ function IskPage() {
         </ul>
         <h3 className="pt-2 font-semibold text-foreground">Decisions to make</h3>
         <ol className="list-decimal space-y-2 pl-5">
-          <li>Ship it alone now, or bundle with smoother difficulty, Send To Many and a fresh checkpoint?</li>
+          <li>Decided: v1.1.3 = payout address + smoother difficulty. Send To Many and a fresh checkpoint come later.</li>
           <li>Switch-over block (we run every node, so a few hours out is enough once all nodes are upgraded).</li>
-          <li>Version number (proposed 1.1.3 alone, or 1.2.0 bundled).</li>
+          <li>Version number: 1.1.3.</li>
         </ol>
         <h3 className="pt-2 font-semibold text-foreground">Steps once decided</h3>
         <ol className="list-decimal space-y-2 pl-5">

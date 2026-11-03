@@ -52,3 +52,5 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
 - [ ] ISK: public/private mining build split, same as TXC
 - [ ] ISK: 2,000-block rolling reorg limit alongside TXC v0.27
+- [ ] ISK v1.1.3 = payout address + LWMA + node-isk seed (patch public/patches/isk-v1.1.3.patch); regtest test, pick block, push, build, upgrade
+- [ ] Open P2P 25366 on node-isk (script sent, awaiting output)
