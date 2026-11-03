@@ -8,7 +8,7 @@ umask 077
 [ "$(dpkg --print-architecture)" = amd64 ] || { echo 'STOP: amd64 required'; exit 1; }
 [ "$(df -Pk /root | awk 'NR==2 {print $4}')" -ge 31457280 ] || { echo 'STOP: need 30 GiB free disk; nothing deleted'; exit 1; }
 [ "$(awk '/MemAvailable/ {print $2}' /proc/meminfo)" -ge 1048576 ] || { echo 'STOP: need 1 GiB available RAM; no live-node changes'; exit 1; }
-for UNIT in isk-v113-build isk-v113-checks isk-v113-block-tests isk-v113-final isk-v113-three; do
+for UNIT in isk-v113-build isk-v113-checks isk-v113-block-tests isk-v113-final isk-v113-three isk-v113-public24 isk-v113-public24-resume; do
  if systemctl is-active --quiet "$UNIT.service"; then echo "STOP: $UNIT is still running"; exit 1; fi
 done
 RUN=$(mktemp -d /root/isk-v113-three-125544-XXXXXXXX)
@@ -85,8 +85,8 @@ JOB
 cat > inside.sh <<'INSIDE'
 #!/usr/bin/env bash
 set -euo pipefail
-VERSION=$1
 . /etc/os-release
+VERSION=$1
 [ "$ID" = ubuntu ] && [ "$VERSION_ID" = "$VERSION" ] || { echo 'STOP: wrong isolated Ubuntu version'; exit 1; }
 apt-get -o DPkg::Lock::Timeout=1800 update
 apt-get -o DPkg::Lock::Timeout=1800 install -y --no-install-recommends build-essential libtool autotools-dev automake autoconf pkg-config bsdextrautils python3 ca-certificates patch libssl-dev libevent-dev libboost-system-dev libboost-filesystem-dev libboost-thread-dev libboost-test-dev libsqlite3-dev libzmq3-dev libfmt-dev libdb-dev libdb++-dev coreutils
