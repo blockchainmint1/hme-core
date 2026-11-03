@@ -81,8 +81,9 @@ class TestInstallScript(unittest.TestCase):
         self.body = inner(self.script, "ISK_INSTALL")
 
     def test_downloads_and_verifies_the_published_release(self):
-        self.assertIn("releases/download/v1.1.3/" + PUBLIC_ZIP, self.body)
-        self.assertIn("releases/download/v1.1.3/" + PUBLIC_ZIP + ".sha256", self.body)
+        self.assertIn("BASE='https://github.com/blockchainmint1/iskandercoin/releases/download/v1.1.3'", self.body)
+        self.assertIn('-o ' + PUBLIC_ZIP + ' "$BASE/' + PUBLIC_ZIP + '"', self.body)
+        self.assertIn('-o ' + PUBLIC_ZIP + '.sha256 "$BASE/' + PUBLIC_ZIP + '.sha256"', self.body)
         self.assertIn("sha256sum -c isk-amd-ubuntu24-v1.1.3.zip.sha256", self.body)
 
     def test_installs_all_four_binaries_and_checks_libraries(self):
