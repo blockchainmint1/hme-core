@@ -61,7 +61,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
 - [x] Replace unsafe packaging/upload instructions: checksum-verified PRIVATE-MINING archive, owner-only access, source-only GitHub script with no binary uploads
 - [x] Package tested binaries privately — Bobby's Nov 3 output confirms PRIVATE PACKAGING PASSED; Ubuntu 24 archive remains private, not installed
-- [ ] Submit revised 125,544 patch through a GitHub pull request after testing — direct master push rejected; old pull-request script still embeds 125,444, do not run
+- [x] Prepare the 125,544 pull-request script — isk-github-pull-request-v4.sh embeds the byte-identical tested patch (checksum-verified), branch/title/body at 125,544, source-only (no tag, master push or release); guard tests in public/patches/tests/test_isk_github_pr_script.py pass. Superseded v3, which still embedded 125,444
 - [ ] Tag v1.1.3 and prepare source-only draft release after required review/merge — no tag or release confirmed from rejected push
 - [ ] Upgrade every ISK node + pool before block 125,544 (mining node first) — needs revised tested builds and fleet access; postpone if rollout cannot finish safely
 - [ ] Build and verify non-mining Ubuntu 22.04/24.04 public downloads before any public binary release — existing candidate is mining-capable and must remain private
