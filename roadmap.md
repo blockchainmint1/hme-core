@@ -49,3 +49,6 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Port Send To Many to ISK, regtest first
 - [ ] Pick activation block, build 22.04/24.04 zips, upgrade nodes + pool
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
+- [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
+- [ ] ISK: public/private mining build split, same as TXC
+- [ ] ISK: 2,000-block rolling reorg limit alongside TXC v0.27
