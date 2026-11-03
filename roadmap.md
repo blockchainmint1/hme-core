@@ -48,3 +48,4 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] LWMA difficulty for ISK (3-min target)
 - [ ] Port Send To Many to ISK, regtest first
 - [ ] Pick activation block, build 22.04/24.04 zips, upgrade nodes + pool
+- [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
