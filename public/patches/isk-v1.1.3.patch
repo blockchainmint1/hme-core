@@ -6,7 +6,7 @@ index 7793a7f..a45985d 100644
          consensus.powLimit = uint256S("00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
          consensus.nPowTargetTimespan = 120 * 60; // 120 minutes
          consensus.nPowTargetSpacing = 3 * 60; // 3 minutes
-+        consensus.nLwmaHeight = 999999999; // mainnet: PLACEHOLDER - same block as the payout address switch
++        consensus.nLwmaHeight = 125444; // mainnet: same block as the payout address switch
 +        consensus.nLwmaAveragingWindow = 60;
          consensus.fPowAllowMinDifficultyBlocks = false;
          consensus.fPowNoRetargeting = false;
@@ -15,7 +15,7 @@ index 7793a7f..a45985d 100644
          
          consensus.nCoinbaseAddressEnforcementHeight = 25095;
          consensus.nNewCoinbaseAddressEnforcementHeight = 58016;
-+        consensus.nCoinbaseAddressV3Height = 999999999; // PLACEHOLDER - set real activation height before release
++        consensus.nCoinbaseAddressV3Height = 125444; // mainnet: selected activation height
          consensus.nNodeAuthOptionalHeight = 58016;
          consensus.nProtocolUpgradeHeight = 9500;
  
