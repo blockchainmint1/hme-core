@@ -44,8 +44,9 @@ class TestReleaseScript(unittest.TestCase):
 
     def test_only_the_public_archive_is_uploaded(self):
         self.assertNotIn("PRIVATE-MINING", self.script)
-        self.assertIn(PUBLIC_ZIP, self.script)
-        self.assertIn(PUBLIC_ZIP + ".sha256", self.script)
+        self.assertIn("ZIPNAME='%s'" % PUBLIC_ZIP, self.script)
+        self.assertIn('SHANAME = NAME + \'.sha256\'', self.body)
+        self.assertIn('"$ZIPNAME.sha256"', self.body)
         self.assertNotIn("isk-amd-ubuntu22", self.script)
 
     def test_master_must_carry_the_tested_change_before_tagging(self):
@@ -85,8 +86,8 @@ class TestInstallScript(unittest.TestCase):
         self.assertIn("sha256sum -c isk-amd-ubuntu24-v1.1.3.zip.sha256", self.body)
 
     def test_installs_all_four_binaries_and_checks_libraries(self):
-        for binary in ("iskanderd", "iskander-cli", "iskander-tx", "iskander-wallet"):
-            self.assertIn('install -m 0755 "archive/artifacts/usr/local/bin/%s" "/usr/local/bin/%s"' % (binary, binary), self.body)
+        self.assertIn("for B in iskanderd iskander-cli iskander-tx iskander-wallet; do", self.body)
+        self.assertIn('install -m 0755 "archive/artifacts/usr/local/bin/$B" "/usr/local/bin/$B"', self.body)
         self.assertIn("grep 'not found'", self.body)
 
     def test_config_is_local_only_with_generated_password(self):
