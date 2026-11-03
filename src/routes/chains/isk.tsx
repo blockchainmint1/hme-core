@@ -46,6 +46,15 @@ const FACTS: [string, string][] = [
   ["Send To Many", "Not present"],
 ];
 
+const NODES = [
+  { name: "node-isk.honest.money", where: "DigitalOcean · 168.144.130.177", version: "1.1.2", seen: "Main RPC (our monitor uses it); no public P2P", plan: "Keep (the DO node)" },
+  { name: "node1.iskandercoin.com", where: "AWS · 98.94.107.11", version: "1.1.1", seen: "Public seed, block 125,315", plan: "Keep one seed" },
+  { name: "node2.iskandercoin.com", where: "AWS · 44.192.2.191", version: "1.1.1", seen: "Public seed, block 125,315", plan: "Retire after re-linking" },
+  { name: "rpc.iskandercoin.com", where: "AWS · 44.201.92.162", version: "unknown", seen: "No answer on P2P or HTTPS", plan: "Check on box" },
+  { name: "ISK Node [3] AuxPOW (mining)", where: "AWS · private", version: "check on box", seen: "Not visible from outside", plan: "Keep" },
+  { name: "isk_mempool_api", where: "AWS · private (m7i.xlarge)", version: "check on box", seen: "Explorer sites run via Cloudflare", plan: "Check, likely shrink" },
+];
+
 const UPGRADES: [string, string, string][] = [
   ["v1.1.2", "Block 58,016", "Required payout address enforced; optional node-auth; fix letting no-key nodes keep syncing."],
   ["Planned", "Block TBD", "New payout address, LWMA difficulty smoothing, Send To Many — one release, one activation block."],
@@ -60,6 +69,54 @@ function IskPage() {
         Everything about the ISK core in one place: what's live, what changed, and what's next. ISK works like TXC
         but uses wallet path 969696 instead of 696969.
       </p>
+
+      <Section number="00" title="ISK nodes — network scan, 3 Nov 2026 12:57 UTC">
+        <p>
+          Scanned from outside plus the main ISK node's own connection list. Tip at the time: block 125,315.
+        </p>
+        <div className="overflow-x-auto rounded-md border border-border">
+          <table className="w-full text-left text-xs">
+            <thead className="text-mono-label text-brass">
+              <tr>
+                {["Node", "Where", "Version", "Seen as", "Plan"].map((h) => (
+                  <th key={h} className="border-b border-border p-3 font-normal">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {NODES.map((n) => (
+                <tr key={n.name}>
+                  <td className="p-3 text-foreground">{n.name}</td>
+                  <td className="p-3">{n.where}</td>
+                  <td className="p-3">{n.version}</td>
+                  <td className="p-3">{n.seen}</td>
+                  <td className="p-3 text-primary">{n.plan}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            Only <strong className="text-foreground">2 ISK nodes accept public connections</strong>: the two seed nodes. No
+            outside nodes were found — it's all ours.
+          </li>
+          <li>The two seeds are still on 1.1.1; the main RPC node is on 1.1.2. Everyone is on the same chain.</li>
+          <li>
+            The main RPC node only has 2 connections (both seeds). If both seeds go down at once, it's cut off — the
+            upgrade should give the keepers direct links to each other.
+          </li>
+          <li>
+            Mining node [3] and isk_mempool_api are private and not visible from outside; their versions need a check
+            on the box.
+          </li>
+          <li>
+            Four addresses in the monitor's auto-found list (Linode and Modat) are internet scanners, not ISK nodes.
+          </li>
+        </ul>
+      </Section>
 
       <Section number="01" title="Chain facts (read from the code)">
         <dl className="divide-y divide-border rounded-md border border-border">
