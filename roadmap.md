@@ -22,6 +22,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Assess moving scan.zerochill.com to the mempool — no DNS changes or shutdown until dependencies and replacement are verified
 
 ## Approved audit quick fixes
+- [x] Connect ISK chain page to current node reports and label the morning scan as historical — browser verified all four healthy 1.1.3 nodes, real 22:45–22:46 UTC check-ins, and no mobile page overflow.
 - [x] Enroll DO ISK RPC (node-isk) with its own key and 15-minute reporter — first report confirmed Nov 3 at 22:30:53 UTC.
 - [x] Enroll new ISK node2 (isk-node2-new) — first report confirmed Nov 3 at 22:35:18 UTC; version 1.1.3, synced at 125455, 4 peers, no failures or warnings.
 - [x] Upgrade ISK mempool API's daemon to public 24.04 v1.1.3 — Nov 3 output confirms upgrade passed at 125462, settings/data preserved, Docker container identities unchanged; 3 peers and no warnings in first report.

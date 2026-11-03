@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { IskNodeReports } from "@/components/isk-node-reports";
 
 const title = "ISK (Iskander) — code changes & network upgrades | HME Core";
 const description =
@@ -70,7 +71,13 @@ function IskPage() {
         but uses wallet path 969696 instead of 696969.
       </p>
 
-      <Section number="00" title="ISK nodes — network scan, 3 Nov 2026 12:57 UTC">
+      <Section number="00" title="ISK nodes — latest reports">
+        <IskNodeReports />
+      </Section>
+
+      <details className="border-t border-border py-6">
+        <summary className="cursor-pointer font-semibold text-foreground">Historical network scan — 3 Nov 2026 12:57 UTC (before upgrades)</summary>
+      <Section number="" title="Morning scan — historical, not current status">
         <p>
           Scanned from outside plus the main ISK node's own connection list. Tip at the time: block 125,315.
         </p>
@@ -117,6 +124,7 @@ function IskPage() {
           </li>
         </ul>
       </Section>
+      </details>
 
       <Section number="01" title="Chain facts (read from the code)">
         <dl className="divide-y divide-border rounded-md border border-border">
