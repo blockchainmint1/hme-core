@@ -24,8 +24,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 ## Approved audit quick fixes
 - [x] Enroll DO ISK RPC (node-isk) with its own key and 15-minute reporter — first report confirmed Nov 3 at 22:30:53 UTC.
 - [x] Enroll new ISK node2 (isk-node2-new) — first report confirmed Nov 3 at 22:35:18 UTC; version 1.1.3, synced at 125455, 4 peers, no failures or warnings.
-- [ ] Upgrade ISK mempool API's daemon to public 24.04 v1.1.3 — Nov 3 output confirms Ubuntu 24.04, daemon /usr/local/bin/iskandercoind, config/data /var/lib/iskandercoin, service iskandercoind; healthy at 125457 but still 1.1.2. Preserve Docker API/indexer and settings; await upgrade output.
-- [ ] Enroll ISK mempool API as isk-mempool-api with its dedicated key and 15-minute reporting — await publish and box execution/readback.
+- [x] Upgrade ISK mempool API's daemon to public 24.04 v1.1.3 — Nov 3 output confirms upgrade passed at 125462, settings/data preserved, Docker container identities unchanged; 3 peers and no warnings in first report.
+- [x] Enroll ISK mempool API as isk-mempool-api with its dedicated key and 15-minute reporting — first report confirmed in database Nov 3 at 22:46:19 UTC, healthy at 125462 with 3 peers and no failures or warnings.
 - [x] Lock monitor poll and configure privately signed callbacks on the existing 15-minute scheduler
 - [x] Require per-node credentials for reports and update the reporting agent
 - [x] Token self-enrollment endpoint (/api/public/hooks/node-enroll): proof-of-possession against the node's server-only secret, per-IP throttle, generic rejections — so a box can enroll by presenting its key without the key touching chat
