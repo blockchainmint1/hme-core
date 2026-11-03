@@ -19,3 +19,4 @@
 - ZCU HTTP and WebSocket generators enforce wallet-safe APIs even for custom config; management access stays on local IPC because reverse proxies and origin checks are not authentication.
 - The canonical Send To Many patch exists only under public/patches; never maintain a second documentation copy.
 - ISK candidate build scripts use pinned, checksum-verified source and patches in isolated directories and never install or publish mining-capable outputs; consensus regression tests accompany the candidate so preparation cannot silently become deployment.
+- ISK private packaging verifies the frozen binary manifest, labels archives PRIVATE-MINING and uses owner-only permissions; source publication scripts never upload candidate binaries, preventing private builds from entering public releases.

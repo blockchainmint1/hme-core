@@ -49,10 +49,11 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Port Send To Many to ISK, regtest first
 - [x] Select ISK v1.1.3 payout + LWMA activation block: 125,444 (not deployed; postpone if rollout cannot finish safely)
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
-- [ ] Package tested binaries into release zip (isk-node2-package-v113.sh) — waiting for Bobby's console result
-- [ ] Push patch + tag v1.1.3 + GitHub release (isk-github-push-v113.sh) — needs Bobby's GitHub token pasted, never stored
+- [x] Replace unsafe packaging/upload instructions: checksum-verified PRIVATE-MINING archive, owner-only access, source-only GitHub script with no binary uploads
+- [ ] Package tested binaries privately — waiting for Bobby's corrected script output; original stopped because zip was missing
+- [ ] Push patch + tag v1.1.3 + source-only draft GitHub release — needs Bobby's token entered privately on node2, never pasted into chat
 - [ ] Upgrade every ISK node + pool before block 125,444 (mining node first) — needs fleet access; postpone activation if rollout cannot finish safely
-- [ ] ISK public builds have no mining block this round (consensus already forces 100% of reward to the required address); add block-all-mining equivalent in a later release
+- [ ] Build and verify non-mining Ubuntu 22.04/24.04 public downloads before any public binary release — existing candidate is mining-capable and must remain private
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
 - [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
 - [ ] ISK: public/private mining build split, same as TXC
