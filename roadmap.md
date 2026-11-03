@@ -50,6 +50,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Select ISK v1.1.3 payout + LWMA activation block: 125,544 — Bobby postponed both by 100 blocks; not deployed
 - [x] Prepare three-build batch: isolated Ubuntu 22.04 PRIVATE-MINING, 22.04 public, 24.04 public; embedded 125,544 patch, tested matrix, shell/Python/payload and patch checks passed
 - [ ] Run three-build batch on node2 and inspect all checks — needs Bobby to paste the delivered script; binaries not built here
+- [x] Prepare 24.04-public-only alternative for node2 at 125,544; checked shell layers and payload syntax, refuses overlapping candidate jobs
+- [ ] Run node2 24.04 public build if the three-build batch is not already running — waiting for Bobby's console output
 - [ ] Rebuild and retest revised 125,544 candidate; replace old-height delivery scripts before use — prior 125,444 binaries and scripts are superseded
 - [ ] Confirm Ubuntu version on every ISK target and prepare matching private builds — current packaged build is Ubuntu 24.04; 22.04 unverified
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
