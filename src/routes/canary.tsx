@@ -101,7 +101,7 @@ function CanaryPage() {
             Download node-canary.sh
           </a>
           <Link
-            to="/code/send-to-many"
+            to="/chains/txc/send-to-many"
             className="rounded-md border border-border px-4 py-2 text-sm text-foreground hover:bg-card"
           >
             Patch &amp; build guide

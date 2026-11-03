@@ -2,6 +2,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/difficulty")({
   beforeLoad: () => {
-    throw redirect({ to: "/code/difficulty", replace: true });
+    throw redirect({ to: "/chains/txc/difficulty", replace: true });
   },
 });

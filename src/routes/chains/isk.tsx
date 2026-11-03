@@ -5,7 +5,7 @@ const title = "ISK (Iskander) — code changes & network upgrades | HME Core";
 const description =
   "Tracking page for the Iskander (ISK) core: current chain facts, past upgrades, and the planned payout-address, difficulty and Send To Many upgrade.";
 
-export const Route = createFileRoute("/code/isk")({
+export const Route = createFileRoute("/chains/isk")({
   head: () => ({
     meta: [
       { title },
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/code/isk")({
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://core.honest.money/code/isk" }],
+    links: [{ rel: "canonical", href: "https://core.honest.money/chains/isk" }],
   }),
   component: IskPage,
 });

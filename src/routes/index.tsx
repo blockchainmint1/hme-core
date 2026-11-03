@@ -73,7 +73,7 @@ function Home() {
               <Link to="/monitor">Check network health</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/code">Explore code &amp; releases</Link>
+              <Link to="/chains/txc">Explore code &amp; releases</Link>
             </Button>
           </div>
         </section>
@@ -137,7 +137,7 @@ function Home() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild variant="outline">
-              <Link to="/code/send-to-many">The patch &amp; build guide</Link>
+              <Link to="/chains/txc/send-to-many">The patch &amp; build guide</Link>
             </Button>
             <Button asChild variant="outline">
               <Link to="/canary">The node canary</Link>

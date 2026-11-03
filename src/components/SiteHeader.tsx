@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
 const NAV: Array<{ to: string; label: string }> = [
-  { to: "/code", label: "Code" },
+  { to: "/chains/txc", label: "Code" },
   { to: "/monitor", label: "Monitor" },
   { to: "/setup", label: "Node setup" },
 ];
