@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-RELEASE = pathlib.Path("/mnt/documents/isk-node2-release-v113-public24-v1.sh")
+RELEASE = pathlib.Path("/mnt/documents/isk-node2-release-v113-public24-v2.sh")
 INSTALL = pathlib.Path("/mnt/documents/isk-new-node-install-v113-24-v1.sh")
 PUBLIC_ZIP = "isk-amd-ubuntu24-v1.1.3.zip"
 PAYOUT = "KLajK41L4iswXWwP3YckFePYRnxWNKCdtc"
@@ -71,6 +71,31 @@ class TestReleaseScript(unittest.TestCase):
     def test_shell_and_python_syntax(self):
         ok, err = bash_syntax_ok(self.body)
         self.assertTrue(ok, err)
+
+    def test_upload_reads_archive_after_changing_to_repo(self):
+        import os
+        import zipfile
+        from unittest.mock import patch
+        body = inner(self.script, "ISK_RELEASE_PY")
+        setup = body.split("data = json.dumps", 1)[0]
+        with tempfile.TemporaryDirectory() as archive, tempfile.TemporaryDirectory() as repo:
+            root = pathlib.Path(archive)
+            (root / (PUBLIC_ZIP + '.sha256')).write_text('verified-checksum-line')
+            previous = os.getcwd()
+            try:
+                os.chdir(repo)
+                with patch.dict(os.environ, ISK_RELEASE_ARCHIVE_DIR=archive, GITHUB_TOKEN='test-only'):
+                    namespace = {}
+                    exec(setup, namespace)
+                self.assertEqual(namespace['sha_line'], 'verified-checksum-line')
+                self.assertEqual(namespace['ARCHIVES'], root)
+            finally:
+                os.chdir(previous)
+
+    def test_existing_tag_is_checked_not_overwritten(self):
+        self.assertIn("git rev-parse 'v1.1.3^{commit}'", self.body)
+        self.assertIn('[ "$TAG_COMMIT" = "$MASTER_COMMIT" ]', self.body)
+        self.assertNotIn('git push --force', self.body)
         ok, err = python_blocks_ok(self.body)
         self.assertTrue(ok, err)
 
