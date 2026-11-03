@@ -65,7 +65,7 @@ for VERSION in 22.04 24.04; do
  if [ "$VERSION" = 22.04 ]; then SUITE=jammy; else SUITE=noble; fi
  C="$ROOT/ubuntu-$VERSION"
  echo "=== Preparing isolated Ubuntu $VERSION ==="
- debootstrap --include=ca-certificates --script=/usr/share/debootstrap/scripts/gutsy --arch=amd64 --variant=minbase --keyring=/usr/share/keyrings/ubuntu-archive-keyring.gpg "$SUITE" "$C" https://archive.ubuntu.com/ubuntu
+ debootstrap --include=ca-certificates --arch=amd64 --variant=minbase --keyring=/usr/share/keyrings/ubuntu-archive-keyring.gpg "$SUITE" "$C" https://archive.ubuntu.com/ubuntu /usr/share/debootstrap/scripts/gutsy
  printf '#!/bin/sh\nexit 101\n' > "$C/usr/sbin/policy-rc.d"; chmod 755 "$C/usr/sbin/policy-rc.d"
  printf 'deb https://archive.ubuntu.com/ubuntu %s main universe\ndeb https://archive.ubuntu.com/ubuntu %s-updates main universe\ndeb https://security.ubuntu.com/ubuntu %s-security main universe\n' "$SUITE" "$SUITE" "$SUITE" > "$C/etc/apt/sources.list"
  mount -t proc proc "$C/proc"
