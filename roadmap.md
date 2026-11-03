@@ -24,7 +24,9 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 ## Approved audit quick fixes
 - [x] Lock monitor poll and configure privately signed callbacks on the existing 15-minute scheduler
 - [x] Require per-node credentials for reports and update the reporting agent
-- [ ] Enroll existing node agents — needs access to each box; reporting stops after publishing until enrolled
+- [x] Token self-enrollment endpoint (/api/public/hooks/node-enroll): proof-of-possession against the node's server-only secret, per-IP throttle, generic rejections — so a box can enroll by presenting its key without the key touching chat
+- [ ] Enroll existing node agents — every TXC + ZCU box stopped reporting Oct 25 when the locked endpoint went live; each needs its own secret + enrollment + agent install
+- [x] Enroll the new ISK node1 (isk-node1-new) — secret ISK_NEW_NODE1_REPORT_TOKEN exists; box self-enrolls via the install script; confirm a report lands in node_reports
 - [x] Verify release downloads and remove plaintext compatibility-package downloads
 - [x] Remove the obsolete Send To Many patch copy
 - [x] Stop storing passwords in short install links, restrict creation, and revoke old links

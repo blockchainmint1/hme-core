@@ -42,6 +42,7 @@ import { Route as ChainsTxcDifficultyRouteImport } from './routes/chains/txc/dif
 import { Route as ChainsTxcPrivacyRouteImport } from './routes/chains/txc/privacy'
 import { Route as ChainsTxcSendToManyRouteImport } from './routes/chains/txc/send-to-many'
 import { Route as MonitorNodeKeyRouteImport } from './routes/monitor/node.$key'
+import { Route as ApiPublicHooksNodeEnrollRouteImport } from './routes/api/public/hooks/node-enroll'
 import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
 import { Route as ApiPublicSpinnerInstallRouteImport } from './routes/api/public/spinner/install'
@@ -214,6 +215,12 @@ const MonitorNodeKeyRoute = MonitorNodeKeyRouteImport.update({
   path: '/node/$key',
   getParentRoute: () => MonitorRouteRoute,
 } as any)
+const ApiPublicHooksNodeEnrollRoute =
+  ApiPublicHooksNodeEnrollRouteImport.update({
+    id: '/api/public/hooks/node-enroll',
+    path: '/api/public/hooks/node-enroll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksNodeReportRoute =
   ApiPublicHooksNodeReportRouteImport.update({
     id: '/api/public/hooks/node-report',
@@ -275,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/chains/txc/send-to-many': typeof ChainsTxcSendToManyRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/chains/txc/': typeof ChainsTxcIndexRoute
+  '/api/public/hooks/node-enroll': typeof ApiPublicHooksNodeEnrollRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -312,6 +320,7 @@ export interface FileRoutesByTo {
   '/chains/txc/send-to-many': typeof ChainsTxcSendToManyRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/chains/txc': typeof ChainsTxcIndexRoute
+  '/api/public/hooks/node-enroll': typeof ApiPublicHooksNodeEnrollRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -353,6 +362,7 @@ export interface FileRoutesById {
   '/chains/txc/send-to-many': typeof ChainsTxcSendToManyRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
   '/chains/txc/': typeof ChainsTxcIndexRoute
+  '/api/public/hooks/node-enroll': typeof ApiPublicHooksNodeEnrollRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/chains/txc/send-to-many'
     | '/monitor/node/$key'
     | '/chains/txc/'
+    | '/api/public/hooks/node-enroll'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -432,6 +443,7 @@ export interface FileRouteTypes {
     | '/chains/txc/send-to-many'
     | '/monitor/node/$key'
     | '/chains/txc'
+    | '/api/public/hooks/node-enroll'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -472,6 +484,7 @@ export interface FileRouteTypes {
     | '/chains/txc/send-to-many'
     | '/monitor/node/$key'
     | '/chains/txc/'
+    | '/api/public/hooks/node-enroll'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -496,6 +509,7 @@ export interface RootRouteChildren {
   CodeSplatRoute: typeof CodeSplatRoute
   CodeIndexRoute: typeof CodeIndexRoute
   ApiPublicRelayRoute: typeof ApiPublicRelayRoute
+  ApiPublicHooksNodeEnrollRoute: typeof ApiPublicHooksNodeEnrollRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
   ApiPublicSpinnerInstallRoute: typeof ApiPublicSpinnerInstallRoute
@@ -736,6 +750,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MonitorNodeKeyRouteImport
       parentRoute: typeof MonitorRouteRoute
     }
+    '/api/public/hooks/node-enroll': {
+      id: '/api/public/hooks/node-enroll'
+      path: '/api/public/hooks/node-enroll'
+      fullPath: '/api/public/hooks/node-enroll'
+      preLoaderRoute: typeof ApiPublicHooksNodeEnrollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/node-report': {
       id: '/api/public/hooks/node-report'
       path: '/api/public/hooks/node-report'
@@ -855,6 +876,7 @@ const rootRouteChildren: RootRouteChildren = {
   CodeSplatRoute: CodeSplatRoute,
   CodeIndexRoute: CodeIndexRoute,
   ApiPublicRelayRoute: ApiPublicRelayRoute,
+  ApiPublicHooksNodeEnrollRoute: ApiPublicHooksNodeEnrollRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
   ApiPublicSpinnerInstallRoute: ApiPublicSpinnerInstallRoute,
