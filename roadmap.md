@@ -64,9 +64,10 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Replace unsafe packaging/upload instructions: checksum-verified PRIVATE-MINING archive, owner-only access, source-only GitHub script with no binary uploads
 - [x] Package tested binaries privately — Bobby's Nov 3 output confirms PRIVATE PACKAGING PASSED; Ubuntu 24 archive remains private, not installed
 - [x] Prepare the 125,544 pull-request script — isk-github-pull-request-v4.sh embeds the byte-identical tested patch (checksum-verified), branch/title/body at 125,544, source-only (no tag, master push or release); guard tests in public/patches/tests/test_isk_github_pr_script.py pass. Superseded v3, which still embedded 125,444
-- [ ] Tag v1.1.3 and prepare source-only draft release after required review/merge — no tag or release confirmed from rejected push
+- [ ] Publish v1.1.3 GitHub release with the verified public 24.04 archive (tag on merged master) — isk-node2-release-v113-public24-v1.sh prepared, verifies master carries the tested change and the archive manifest; guard tests pass; awaiting Bobby's run on node2; 22.04 archives attach when that build finishes
 - [ ] Upgrade every ISK node + pool before block 125,544 (mining node first) — needs revised tested builds and fleet access; postpone if rollout cannot finish safely
-- [ ] Build and verify non-mining Ubuntu 22.04/24.04 public downloads before any public binary release — existing candidate is mining-capable and must remain private
+- [ ] Build and verify the non-mining Ubuntu 22.04 public download — 24.04 public passed all checks (version, activation, startup, libraries, mining RPC lock); 22.04 build still running on the TXC build box
+- [ ] Provision replacement 24.04 node (hme-isk-node1-new, Ubuntu 24.04.5, x86_64, 38 GB/3.7 GB) — install script isk-new-node-install-v113-24-v1.sh ready (downloads published release, verifies checksum, config + systemd service, RPC localhost-only, P2P 25366); run after the release is published; then attach hme-node-locked SG and enroll reporting
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
 - [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
 - [x] ISK: verify existing upstream public mining lock — pinned configure.ac supports block-all-mining; batch verifies actual macro and RPC rejection before packaging
