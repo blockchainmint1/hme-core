@@ -23,3 +23,4 @@
 - ISK private packaging verifies the frozen binary manifest, labels archives PRIVATE-MINING and uses owner-only permissions; source publication scripts never upload candidate binaries, preventing private builds from entering public releases.
 - ISK source delivery respects protected branches by submitting a review branch and pull request before tagging or releasing; never bypass repository protections to accelerate activation.
 - ISK release variants are defined in a tested build matrix and built in separate native Ubuntu chroots; public builds use upstream block-all-mining and must reject mining RPCs, while private builds run block-acceptance tests before packaging.
+- Existing ISK API-host upgrades preserve live executable names, configuration and containers, verify a pinned public archive before a clean daemon-only swap, and retain rollback binaries; this avoids disrupting dependent API/indexer services.

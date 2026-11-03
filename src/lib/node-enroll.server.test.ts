@@ -14,6 +14,7 @@ afterEach(() => {
   delete process.env[SECRET_ENV];
   delete process.env["ISK_DO_REPORT_TOKEN"];
   delete process.env["ISK_NEW_NODE2_REPORT_TOKEN"];
+  delete process.env["ISK_MEMPOOL_REPORT_TOKEN"];
 });
 
 describe("node report enrollment", () => {
@@ -57,6 +58,19 @@ describe("node report enrollment", () => {
     expect(tokenMatches(node2Token, target.expected)).toBe(true);
     expect(tokenMatches(FIXTURE_TOKEN, target.expected)).toBe(false);
     expect(tokenMatches(process.env["ISK_DO_REPORT_TOKEN"], target.expected)).toBe(false);
+  });
+
+  it("binds the mempool node to its own ISK key, never another node's key", () => {
+    const otherToken = "other-fixture-report-token-0123456789abcdef";
+    const mempoolToken = "mempool-fixture-report-token-0123456789abcdef";
+    const env = { ISK_NEW_NODE1_REPORT_TOKEN: otherToken, ISK_DO_REPORT_TOKEN: otherToken,
+      ISK_NEW_NODE2_REPORT_TOKEN: otherToken };
+    expect(enrollmentTarget("isk-mempool-api", env)).toBeNull();
+    const target = enrollmentTarget("isk-mempool-api", { ...env, ISK_MEMPOOL_REPORT_TOKEN: mempoolToken });
+    expect(target?.asset).toBe("ISK");
+    if (!target) throw new Error("Missing mempool enrollment target");
+    expect(tokenMatches(mempoolToken, target.expected)).toBe(true);
+    expect(tokenMatches(otherToken, target.expected)).toBe(false);
   });
 
   it("refuses unknown node keys and unconfigured secrets", () => {

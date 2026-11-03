@@ -15,6 +15,7 @@ const NODE_REPORT_SECRET_ENV: Record<string, { env: string; asset: ReportAsset }
   "isk-node1-new": { env: "ISK_NEW_NODE1_REPORT_TOKEN", asset: "ISK" },
   "isk-node2-new": { env: "ISK_NEW_NODE2_REPORT_TOKEN", asset: "ISK" },
   "node-isk": { env: "ISK_DO_REPORT_TOKEN", asset: "ISK" },
+  "isk-mempool-api": { env: "ISK_MEMPOOL_REPORT_TOKEN", asset: "ISK" },
 };
 
 export function tokenFingerprint(token: string): string {
