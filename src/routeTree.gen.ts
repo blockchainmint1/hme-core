@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackportRouteImport } from './routes/backport'
 import { Route as CanaryRouteImport } from './routes/canary'
-import { Route as CodeRouteRouteImport } from './routes/code/route'
 import { Route as DifficultyRouteImport } from './routes/difficulty'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
@@ -22,12 +21,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VersionsRouteImport } from './routes/versions'
-import { Route as CodeIndexRouteImport } from './routes/code/index'
-import { Route as CodeCheckpointSecurityRouteImport } from './routes/code/checkpoint-security'
-import { Route as CodeDifficultyRouteImport } from './routes/code/difficulty'
-import { Route as CodeIskRouteImport } from './routes/code/isk'
-import { Route as CodePrivacyRouteImport } from './routes/code/privacy'
-import { Route as CodeSendToManyRouteImport } from './routes/code/send-to-many'
+import { Route as ChainsIskRouteImport } from './routes/chains/isk'
+import { Route as ChainsTxcRouteRouteImport } from './routes/chains/txc/route'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
 import { Route as MonitorChainRouteImport } from './routes/monitor/chain'
 import { Route as MonitorEcosystemRouteImport } from './routes/monitor/ecosystem'
@@ -36,6 +31,11 @@ import { Route as MonitorNodesRouteImport } from './routes/monitor/nodes'
 import { Route as MonitorPayoutsRouteImport } from './routes/monitor/payouts'
 import { Route as MonitorReportsRouteImport } from './routes/monitor/reports'
 import { Route as ApiPublicRelayRouteImport } from './routes/api/public/relay'
+import { Route as ChainsTxcIndexRouteImport } from './routes/chains/txc/index'
+import { Route as ChainsTxcCheckpointSecurityRouteImport } from './routes/chains/txc/checkpoint-security'
+import { Route as ChainsTxcDifficultyRouteImport } from './routes/chains/txc/difficulty'
+import { Route as ChainsTxcPrivacyRouteImport } from './routes/chains/txc/privacy'
+import { Route as ChainsTxcSendToManyRouteImport } from './routes/chains/txc/send-to-many'
 import { Route as MonitorNodeKeyRouteImport } from './routes/monitor/node.$key'
 import { Route as ApiPublicHooksNodeReportRouteImport } from './routes/api/public/hooks/node-report'
 import { Route as ApiPublicHooksPollRouteImport } from './routes/api/public/hooks/poll'
@@ -61,11 +61,6 @@ const BackportRoute = BackportRouteImport.update({
 const CanaryRoute = CanaryRouteImport.update({
   id: '/canary',
   path: '/canary',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CodeRouteRoute = CodeRouteRouteImport.update({
-  id: '/code',
-  path: '/code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DifficultyRoute = DifficultyRouteImport.update({
@@ -108,35 +103,15 @@ const VersionsRoute = VersionsRouteImport.update({
   path: '/versions',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CodeIndexRoute = CodeIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CodeRouteRoute,
+const ChainsIskRoute = ChainsIskRouteImport.update({
+  id: '/chains/isk',
+  path: '/chains/isk',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const CodeCheckpointSecurityRoute = CodeCheckpointSecurityRouteImport.update({
-  id: '/checkpoint-security',
-  path: '/checkpoint-security',
-  getParentRoute: () => CodeRouteRoute,
-} as any)
-const CodeDifficultyRoute = CodeDifficultyRouteImport.update({
-  id: '/difficulty',
-  path: '/difficulty',
-  getParentRoute: () => CodeRouteRoute,
-} as any)
-const CodeIskRoute = CodeIskRouteImport.update({
-  id: '/isk',
-  path: '/isk',
-  getParentRoute: () => CodeRouteRoute,
-} as any)
-const CodePrivacyRoute = CodePrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => CodeRouteRoute,
-} as any)
-const CodeSendToManyRoute = CodeSendToManyRouteImport.update({
-  id: '/send-to-many',
-  path: '/send-to-many',
-  getParentRoute: () => CodeRouteRoute,
+const ChainsTxcRouteRoute = ChainsTxcRouteRouteImport.update({
+  id: '/chains/txc',
+  path: '/chains/txc',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MonitorIndexRoute = MonitorIndexRouteImport.update({
   id: '/',
@@ -178,6 +153,32 @@ const ApiPublicRelayRoute = ApiPublicRelayRouteImport.update({
   path: '/api/public/relay',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChainsTxcIndexRoute = ChainsTxcIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ChainsTxcRouteRoute,
+} as any)
+const ChainsTxcCheckpointSecurityRoute =
+  ChainsTxcCheckpointSecurityRouteImport.update({
+    id: '/checkpoint-security',
+    path: '/checkpoint-security',
+    getParentRoute: () => ChainsTxcRouteRoute,
+  } as any)
+const ChainsTxcDifficultyRoute = ChainsTxcDifficultyRouteImport.update({
+  id: '/difficulty',
+  path: '/difficulty',
+  getParentRoute: () => ChainsTxcRouteRoute,
+} as any)
+const ChainsTxcPrivacyRoute = ChainsTxcPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => ChainsTxcRouteRoute,
+} as any)
+const ChainsTxcSendToManyRoute = ChainsTxcSendToManyRouteImport.update({
+  id: '/send-to-many',
+  path: '/send-to-many',
+  getParentRoute: () => ChainsTxcRouteRoute,
+} as any)
 const MonitorNodeKeyRoute = MonitorNodeKeyRouteImport.update({
   id: '/node/$key',
   path: '/node/$key',
@@ -212,7 +213,6 @@ const ApiPublicSpinnerSIdRoute = ApiPublicSpinnerSIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/code': typeof CodeRouteRouteWithChildren
   '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
@@ -224,21 +224,22 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
-  '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
-  '/code/difficulty': typeof CodeDifficultyRoute
-  '/code/isk': typeof CodeIskRoute
-  '/code/privacy': typeof CodePrivacyRoute
-  '/code/send-to-many': typeof CodeSendToManyRoute
+  '/chains/txc': typeof ChainsTxcRouteRouteWithChildren
+  '/chains/isk': typeof ChainsIskRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
-  '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
+  '/chains/txc/checkpoint-security': typeof ChainsTxcCheckpointSecurityRoute
+  '/chains/txc/difficulty': typeof ChainsTxcDifficultyRoute
+  '/chains/txc/privacy': typeof ChainsTxcPrivacyRoute
+  '/chains/txc/send-to-many': typeof ChainsTxcSendToManyRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
+  '/chains/txc/': typeof ChainsTxcIndexRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -257,21 +258,21 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
-  '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
-  '/code/difficulty': typeof CodeDifficultyRoute
-  '/code/isk': typeof CodeIskRoute
-  '/code/privacy': typeof CodePrivacyRoute
-  '/code/send-to-many': typeof CodeSendToManyRoute
+  '/chains/isk': typeof ChainsIskRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
-  '/code': typeof CodeIndexRoute
   '/monitor': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
+  '/chains/txc/checkpoint-security': typeof ChainsTxcCheckpointSecurityRoute
+  '/chains/txc/difficulty': typeof ChainsTxcDifficultyRoute
+  '/chains/txc/privacy': typeof ChainsTxcPrivacyRoute
+  '/chains/txc/send-to-many': typeof ChainsTxcSendToManyRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
+  '/chains/txc': typeof ChainsTxcIndexRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -281,7 +282,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/code': typeof CodeRouteRouteWithChildren
   '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
@@ -293,21 +293,22 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
-  '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
-  '/code/difficulty': typeof CodeDifficultyRoute
-  '/code/isk': typeof CodeIskRoute
-  '/code/privacy': typeof CodePrivacyRoute
-  '/code/send-to-many': typeof CodeSendToManyRoute
+  '/chains/txc': typeof ChainsTxcRouteRouteWithChildren
+  '/chains/isk': typeof ChainsIskRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
-  '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
+  '/chains/txc/checkpoint-security': typeof ChainsTxcCheckpointSecurityRoute
+  '/chains/txc/difficulty': typeof ChainsTxcDifficultyRoute
+  '/chains/txc/privacy': typeof ChainsTxcPrivacyRoute
+  '/chains/txc/send-to-many': typeof ChainsTxcSendToManyRoute
   '/monitor/node/$key': typeof MonitorNodeKeyRoute
+  '/chains/txc/': typeof ChainsTxcIndexRoute
   '/api/public/hooks/node-report': typeof ApiPublicHooksNodeReportRoute
   '/api/public/hooks/poll': typeof ApiPublicHooksPollRoute
   '/api/public/spinner/install': typeof ApiPublicSpinnerInstallRoute
@@ -318,7 +319,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/code'
     | '/monitor'
     | '/auth'
     | '/backport'
@@ -330,21 +330,22 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
-    | '/code/checkpoint-security'
-    | '/code/difficulty'
-    | '/code/isk'
-    | '/code/privacy'
-    | '/code/send-to-many'
+    | '/chains/txc'
+    | '/chains/isk'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
-    | '/code/'
     | '/monitor/'
     | '/api/public/relay'
+    | '/chains/txc/checkpoint-security'
+    | '/chains/txc/difficulty'
+    | '/chains/txc/privacy'
+    | '/chains/txc/send-to-many'
     | '/monitor/node/$key'
+    | '/chains/txc/'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -363,21 +364,21 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
-    | '/code/checkpoint-security'
-    | '/code/difficulty'
-    | '/code/isk'
-    | '/code/privacy'
-    | '/code/send-to-many'
+    | '/chains/isk'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
-    | '/code'
     | '/monitor'
     | '/api/public/relay'
+    | '/chains/txc/checkpoint-security'
+    | '/chains/txc/difficulty'
+    | '/chains/txc/privacy'
+    | '/chains/txc/send-to-many'
     | '/monitor/node/$key'
+    | '/chains/txc'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -386,7 +387,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/code'
     | '/monitor'
     | '/auth'
     | '/backport'
@@ -398,21 +398,22 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
-    | '/code/checkpoint-security'
-    | '/code/difficulty'
-    | '/code/isk'
-    | '/code/privacy'
-    | '/code/send-to-many'
+    | '/chains/txc'
+    | '/chains/isk'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
-    | '/code/'
     | '/monitor/'
     | '/api/public/relay'
+    | '/chains/txc/checkpoint-security'
+    | '/chains/txc/difficulty'
+    | '/chains/txc/privacy'
+    | '/chains/txc/send-to-many'
     | '/monitor/node/$key'
+    | '/chains/txc/'
     | '/api/public/hooks/node-report'
     | '/api/public/hooks/poll'
     | '/api/public/spinner/install'
@@ -422,7 +423,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CodeRouteRoute: typeof CodeRouteRouteWithChildren
   MonitorRouteRoute: typeof MonitorRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BackportRoute: typeof BackportRoute
@@ -434,6 +434,8 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
+  ChainsTxcRouteRoute: typeof ChainsTxcRouteRouteWithChildren
+  ChainsIskRoute: typeof ChainsIskRoute
   ApiPublicRelayRoute: typeof ApiPublicRelayRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
@@ -470,13 +472,6 @@ declare module '@tanstack/react-router' {
       path: '/canary'
       fullPath: '/canary'
       preLoaderRoute: typeof CanaryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/code': {
-      id: '/code'
-      path: '/code'
-      fullPath: '/code'
-      preLoaderRoute: typeof CodeRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/difficulty': {
@@ -535,47 +530,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VersionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/code/': {
-      id: '/code/'
-      path: '/'
-      fullPath: '/code/'
-      preLoaderRoute: typeof CodeIndexRouteImport
-      parentRoute: typeof CodeRouteRoute
+    '/chains/isk': {
+      id: '/chains/isk'
+      path: '/chains/isk'
+      fullPath: '/chains/isk'
+      preLoaderRoute: typeof ChainsIskRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/code/checkpoint-security': {
-      id: '/code/checkpoint-security'
-      path: '/checkpoint-security'
-      fullPath: '/code/checkpoint-security'
-      preLoaderRoute: typeof CodeCheckpointSecurityRouteImport
-      parentRoute: typeof CodeRouteRoute
-    }
-    '/code/difficulty': {
-      id: '/code/difficulty'
-      path: '/difficulty'
-      fullPath: '/code/difficulty'
-      preLoaderRoute: typeof CodeDifficultyRouteImport
-      parentRoute: typeof CodeRouteRoute
-    }
-    '/code/isk': {
-      id: '/code/isk'
-      path: '/isk'
-      fullPath: '/code/isk'
-      preLoaderRoute: typeof CodeIskRouteImport
-      parentRoute: typeof CodeRouteRoute
-    }
-    '/code/privacy': {
-      id: '/code/privacy'
-      path: '/privacy'
-      fullPath: '/code/privacy'
-      preLoaderRoute: typeof CodePrivacyRouteImport
-      parentRoute: typeof CodeRouteRoute
-    }
-    '/code/send-to-many': {
-      id: '/code/send-to-many'
-      path: '/send-to-many'
-      fullPath: '/code/send-to-many'
-      preLoaderRoute: typeof CodeSendToManyRouteImport
-      parentRoute: typeof CodeRouteRoute
+    '/chains/txc': {
+      id: '/chains/txc'
+      path: '/chains/txc'
+      fullPath: '/chains/txc'
+      preLoaderRoute: typeof ChainsTxcRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/monitor/': {
       id: '/monitor/'
@@ -633,6 +600,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRelayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chains/txc/': {
+      id: '/chains/txc/'
+      path: '/'
+      fullPath: '/chains/txc/'
+      preLoaderRoute: typeof ChainsTxcIndexRouteImport
+      parentRoute: typeof ChainsTxcRouteRoute
+    }
+    '/chains/txc/checkpoint-security': {
+      id: '/chains/txc/checkpoint-security'
+      path: '/checkpoint-security'
+      fullPath: '/chains/txc/checkpoint-security'
+      preLoaderRoute: typeof ChainsTxcCheckpointSecurityRouteImport
+      parentRoute: typeof ChainsTxcRouteRoute
+    }
+    '/chains/txc/difficulty': {
+      id: '/chains/txc/difficulty'
+      path: '/difficulty'
+      fullPath: '/chains/txc/difficulty'
+      preLoaderRoute: typeof ChainsTxcDifficultyRouteImport
+      parentRoute: typeof ChainsTxcRouteRoute
+    }
+    '/chains/txc/privacy': {
+      id: '/chains/txc/privacy'
+      path: '/privacy'
+      fullPath: '/chains/txc/privacy'
+      preLoaderRoute: typeof ChainsTxcPrivacyRouteImport
+      parentRoute: typeof ChainsTxcRouteRoute
+    }
+    '/chains/txc/send-to-many': {
+      id: '/chains/txc/send-to-many'
+      path: '/send-to-many'
+      fullPath: '/chains/txc/send-to-many'
+      preLoaderRoute: typeof ChainsTxcSendToManyRouteImport
+      parentRoute: typeof ChainsTxcRouteRoute
+    }
     '/monitor/node/$key': {
       id: '/monitor/node/$key'
       path: '/node/$key'
@@ -678,28 +680,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface CodeRouteRouteChildren {
-  CodeCheckpointSecurityRoute: typeof CodeCheckpointSecurityRoute
-  CodeDifficultyRoute: typeof CodeDifficultyRoute
-  CodeIskRoute: typeof CodeIskRoute
-  CodePrivacyRoute: typeof CodePrivacyRoute
-  CodeSendToManyRoute: typeof CodeSendToManyRoute
-  CodeIndexRoute: typeof CodeIndexRoute
-}
-
-const CodeRouteRouteChildren: CodeRouteRouteChildren = {
-  CodeCheckpointSecurityRoute: CodeCheckpointSecurityRoute,
-  CodeDifficultyRoute: CodeDifficultyRoute,
-  CodeIskRoute: CodeIskRoute,
-  CodePrivacyRoute: CodePrivacyRoute,
-  CodeSendToManyRoute: CodeSendToManyRoute,
-  CodeIndexRoute: CodeIndexRoute,
-}
-
-const CodeRouteRouteWithChildren = CodeRouteRoute._addFileChildren(
-  CodeRouteRouteChildren,
-)
-
 interface MonitorRouteRouteChildren {
   MonitorChainRoute: typeof MonitorChainRoute
   MonitorEcosystemRoute: typeof MonitorEcosystemRoute
@@ -726,9 +706,28 @@ const MonitorRouteRouteWithChildren = MonitorRouteRoute._addFileChildren(
   MonitorRouteRouteChildren,
 )
 
+interface ChainsTxcRouteRouteChildren {
+  ChainsTxcCheckpointSecurityRoute: typeof ChainsTxcCheckpointSecurityRoute
+  ChainsTxcDifficultyRoute: typeof ChainsTxcDifficultyRoute
+  ChainsTxcPrivacyRoute: typeof ChainsTxcPrivacyRoute
+  ChainsTxcSendToManyRoute: typeof ChainsTxcSendToManyRoute
+  ChainsTxcIndexRoute: typeof ChainsTxcIndexRoute
+}
+
+const ChainsTxcRouteRouteChildren: ChainsTxcRouteRouteChildren = {
+  ChainsTxcCheckpointSecurityRoute: ChainsTxcCheckpointSecurityRoute,
+  ChainsTxcDifficultyRoute: ChainsTxcDifficultyRoute,
+  ChainsTxcPrivacyRoute: ChainsTxcPrivacyRoute,
+  ChainsTxcSendToManyRoute: ChainsTxcSendToManyRoute,
+  ChainsTxcIndexRoute: ChainsTxcIndexRoute,
+}
+
+const ChainsTxcRouteRouteWithChildren = ChainsTxcRouteRoute._addFileChildren(
+  ChainsTxcRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CodeRouteRoute: CodeRouteRouteWithChildren,
   MonitorRouteRoute: MonitorRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BackportRoute: BackportRoute,
@@ -740,6 +739,8 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
+  ChainsTxcRouteRoute: ChainsTxcRouteRouteWithChildren,
+  ChainsIskRoute: ChainsIskRoute,
   ApiPublicRelayRoute: ApiPublicRelayRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,

@@ -6,7 +6,6 @@ const LINKS = [
   ["/chains/txc/difficulty", "Difficulty"],
   ["/chains/txc/checkpoint-security", "Checkpoint security"],
   ["/chains/txc/privacy", "Privacy"],
-  ["/chains/isk", "ISK"],
 ] as const;
 
 export const Route = createFileRoute("/chains/txc")({
