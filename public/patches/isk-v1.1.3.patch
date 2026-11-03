@@ -1,3 +1,15 @@
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -1,7 +1,7 @@
+ AC_PREREQ([2.69])
+ define(_CLIENT_VERSION_MAJOR, 1)
+ define(_CLIENT_VERSION_MINOR, 1)
+-define(_CLIENT_VERSION_REVISION, 2)
++define(_CLIENT_VERSION_REVISION, 3)
+ define(_CLIENT_VERSION_BUILD, 0)
+ define(_CLIENT_VERSION_RC, 0)
+ define(_CLIENT_VERSION_IS_RELEASE, true)
 diff --git a/src/chainparams.cpp b/src/chainparams.cpp
 index 7793a7f..a45985d 100644
 --- a/src/chainparams.cpp
