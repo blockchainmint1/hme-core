@@ -5,7 +5,7 @@ const title = "Checkpoint Security — TEXITcoin Core v0.26.0";
 const description =
   "How higher-work chain reorganizations work on TEXITcoin, why they cannot redirect pool rewards, and how checkpoints can limit deep history rewrites.";
 
-export const Route = createFileRoute("/code/checkpoint-security")({
+export const Route = createFileRoute("/chains/txc/checkpoint-security")({
   head: () => ({
     meta: [
       { title },
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/code/checkpoint-security")({
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://core.honest.money/code/checkpoint-security" }],
+    links: [{ rel: "canonical", href: "https://core.honest.money/chains/txc/checkpoint-security" }],
   }),
   component: CheckpointSecurityPage,
 });
@@ -35,7 +35,7 @@ function Section({ number, title: sectionTitle, children }: { number: string; ti
 function CheckpointSecurityPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <Link to="/code" className="text-mono-label text-brass hover:text-foreground">← Code & releases</Link>
+      <Link to="/chains/txc" className="text-mono-label text-brass hover:text-foreground">← Code & releases</Link>
       <p className="mt-10 text-mono-label text-primary">v0.26.1 · chain security · shipped</p>
       <h1 className="mt-4 text-4xl font-semibold text-foreground">Checkpoint security — limiting deep chain rewrites</h1>
       <p className="mt-5 text-base leading-8 text-muted-foreground">

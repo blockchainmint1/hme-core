@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Consensus patches (Send To Many, LWMA difficulty) ship as files in public/patches/ with a docs page; mainnet activation heights stay at placeholder 999999999 until announced — the workspace never edits the core repo directly.
-- Public development documentation lives under `/code`, organized by release and upgrade; legacy development URLs redirect into that section so old links remain valid.
+- Chain documentation lives under `/chains/<chain>` (txc, isk, zcu); old `/code/*` and legacy development URLs redirect there so old links remain valid.
 - Release zips for the Spinner must be named `txc-amd-ubuntu22-vX.Y.Z.zip` and unpack to `archive/artifacts/usr/local/bin/` with all four binaries (texitcoind, texitcoin-cli, texitcoin-tx, texitcoin-wallet) — the v0.26.1 rollout proved the spinner's installer paths require exactly that layout and name.
 - Monitor outage alerts go to Telegram from the 15-minute poll, decided statelessly from recent checks (2 fails = down) so replays never spam — see src/lib/monitor-alerts.server.ts.
 - Monitor polling requires a signed current 15-minute slot and an atomic database claim; scheduler credentials remain server-only to prevent public triggering and replay.

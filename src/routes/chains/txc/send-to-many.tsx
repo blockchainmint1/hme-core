@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-export const Route = createFileRoute("/code/send-to-many")({
+export const Route = createFileRoute("/chains/txc/send-to-many")({
   head: () => ({
     meta: [
       { title: "Send To Many — Patch & Build Guide | TXC Core" },
@@ -62,7 +62,7 @@ function PatchPage() {
   return (
     <div>
       <div className="mx-auto max-w-3xl px-6 py-16">
-        <Link to="/code" className="text-mono-label text-brass hover:text-foreground">
+        <Link to="/chains/txc" className="text-mono-label text-brass hover:text-foreground">
           ← Code & releases
         </Link>
 
@@ -427,7 +427,7 @@ vSeeds.emplace_back("node-txc.honest.money");`}</Code>
           <p>
             The next update also fixes the 2-hour difficulty seesaw: difficulty will adjust every
             block instead of every 40.{" "}
-            <Link to="/code/difficulty" className="text-brass hover:text-foreground">
+            <Link to="/chains/txc/difficulty" className="text-brass hover:text-foreground">
               Simulation, patch and test steps
             </Link>
             .

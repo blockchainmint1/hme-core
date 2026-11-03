@@ -5,7 +5,7 @@ const title = "Privacy — options on the table | TEXITcoin Core";
 const description =
   "A working discussion of privacy options for TEXITcoin: what the transparent chain leaks today, wallet and network fixes we can ship cheaply, and an honest assessment of protocol-level privacy.";
 
-export const Route = createFileRoute("/code/privacy")({
+export const Route = createFileRoute("/chains/txc/privacy")({
   head: () => ({
     meta: [
       { title },
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/code/privacy")({
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://core.honest.money/code/privacy" }],
+    links: [{ rel: "canonical", href: "https://core.honest.money/chains/txc/privacy" }],
   }),
   component: PrivacyPage,
 });
@@ -59,7 +59,7 @@ function Option({
 function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <Link to="/code" className="text-mono-label text-brass hover:text-foreground">
+      <Link to="/chains/txc" className="text-mono-label text-brass hover:text-foreground">
         ← Code & releases
       </Link>
       <p className="mt-10 text-mono-label text-primary">discussion · nothing decided · nothing shipped</p>

@@ -5,7 +5,7 @@ const title = "Code & Releases — TEXITcoin Core";
 const description =
   "TEXITcoin Core releases, active development, consensus upgrades, patches, build guides, and security work.";
 
-export const Route = createFileRoute("/code/")({
+export const Route = createFileRoute("/chains/txc/")({
   head: () => ({
     meta: [
       { title },
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/code/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: "https://core.honest.money/code" }],
+    links: [{ rel: "canonical", href: "https://core.honest.money/chains/txc" }],
   }),
   component: CodePage,
 });
@@ -131,7 +131,7 @@ function FeatureTile({
   description: tileDescription,
   status,
 }: {
-  to: "/code/send-to-many" | "/code/difficulty" | "/code/checkpoint-security";
+  to: "/chains/txc/send-to-many" | "/chains/txc/difficulty" | "/chains/txc/checkpoint-security";
   eyebrow: string;
   title: string;
   description: string;
@@ -223,7 +223,7 @@ function CodePage() {
       <section className="mt-8">
         <p className="text-mono-label text-primary">Looking further out</p>
         <Link
-          to="/code/privacy"
+          to="/chains/txc/privacy"
           className="group mt-3 flex flex-col rounded-md border border-border bg-card/50 p-6 transition-colors hover:border-brass sm:flex-row sm:items-center sm:justify-between sm:gap-6"
         >
           <div>
@@ -251,21 +251,21 @@ function CodePage() {
         </div>
         <div className="mt-7 grid gap-4 lg:grid-cols-3">
           <FeatureTile
-            to="/code/send-to-many"
+            to="/chains/txc/send-to-many"
             eyebrow="Omni layer 2"
             title="Send To Many"
             description="One Omni transaction can pay many recipients. Read the design, download the patch, build it, and reproduce the regtest proof."
             status="v0.26.1 · live at block 364,100"
           />
           <FeatureTile
-            to="/code/difficulty"
+            to="/chains/txc/difficulty"
             eyebrow="Proof of work"
             title="Smoother difficulty"
             description="Replace 40-block jumps with a smaller adjustment every block, reducing the pool’s repeated fast-and-slow seesaw."
             status="v0.26.1 · live at block 364,100"
           />
           <FeatureTile
-            to="/code/checkpoint-security"
+            to="/chains/txc/checkpoint-security"
             eyebrow="Chain security"
             title="Checkpoint security"
             description="Understand private higher-work forks, what majority hashpower can and cannot do, and how the checkpoint at block 362,494 locks settled history."

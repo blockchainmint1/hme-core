@@ -1,15 +1,14 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 
 const LINKS = [
-  ["/code", "Overview"],
-  ["/code/send-to-many", "Send To Many"],
-  ["/code/difficulty", "Difficulty"],
-  ["/code/checkpoint-security", "Checkpoint security"],
-  ["/code/privacy", "Privacy"],
-  ["/code/isk", "ISK"],
+  ["/chains/txc", "Overview"],
+  ["/chains/txc/send-to-many", "Send To Many"],
+  ["/chains/txc/difficulty", "Difficulty"],
+  ["/chains/txc/checkpoint-security", "Checkpoint security"],
+  ["/chains/txc/privacy", "Privacy"],
 ] as const;
 
-export const Route = createFileRoute("/code")({
+export const Route = createFileRoute("/chains/txc")({
   component: CodeLayout,
 });
 
@@ -22,7 +21,7 @@ function CodeLayout() {
             <Link
               key={to}
               to={to}
-              activeOptions={{ exact: to === "/code" }}
+              activeOptions={{ exact: to === "/chains/txc" }}
               activeProps={{ className: "text-mono-label whitespace-nowrap text-primary" }}
               inactiveProps={{ className: "text-mono-label whitespace-nowrap text-brass hover:text-foreground" }}
             >
