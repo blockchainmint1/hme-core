@@ -50,8 +50,9 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Select ISK v1.1.3 payout + LWMA activation block: 125,444 (not deployed; postpone if rollout cannot finish safely)
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
 - [x] Replace unsafe packaging/upload instructions: checksum-verified PRIVATE-MINING archive, owner-only access, source-only GitHub script with no binary uploads
-- [ ] Package tested binaries privately — waiting for Bobby's corrected script output; original stopped because zip was missing
-- [ ] Push patch + tag v1.1.3 + source-only draft GitHub release — needs Bobby's token entered privately on node2, never pasted into chat
+- [x] Package tested binaries privately — Bobby's Nov 3 output confirms PRIVATE PACKAGING PASSED; Ubuntu 24 archive remains private, not installed
+- [ ] Submit tested patch through a GitHub pull request — direct master push rejected by repository protection; corrected review-branch script prepared, needs token with Contents and Pull requests read/write
+- [ ] Tag v1.1.3 and prepare source-only draft release after required review/merge — no tag or release confirmed from rejected push
 - [ ] Upgrade every ISK node + pool before block 125,444 (mining node first) — needs fleet access; postpone activation if rollout cannot finish safely
 - [ ] Build and verify non-mining Ubuntu 22.04/24.04 public downloads before any public binary release — existing candidate is mining-capable and must remain private
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
