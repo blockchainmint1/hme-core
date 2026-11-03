@@ -52,6 +52,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Run three-build batch on node2 and inspect all checks — needs Bobby to paste the delivered script; binaries not built here
 - [x] Prepare 24.04-public-only alternative for node2 at 125,544; checked shell layers and payload syntax, refuses overlapping candidate jobs
 - [ ] Resume node2 24.04 public build — Ubuntu setup finished, then os-release overwrote VERSION and tripped the guard before compilation; corrected continuation and regression tests prepared, awaiting Bobby's output
+- [x] Prepare separate Ubuntu 22.04 private/public build script at 125,544 with corrected version guard; shell and release tests passed
+- [ ] Run both 22.04 builds on a separate non-pool box — waiting for Bobby's available 22.04 build box and output; do not compile on yiimp
 - [ ] Rebuild and retest revised 125,544 candidate; replace old-height delivery scripts before use — prior 125,444 binaries and scripts are superseded
 - [ ] Confirm Ubuntu version on every ISK target and prepare matching private builds — current packaged build is Ubuntu 24.04; 22.04 unverified
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
