@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BackportRouteImport } from './routes/backport'
 import { Route as CanaryRouteImport } from './routes/canary'
+import { Route as ChainsRouteRouteImport } from './routes/chains/route'
 import { Route as DifficultyRouteImport } from './routes/difficulty'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as MonitorRouteRouteImport } from './routes/monitor/route'
@@ -21,8 +22,12 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VersionsRouteImport } from './routes/versions'
+import { Route as ChainsIndexRouteImport } from './routes/chains/index'
 import { Route as ChainsIskRouteImport } from './routes/chains/isk'
 import { Route as ChainsTxcRouteRouteImport } from './routes/chains/txc/route'
+import { Route as ChainsZcuRouteImport } from './routes/chains/zcu'
+import { Route as CodeIndexRouteImport } from './routes/code.index'
+import { Route as CodeSplatRouteImport } from './routes/code.$'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
 import { Route as MonitorChainRouteImport } from './routes/monitor/chain'
 import { Route as MonitorEcosystemRouteImport } from './routes/monitor/ecosystem'
@@ -61,6 +66,11 @@ const BackportRoute = BackportRouteImport.update({
 const CanaryRoute = CanaryRouteImport.update({
   id: '/canary',
   path: '/canary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChainsRouteRoute = ChainsRouteRouteImport.update({
+  id: '/chains',
+  path: '/chains',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DifficultyRoute = DifficultyRouteImport.update({
@@ -103,14 +113,34 @@ const VersionsRoute = VersionsRouteImport.update({
   path: '/versions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChainsIndexRoute = ChainsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ChainsRouteRoute,
+} as any)
 const ChainsIskRoute = ChainsIskRouteImport.update({
-  id: '/chains/isk',
-  path: '/chains/isk',
-  getParentRoute: () => rootRouteImport,
+  id: '/isk',
+  path: '/isk',
+  getParentRoute: () => ChainsRouteRoute,
 } as any)
 const ChainsTxcRouteRoute = ChainsTxcRouteRouteImport.update({
-  id: '/chains/txc',
-  path: '/chains/txc',
+  id: '/txc',
+  path: '/txc',
+  getParentRoute: () => ChainsRouteRoute,
+} as any)
+const ChainsZcuRoute = ChainsZcuRouteImport.update({
+  id: '/zcu',
+  path: '/zcu',
+  getParentRoute: () => ChainsRouteRoute,
+} as any)
+const CodeIndexRoute = CodeIndexRouteImport.update({
+  id: '/code/',
+  path: '/code/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeSplatRoute = CodeSplatRouteImport.update({
+  id: '/code/$',
+  path: '/code/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MonitorIndexRoute = MonitorIndexRouteImport.update({
@@ -213,6 +243,7 @@ const ApiPublicSpinnerSIdRoute = ApiPublicSpinnerSIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chains': typeof ChainsRouteRouteWithChildren
   '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
@@ -226,12 +257,16 @@ export interface FileRoutesByFullPath {
   '/versions': typeof VersionsRoute
   '/chains/txc': typeof ChainsTxcRouteRouteWithChildren
   '/chains/isk': typeof ChainsIskRoute
+  '/chains/zcu': typeof ChainsZcuRoute
+  '/code/$': typeof CodeSplatRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
+  '/chains/': typeof ChainsIndexRoute
+  '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
   '/chains/txc/checkpoint-security': typeof ChainsTxcCheckpointSecurityRoute
@@ -259,12 +294,16 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/chains/isk': typeof ChainsIskRoute
+  '/chains/zcu': typeof ChainsZcuRoute
+  '/code/$': typeof CodeSplatRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
+  '/chains': typeof ChainsIndexRoute
+  '/code': typeof CodeIndexRoute
   '/monitor': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
   '/chains/txc/checkpoint-security': typeof ChainsTxcCheckpointSecurityRoute
@@ -282,6 +321,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chains': typeof ChainsRouteRouteWithChildren
   '/monitor': typeof MonitorRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/backport': typeof BackportRoute
@@ -295,12 +335,16 @@ export interface FileRoutesById {
   '/versions': typeof VersionsRoute
   '/chains/txc': typeof ChainsTxcRouteRouteWithChildren
   '/chains/isk': typeof ChainsIskRoute
+  '/chains/zcu': typeof ChainsZcuRoute
+  '/code/$': typeof CodeSplatRoute
   '/monitor/chain': typeof MonitorChainRoute
   '/monitor/ecosystem': typeof MonitorEcosystemRoute
   '/monitor/mining': typeof MonitorMiningRoute
   '/monitor/nodes': typeof MonitorNodesRoute
   '/monitor/payouts': typeof MonitorPayoutsRoute
   '/monitor/reports': typeof MonitorReportsRoute
+  '/chains/': typeof ChainsIndexRoute
+  '/code/': typeof CodeIndexRoute
   '/monitor/': typeof MonitorIndexRoute
   '/api/public/relay': typeof ApiPublicRelayRoute
   '/chains/txc/checkpoint-security': typeof ChainsTxcCheckpointSecurityRoute
@@ -319,6 +363,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/chains'
     | '/monitor'
     | '/auth'
     | '/backport'
@@ -332,12 +377,16 @@ export interface FileRouteTypes {
     | '/versions'
     | '/chains/txc'
     | '/chains/isk'
+    | '/chains/zcu'
+    | '/code/$'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
+    | '/chains/'
+    | '/code/'
     | '/monitor/'
     | '/api/public/relay'
     | '/chains/txc/checkpoint-security'
@@ -365,12 +414,16 @@ export interface FileRouteTypes {
     | '/terms'
     | '/versions'
     | '/chains/isk'
+    | '/chains/zcu'
+    | '/code/$'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
+    | '/chains'
+    | '/code'
     | '/monitor'
     | '/api/public/relay'
     | '/chains/txc/checkpoint-security'
@@ -387,6 +440,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/chains'
     | '/monitor'
     | '/auth'
     | '/backport'
@@ -400,12 +454,16 @@ export interface FileRouteTypes {
     | '/versions'
     | '/chains/txc'
     | '/chains/isk'
+    | '/chains/zcu'
+    | '/code/$'
     | '/monitor/chain'
     | '/monitor/ecosystem'
     | '/monitor/mining'
     | '/monitor/nodes'
     | '/monitor/payouts'
     | '/monitor/reports'
+    | '/chains/'
+    | '/code/'
     | '/monitor/'
     | '/api/public/relay'
     | '/chains/txc/checkpoint-security'
@@ -423,6 +481,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChainsRouteRoute: typeof ChainsRouteRouteWithChildren
   MonitorRouteRoute: typeof MonitorRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BackportRoute: typeof BackportRoute
@@ -434,8 +493,8 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   TermsRoute: typeof TermsRoute
   VersionsRoute: typeof VersionsRoute
-  ChainsTxcRouteRoute: typeof ChainsTxcRouteRouteWithChildren
-  ChainsIskRoute: typeof ChainsIskRoute
+  CodeSplatRoute: typeof CodeSplatRoute
+  CodeIndexRoute: typeof CodeIndexRoute
   ApiPublicRelayRoute: typeof ApiPublicRelayRoute
   ApiPublicHooksNodeReportRoute: typeof ApiPublicHooksNodeReportRoute
   ApiPublicHooksPollRoute: typeof ApiPublicHooksPollRoute
@@ -472,6 +531,13 @@ declare module '@tanstack/react-router' {
       path: '/canary'
       fullPath: '/canary'
       preLoaderRoute: typeof CanaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chains': {
+      id: '/chains'
+      path: '/chains'
+      fullPath: '/chains'
+      preLoaderRoute: typeof ChainsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/difficulty': {
@@ -530,18 +596,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VersionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chains/': {
+      id: '/chains/'
+      path: '/'
+      fullPath: '/chains/'
+      preLoaderRoute: typeof ChainsIndexRouteImport
+      parentRoute: typeof ChainsRouteRoute
+    }
     '/chains/isk': {
       id: '/chains/isk'
-      path: '/chains/isk'
+      path: '/isk'
       fullPath: '/chains/isk'
       preLoaderRoute: typeof ChainsIskRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ChainsRouteRoute
     }
     '/chains/txc': {
       id: '/chains/txc'
-      path: '/chains/txc'
+      path: '/txc'
       fullPath: '/chains/txc'
       preLoaderRoute: typeof ChainsTxcRouteRouteImport
+      parentRoute: typeof ChainsRouteRoute
+    }
+    '/chains/zcu': {
+      id: '/chains/zcu'
+      path: '/zcu'
+      fullPath: '/chains/zcu'
+      preLoaderRoute: typeof ChainsZcuRouteImport
+      parentRoute: typeof ChainsRouteRoute
+    }
+    '/code/': {
+      id: '/code/'
+      path: '/code'
+      fullPath: '/code/'
+      preLoaderRoute: typeof CodeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code/$': {
+      id: '/code/$'
+      path: '/code/$'
+      fullPath: '/code/$'
+      preLoaderRoute: typeof CodeSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/monitor/': {
@@ -680,6 +774,44 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ChainsTxcRouteRouteChildren {
+  ChainsTxcCheckpointSecurityRoute: typeof ChainsTxcCheckpointSecurityRoute
+  ChainsTxcDifficultyRoute: typeof ChainsTxcDifficultyRoute
+  ChainsTxcPrivacyRoute: typeof ChainsTxcPrivacyRoute
+  ChainsTxcSendToManyRoute: typeof ChainsTxcSendToManyRoute
+  ChainsTxcIndexRoute: typeof ChainsTxcIndexRoute
+}
+
+const ChainsTxcRouteRouteChildren: ChainsTxcRouteRouteChildren = {
+  ChainsTxcCheckpointSecurityRoute: ChainsTxcCheckpointSecurityRoute,
+  ChainsTxcDifficultyRoute: ChainsTxcDifficultyRoute,
+  ChainsTxcPrivacyRoute: ChainsTxcPrivacyRoute,
+  ChainsTxcSendToManyRoute: ChainsTxcSendToManyRoute,
+  ChainsTxcIndexRoute: ChainsTxcIndexRoute,
+}
+
+const ChainsTxcRouteRouteWithChildren = ChainsTxcRouteRoute._addFileChildren(
+  ChainsTxcRouteRouteChildren,
+)
+
+interface ChainsRouteRouteChildren {
+  ChainsTxcRouteRoute: typeof ChainsTxcRouteRouteWithChildren
+  ChainsIskRoute: typeof ChainsIskRoute
+  ChainsZcuRoute: typeof ChainsZcuRoute
+  ChainsIndexRoute: typeof ChainsIndexRoute
+}
+
+const ChainsRouteRouteChildren: ChainsRouteRouteChildren = {
+  ChainsTxcRouteRoute: ChainsTxcRouteRouteWithChildren,
+  ChainsIskRoute: ChainsIskRoute,
+  ChainsZcuRoute: ChainsZcuRoute,
+  ChainsIndexRoute: ChainsIndexRoute,
+}
+
+const ChainsRouteRouteWithChildren = ChainsRouteRoute._addFileChildren(
+  ChainsRouteRouteChildren,
+)
+
 interface MonitorRouteRouteChildren {
   MonitorChainRoute: typeof MonitorChainRoute
   MonitorEcosystemRoute: typeof MonitorEcosystemRoute
@@ -706,28 +838,9 @@ const MonitorRouteRouteWithChildren = MonitorRouteRoute._addFileChildren(
   MonitorRouteRouteChildren,
 )
 
-interface ChainsTxcRouteRouteChildren {
-  ChainsTxcCheckpointSecurityRoute: typeof ChainsTxcCheckpointSecurityRoute
-  ChainsTxcDifficultyRoute: typeof ChainsTxcDifficultyRoute
-  ChainsTxcPrivacyRoute: typeof ChainsTxcPrivacyRoute
-  ChainsTxcSendToManyRoute: typeof ChainsTxcSendToManyRoute
-  ChainsTxcIndexRoute: typeof ChainsTxcIndexRoute
-}
-
-const ChainsTxcRouteRouteChildren: ChainsTxcRouteRouteChildren = {
-  ChainsTxcCheckpointSecurityRoute: ChainsTxcCheckpointSecurityRoute,
-  ChainsTxcDifficultyRoute: ChainsTxcDifficultyRoute,
-  ChainsTxcPrivacyRoute: ChainsTxcPrivacyRoute,
-  ChainsTxcSendToManyRoute: ChainsTxcSendToManyRoute,
-  ChainsTxcIndexRoute: ChainsTxcIndexRoute,
-}
-
-const ChainsTxcRouteRouteWithChildren = ChainsTxcRouteRoute._addFileChildren(
-  ChainsTxcRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChainsRouteRoute: ChainsRouteRouteWithChildren,
   MonitorRouteRoute: MonitorRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BackportRoute: BackportRoute,
@@ -739,8 +852,8 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   TermsRoute: TermsRoute,
   VersionsRoute: VersionsRoute,
-  ChainsTxcRouteRoute: ChainsTxcRouteRouteWithChildren,
-  ChainsIskRoute: ChainsIskRoute,
+  CodeSplatRoute: CodeSplatRoute,
+  CodeIndexRoute: CodeIndexRoute,
   ApiPublicRelayRoute: ApiPublicRelayRoute,
   ApiPublicHooksNodeReportRoute: ApiPublicHooksNodeReportRoute,
   ApiPublicHooksPollRoute: ApiPublicHooksPollRoute,
