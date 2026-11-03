@@ -24,6 +24,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 ## Approved audit quick fixes
 - [x] Enroll DO ISK RPC (node-isk) with its own key and 15-minute reporter — first report confirmed Nov 3 at 22:30:53 UTC.
 - [x] Enroll new ISK node2 (isk-node2-new) — first report confirmed Nov 3 at 22:35:18 UTC; version 1.1.3, synced at 125455, 4 peers, no failures or warnings.
+- [ ] Upgrade the private isk_mempool_api box (AWS m7i.xlarge, api.mempool.iskandercoin.com) to 1.1.3 before block 125,544 — its own chain daemon will reject post-activation blocks otherwise; check OS/daemon on box first. Monitor's ISK mempool reading needs no change (it reads through the primary RPC).
 - [x] Lock monitor poll and configure privately signed callbacks on the existing 15-minute scheduler
 - [x] Require per-node credentials for reports and update the reporting agent
 - [x] Token self-enrollment endpoint (/api/public/hooks/node-enroll): proof-of-possession against the node's server-only secret, per-IP throttle, generic rejections — so a box can enroll by presenting its key without the key touching chat
