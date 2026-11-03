@@ -8,20 +8,22 @@ import {
 } from "./node-enroll.server";
 
 const FIXTURE_TOKEN = "hme-fixture-report-token-0123456789abcdef";
+const SECRET_ENV = "ISK_NEW_NODE1_REPORT_TOKEN";
 
 afterEach(() => {
-  delete process.env.HME_TEST_REPORT_TOKEN;
+  delete process.env[SECRET_ENV];
 });
 
 describe("node report enrollment", () => {
   it("binds isk-node1-new to the ISK asset and its dedicated secret", () => {
-    process.env.HME_TEST_REPORT_TOKEN = FIXTURE_TOKEN;
-    const target = enrollmentTarget("isk-node1-new", { HME_TEST_REPORT_TOKEN: FIXTURE_TOKEN } as NodeJS.ProcessEnv);
+    process.env[SECRET_ENV] = FIXTURE_TOKEN;
+    const target = enrollmentTarget("isk-node1-new");
     expect(target?.asset).toBe("ISK");
   });
 
   it("accepts only the exact token held in the server-only secret", () => {
-    const target = enrollmentTarget("isk-node1-new", { HME_TEST_REPORT_TOKEN: FIXTURE_TOKEN } as NodeJS.ProcessEnv);
+    process.env[SECRET_ENV] = FIXTURE_TOKEN;
+    const target = enrollmentTarget("isk-node1-new");
     expect(target).not.toBeNull();
     expect(tokenMatches(FIXTURE_TOKEN, target!.expected)).toBe(true);
     expect(tokenMatches(FIXTURE_TOKEN + "x", target!.expected)).toBe(false);
@@ -31,12 +33,12 @@ describe("node report enrollment", () => {
 
   it("refuses unknown node keys and unconfigured secrets", () => {
     expect(enrollmentTarget("some-random-node")).toBeNull();
-    expect(enrollmentTarget("isk-node1-new", {} as NodeJS.ProcessEnv)).toBeNull();
+    expect(enrollmentTarget("isk-node1-new")).toBeNull();
   });
 
   it("rejects an unconfigured secret even for a known node key", () => {
-    const target = enrollmentTarget("isk-node1-new", { HME_TEST_REPORT_TOKEN: "short" } as NodeJS.ProcessEnv);
-    expect(target).toBeNull();
+    process.env[SECRET_ENV] = "short";
+    expect(enrollmentTarget("isk-node1-new")).toBeNull();
   });
 
   it("throttles repeated enrollment attempts per caller", () => {
