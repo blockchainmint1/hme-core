@@ -48,6 +48,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] LWMA difficulty for ISK (3-min target)
 - [ ] Port Send To Many to ISK, regtest first
 - [x] Select ISK v1.1.3 payout + LWMA activation block: 125,544 — Bobby postponed both by 100 blocks; not deployed
+- [ ] Prepare and run three-build batch: Ubuntu 22.04 PRIVATE-MINING, Ubuntu 22.04 public non-mining, Ubuntu 24.04 public non-mining; no live-node changes
 - [ ] Rebuild and retest revised 125,544 candidate; replace old-height delivery scripts before use — prior 125,444 binaries and scripts are superseded
 - [ ] Confirm Ubuntu version on every ISK target and prepare matching private builds — current packaged build is Ubuntu 24.04; 22.04 unverified
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
