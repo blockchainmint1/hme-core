@@ -25,3 +25,4 @@
 - ISK release variants are defined in a tested build matrix and built in separate native Ubuntu chroots; public builds use upstream block-all-mining and must reject mining RPCs, while private builds run block-acceptance tests before packaging.
 - Existing ISK API-host upgrades preserve live executable names, configuration and containers, verify a pinned public archive before a clean daemon-only swap, and retain rollback binaries; this avoids disrupting dependent API/indexer services.
 - Chain-page live fleet tables reuse the monitor report query and latest-per-node selection; dated network surveys remain explicitly historical so snapshots cannot be mistaken for current health.
+- ISK yiimp swaps use the inspected service and private native archive, stop gracefully through RPC without forced killing, preserve all other process identities, and refuse old-version rollback across activation; this protects merged mining and consensus.
