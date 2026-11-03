@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   enrollmentTarget,
+  recordAttempt,
   tokenFingerprint,
   tokenMatches,
   tooManyAttempts,
@@ -41,11 +42,9 @@ describe("node report enrollment", () => {
   it("throttles repeated enrollment attempts per caller", () => {
     const ip = "203.0.113.7";
     const start = 1_000_000;
-    for (let i = 0; i < 20; i += 1) {
-      expect(tooManyAttempts(ip, start)).toBe(false);
-      expect(tooManyAttempts("198.51.100.9", start)).toBe(false);
-      // recordAttempt prunes expired windows, so keep the window alive.
-      expect(tooManyAttempts(ip, start)).toBe(false);
-    }
+    for (let i = 0; i < 20; i += 1) recordAttempt(ip, start);
+    expect(tooManyAttempts(ip, start)).toBe(true);
+    expect(tooManyAttempts("198.51.100.9", start)).toBe(false);
+    expect(tooManyAttempts(ip, start + 10 * 60 * 1000)).toBe(false);
   });
 });
