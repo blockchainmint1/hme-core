@@ -105,8 +105,8 @@ function IskPage() {
           </li>
         </ol>
         <p>
-          Open questions: which machines run ISK nodes and mining, and confirming the new payout address is
-          controlled by us.
+          Confirmed: we run every ISK node and all mining (our pool only), and we hold the keys for the new payout
+          address. Fleet target: 2 nodes on AWS + 1 on DigitalOcean.
         </p>
       </Section>
     </main>
