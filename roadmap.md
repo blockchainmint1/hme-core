@@ -53,4 +53,6 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] ISK: public/private mining build split, same as TXC
 - [ ] ISK: 2,000-block rolling reorg limit alongside TXC v0.27
 - [ ] ISK v1.1.3 = payout address + LWMA + node-isk seed (patch public/patches/isk-v1.1.3.patch); regtest test, pick block, push, build, upgrade
-- [ ] Open P2P 25366 on node-isk (script sent, awaiting output)
+- [x] Open P2P 25366 on node-isk — external handshake and RPC verified after restart
+- [x] Prepare isolated, disconnect-proof node2 candidate build script with pinned downloads and consensus unit tests
+- [ ] Run node2 build and candidate tests — waiting for Bobby's build log; no node replacements or release yet
