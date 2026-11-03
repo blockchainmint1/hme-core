@@ -50,6 +50,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Reproducible build + published release hashes on /code
 
 ## ISK upgrade (planned)
+- [x] Private yiimp archive transferred Nov 3 23:09 — 9,206,036 bytes confirmed in protected relay; prepare guarded download/swap with pinned archive, mining API checks and cleanup.
+- [ ] Run guarded yiimp swap and inspect final live output — awaiting Bobby's execution; stratum and other coin daemons must remain unchanged.
 - [ ] Upgrade yiimp's ISK daemon only using verified private Ubuntu 22.04 v1.1.3 at 125544 — Nov 3 23:00 output confirms Ubuntu 22.04.5, iskanderd.service (ubuntu), executable /home/ubuntu/Fork-Upgrade/binaries/isk/iskanderd, CLI iskander-cli beside it, conf /home/ubuntu/.iskander/iskander.conf, datadir /home/ubuntu/.iskander; live 1.1.1 synced at 125468, one peer, no warnings. Nov 3 23:01 private archive /root/isk-v113-both22-125544-NmQ7jBPI/checked-archives/isk-PRIVATE-MINING-amd-ubuntu22-v1.1.3.zip verified SHA256 72bdc2e80a7eda377cf186ff18e6201239f99adeb0af060950cecf67bf372cd8, manifest private/22.04/125544. Awaiting protected transfer with existing RELAY_TOKEN; stratum and other coin daemons stay unchanged.
 - [ ] Verify ISK mempool health after Bobby's t3.medium resize — awaiting post-resize report.
 - [ ] Upgrade and enroll node1.iskandercoin.com (Ubuntu 24.04.4 confirmed by Bobby) — collect live process, CLI and data paths first; defer pending OS restart until node health and safe restart procedure are verified
