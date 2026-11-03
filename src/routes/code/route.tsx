@@ -6,6 +6,7 @@ const LINKS = [
   ["/code/difficulty", "Difficulty"],
   ["/code/checkpoint-security", "Checkpoint security"],
   ["/code/privacy", "Privacy"],
+  ["/code/isk", "ISK"],
 ] as const;
 
 export const Route = createFileRoute("/code")({

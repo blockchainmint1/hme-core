@@ -25,6 +25,7 @@ import { Route as VersionsRouteImport } from './routes/versions'
 import { Route as CodeIndexRouteImport } from './routes/code/index'
 import { Route as CodeCheckpointSecurityRouteImport } from './routes/code/checkpoint-security'
 import { Route as CodeDifficultyRouteImport } from './routes/code/difficulty'
+import { Route as CodeIskRouteImport } from './routes/code/isk'
 import { Route as CodePrivacyRouteImport } from './routes/code/privacy'
 import { Route as CodeSendToManyRouteImport } from './routes/code/send-to-many'
 import { Route as MonitorIndexRouteImport } from './routes/monitor/index'
@@ -120,6 +121,11 @@ const CodeCheckpointSecurityRoute = CodeCheckpointSecurityRouteImport.update({
 const CodeDifficultyRoute = CodeDifficultyRouteImport.update({
   id: '/difficulty',
   path: '/difficulty',
+  getParentRoute: () => CodeRouteRoute,
+} as any)
+const CodeIskRoute = CodeIskRouteImport.update({
+  id: '/isk',
+  path: '/isk',
   getParentRoute: () => CodeRouteRoute,
 } as any)
 const CodePrivacyRoute = CodePrivacyRouteImport.update({
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/versions': typeof VersionsRoute
   '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/isk': typeof CodeIskRoute
   '/code/privacy': typeof CodePrivacyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -252,6 +259,7 @@ export interface FileRoutesByTo {
   '/versions': typeof VersionsRoute
   '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/isk': typeof CodeIskRoute
   '/code/privacy': typeof CodePrivacyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/versions': typeof VersionsRoute
   '/code/checkpoint-security': typeof CodeCheckpointSecurityRoute
   '/code/difficulty': typeof CodeDifficultyRoute
+  '/code/isk': typeof CodeIskRoute
   '/code/privacy': typeof CodePrivacyRoute
   '/code/send-to-many': typeof CodeSendToManyRoute
   '/monitor/chain': typeof MonitorChainRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/versions'
     | '/code/checkpoint-security'
     | '/code/difficulty'
+    | '/code/isk'
     | '/code/privacy'
     | '/code/send-to-many'
     | '/monitor/chain'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/versions'
     | '/code/checkpoint-security'
     | '/code/difficulty'
+    | '/code/isk'
     | '/code/privacy'
     | '/code/send-to-many'
     | '/monitor/chain'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/versions'
     | '/code/checkpoint-security'
     | '/code/difficulty'
+    | '/code/isk'
     | '/code/privacy'
     | '/code/send-to-many'
     | '/monitor/chain'
@@ -544,6 +556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CodeDifficultyRouteImport
       parentRoute: typeof CodeRouteRoute
     }
+    '/code/isk': {
+      id: '/code/isk'
+      path: '/isk'
+      fullPath: '/code/isk'
+      preLoaderRoute: typeof CodeIskRouteImport
+      parentRoute: typeof CodeRouteRoute
+    }
     '/code/privacy': {
       id: '/code/privacy'
       path: '/privacy'
@@ -662,6 +681,7 @@ declare module '@tanstack/react-router' {
 interface CodeRouteRouteChildren {
   CodeCheckpointSecurityRoute: typeof CodeCheckpointSecurityRoute
   CodeDifficultyRoute: typeof CodeDifficultyRoute
+  CodeIskRoute: typeof CodeIskRoute
   CodePrivacyRoute: typeof CodePrivacyRoute
   CodeSendToManyRoute: typeof CodeSendToManyRoute
   CodeIndexRoute: typeof CodeIndexRoute
@@ -670,6 +690,7 @@ interface CodeRouteRouteChildren {
 const CodeRouteRouteChildren: CodeRouteRouteChildren = {
   CodeCheckpointSecurityRoute: CodeCheckpointSecurityRoute,
   CodeDifficultyRoute: CodeDifficultyRoute,
+  CodeIskRoute: CodeIskRoute,
   CodePrivacyRoute: CodePrivacyRoute,
   CodeSendToManyRoute: CodeSendToManyRoute,
   CodeIndexRoute: CodeIndexRoute,
