@@ -57,7 +57,7 @@ const NODES = [
 
 const UPGRADES: [string, string, string][] = [
   ["v1.1.2", "Block 58,016", "Required payout address enforced; optional node-auth; fix letting no-key nodes keep syncing."],
-  ["v1.1.3 planned", "Block 125,444", "New payout address and LWMA difficulty smoothing; not installed or released. Send To Many deferred."],
+  ["v1.1.3 planned", "Block 125,544", "New payout address and LWMA difficulty smoothing; postponed 100 blocks, not installed or released. Send To Many deferred."],
 ];
 
 function IskPage() {
@@ -157,7 +157,7 @@ function IskPage() {
             ISK and test it on a private test chain first.
           </li>
           <li>
-            <strong className="text-foreground">Selected activation block: 125,444.</strong> Build Ubuntu 22.04 and
+            <strong className="text-foreground">Selected activation block: 125,544.</strong> Build Ubuntu 22.04 and
             24.04 downloads and upgrade every node and the mining pool before it hits; postpone if rollout cannot finish safely.
           </li>
         </ol>
@@ -169,9 +169,14 @@ function IskPage() {
 
       <Section number="04" title="Upgrade 1 — v1.1.3: payout address + smoother difficulty (planning)">
         <p>
-          <strong className="text-foreground">Status: candidate tests passed; not installed, released or pushed to the ISK repo.</strong> Bobby selected
-          block 125,444 for both changes. The earlier placeholder candidate passed 151 private block tests, including payout boundaries,
-          wrong and split payout rejection, invalid mining proofs and wrong difficulty. The final activation-height build still needs testing.
+          <strong className="text-foreground">Status: postponed 100 blocks; not installed or released.</strong> Bobby moved
+          both changes to block 125,544. The previous 125,444 build passed the final tests, including 151 private blocks;
+          it must not be installed for the revised activation. The updated build still needs rebuilding and testing.
+        </p>
+        <p>
+          The existing private mining archive was built on Ubuntu 24.04. Ubuntu 22.04 compatibility has not been verified;
+          check each target machine and prepare matching builds before installation. Mining-capable archives stay private.
+          GitHub requires a pull request; the earlier publication scripts contain the superseded block and must not be run.
         </p>
         <a
           href="/patches/isk-v1.1.3.patch"
@@ -210,7 +215,7 @@ function IskPage() {
         <h3 className="pt-2 font-semibold text-foreground">Decisions to make</h3>
         <ol className="list-decimal space-y-2 pl-5">
           <li>Decided: v1.1.3 = payout address + smoother difficulty. Send To Many and a fresh checkpoint come later.</li>
-          <li>Selected switch-over block: 125,444 for payout and LWMA. Postpone if all nodes and the pool cannot be upgraded in time.</li>
+          <li>Selected switch-over block: 125,544 for payout and LWMA. Postpone if all nodes and the pool cannot be upgraded in time.</li>
           <li>Version number: 1.1.3.</li>
         </ol>
         <h3 className="pt-2 font-semibold text-foreground">Steps once decided</h3>

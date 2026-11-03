@@ -47,13 +47,15 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] New payout address KLajK41L4iswXWwP3YckFePYRnxWNKCdtc at activation block
 - [ ] LWMA difficulty for ISK (3-min target)
 - [ ] Port Send To Many to ISK, regtest first
-- [x] Select ISK v1.1.3 payout + LWMA activation block: 125,444 (not deployed; postpone if rollout cannot finish safely)
+- [x] Select ISK v1.1.3 payout + LWMA activation block: 125,544 — Bobby postponed both by 100 blocks; not deployed
+- [ ] Rebuild and retest revised 125,544 candidate; replace old-height delivery scripts before use — prior 125,444 binaries and scripts are superseded
+- [ ] Confirm Ubuntu version on every ISK target and prepare matching private builds — current packaged build is Ubuntu 24.04; 22.04 unverified
 - [x] Final node2 build at block 125,444 — Bobby's Nov 3 log: FINAL 1.1.3 BUILD AND TESTS PASSED, all four binaries OK, not installed or released
 - [x] Replace unsafe packaging/upload instructions: checksum-verified PRIVATE-MINING archive, owner-only access, source-only GitHub script with no binary uploads
 - [x] Package tested binaries privately — Bobby's Nov 3 output confirms PRIVATE PACKAGING PASSED; Ubuntu 24 archive remains private, not installed
-- [ ] Submit tested patch through a GitHub pull request — direct master push rejected by repository protection; corrected review-branch script prepared, needs token with Contents and Pull requests read/write
+- [ ] Submit revised 125,544 patch through a GitHub pull request after testing — direct master push rejected; old pull-request script still embeds 125,444, do not run
 - [ ] Tag v1.1.3 and prepare source-only draft release after required review/merge — no tag or release confirmed from rejected push
-- [ ] Upgrade every ISK node + pool before block 125,444 (mining node first) — needs fleet access; postpone activation if rollout cannot finish safely
+- [ ] Upgrade every ISK node + pool before block 125,544 (mining node first) — needs revised tested builds and fleet access; postpone if rollout cannot finish safely
 - [ ] Build and verify non-mining Ubuntu 22.04/24.04 public downloads before any public binary release — existing candidate is mining-capable and must remain private
 - [ ] Consolidate ISK fleet to 2 AWS + 1 DO (keep mining Node[3] + RPC[1]; retire public Node[1]/[2] after peer check; new DO node; mempool_api role TBD)
 - [ ] ISK: add recent mainnet checkpoint (only block 9,500 today)
