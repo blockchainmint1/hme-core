@@ -43,7 +43,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Reproducible build + published release hashes on /code
 
 ## ISK upgrade (planned)
-- [ ] Install authenticated 15-minute reporting on each ISK node (not build-only boxes) — prepare ISK collector support, obtain each live daemon path/hostname, explicitly enroll credentials, then verify reports read back in Monitor
+- [x] Prepare ISK reporting support in shared agent v2.7 — ISK binaries, port 25366, service/path overrides, no false missing-multisend warning; four reporter tests passed
+- [ ] Install authenticated 15-minute reporting on each ISK node (not build-only boxes) — blocked on each live daemon path/hostname and explicit credential enrollment; publishing updated agent and live Monitor readback still required
 - [x] ISK tracking page at /code/isk
 - [ ] New payout address KLajK41L4iswXWwP3YckFePYRnxWNKCdtc at activation block
 - [ ] LWMA difficulty for ISK (3-min target)
