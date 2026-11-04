@@ -1,0 +1,14 @@
+diff --git a/src/Makefile.test.include b/src/Makefile.test.include
+index e65f539..95a0714 100644
+--- a/src/Makefile.test.include
++++ b/src/Makefile.test.include
+@@ -291,7 +291,8 @@ BITCOIN_TESTS =\
+   test/validation_chainstatemanager_tests.cpp \
+   test/validation_flush_tests.cpp \
+   test/validationinterface_tests.cpp \
+-  test/versionbits_tests.cpp
++  test/versionbits_tests.cpp \
++  omnicore/test/sendtomany_amount_tests.cpp
+ 
+ if ENABLE_WALLET
+ BITCOIN_TESTS += \
