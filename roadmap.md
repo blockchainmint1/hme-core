@@ -90,3 +90,4 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Prepare isolated, disconnect-proof node2 candidate build script with pinned downloads and consensus unit tests
 - [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
 - [x] Run actual private block acceptance/rejection tests on node2 — Bobby's Nov 3 15:08 log confirms 151 blocks passed; payout boundary, wrong/split payout, invalid AuxPoW and wrong difficulty rejection verified; not installed or released
+- [ ] URGENT: STM negative-amount mint exploit (TSD #39, ~84,378 fake TSD, 3 txs Nov 4) — patch drafted; needs build, activation height, wallet fix, cleanup plan

@@ -235,7 +235,7 @@ diff --git a/src/omnicore/tx.cpp b/src/omnicore/tx.cpp
          case MSC_TYPE_SEND_NONFUNGIBLE:
              return logicMath_SendNonFungible();
  
-@@ -1170,6 +1240,95 @@
+@@ -1170,6 +1240,104 @@
  }
  
  /** Tx 4 */
@@ -296,6 +296,15 @@ diff --git a/src/omnicore/tx.cpp b/src/omnicore/tx.cpp
 +        if (address.empty()) {
 +            PrintToLog("%s(): rejected: receiver at output %d is empty\n", __func__, output);
 +            return (PKT_ERROR_SEND_MANY -27);
++        }
++
++        // SECURITY: every amount must be positive and in range, and the running
++        // sum must not wrap. Without this, a "negative" (huge uint64) entry plus
++        // a matching positive entry sums to a tiny nValue and mints tokens.
++        if (amount == 0 || amount > (uint64_t) MAX_INT_8_BYTES ||
++            totalAmount > (uint64_t) MAX_INT_8_BYTES - amount) {
++            PrintToLog("%s(): rejected: receiver amount out of range or sum overflow at output %d\n", __func__, output);
++            return (PKT_ERROR_SEND_MANY -30);
 +        }
 +
 +        totalAmount += amount;
