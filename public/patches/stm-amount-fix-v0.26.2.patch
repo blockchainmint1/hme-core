@@ -1,28 +1,326 @@
+diff --git a/configure.ac b/configure.ac
+index c167973..1aa497a 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -1,16 +1,16 @@
+ AC_PREREQ([2.69])
+ define(_CLIENT_VERSION_MAJOR, 0)
+ define(_CLIENT_VERSION_MINOR, 26)
+-define(_CLIENT_VERSION_REVISION, 1)
++define(_CLIENT_VERSION_REVISION, 2)
+ define(_CLIENT_VERSION_BUILD, 0)
+ define(_CLIENT_VERSION_RC, 0)
+ define(_CLIENT_VERSION_IS_RELEASE, true)
+ define(_COPYRIGHT_YEAR, 2026)
+ define(_COPYRIGHT_HOLDERS,[The %s developers])
+ define(_COPYRIGHT_HOLDERS_SUBSTITUTION,[[TexitCoin Core]])
+-define(_OMNICORE_VERSION_MAJOR, 0)
+-define(_OMNICORE_VERSION_MINOR, 18)
+-define(_OMNICORE_VERSION_PATCH, 2)
++define(_OMNICORE_VERSION_MAJOR, 1)
++define(_OMNICORE_VERSION_MINOR, 0)
++define(_OMNICORE_VERSION_PATCH, 0)
+ define(_OMNICORE_VERSION_BUILD, 0)
+ AC_INIT([TexitCoin Core],m4_join([.], _CLIENT_VERSION_MAJOR, _CLIENT_VERSION_MINOR, _CLIENT_VERSION_REVISION, m4_if(_CLIENT_VERSION_BUILD, [0], [], _CLIENT_VERSION_BUILD))m4_if(_CLIENT_VERSION_RC, [0], [], [rc]_CLIENT_VERSION_RC),[/issues],[texitcoin],[https://texitcoin.org/])
+ AC_CONFIG_SRCDIR([src/validation.cpp])
+diff --git a/src/omnicore/errors.h b/src/omnicore/errors.h
+index cd62c0a..6318fd1 100644
+--- a/src/omnicore/errors.h
++++ b/src/omnicore/errors.h
+@@ -154,6 +154,37 @@ inline std::string error_str(int ec) {
+           ec_str = "Sender has no tokens to send";
+           break;
+ 
++      case PKT_ERROR_SEND_MANY -22:
++          ec_str = "Transaction type or version not permitted";
++          break;
++      case PKT_ERROR_SEND_MANY -23:
++          ec_str = "Value out of range or zero";
++          break;
++      case PKT_ERROR_SEND_MANY -24:
++          ec_str = "Property does not exist";
++          break;
++      case PKT_ERROR_SEND_MANY -25:
++          ec_str = "Sender has insufficient balance";
++          break;
++      case PKT_ERROR_SEND_MANY -26:
++          ec_str = "Output is not a valid destination";
++          break;
++      case PKT_ERROR_SEND_MANY -27:
++          ec_str = "Property is non-fungible or receiver is empty";
++          break;
++      case PKT_ERROR_SEND_MANY -28:
++          ec_str = "Sum of outputs does not match total amount";
++          break;
++      case PKT_ERROR_SEND_MANY -29:
++          ec_str = "Number of valid receivers does not match";
++          break;
++      case PKT_ERROR_SEND_MANY -30:
++          ec_str = "Receiver amount is zero or above the maximum";
++          break;
++      case PKT_ERROR_SEND_MANY -31:
++          ec_str = "Sum of receiver amounts overflows";
++          break;
++
+       case PKT_ERROR_TRADEOFFER -22:
+           ec_str = "Transaction type or version not permitted";
+           break;
+diff --git a/src/omnicore/omnicore.h b/src/omnicore/omnicore.h
+index 2d46fe3..a4754c7 100644
+--- a/src/omnicore/omnicore.h
++++ b/src/omnicore/omnicore.h
+@@ -38,7 +38,8 @@ int const DONT_STORE_MAINNET_STATE_UNTIL = 2000000;
+ #define TEST_ECO_PROPERTY_1 (0x80000003UL)
+ 
+ // increment this value to force a refresh of the state (similar to --startclean)
+-#define DB_VERSION 9
++// 10: Send-To-Many amount validation (consensus fix); reprocesses all Omni transactions
++#define DB_VERSION 10
+ 
+ // could probably also use: int64_t maxInt64 = std::numeric_limits<int64_t>::max();
+ // maximum numeric values from the spec:
+diff --git a/src/omnicore/test/sendtomany_amount_tests.cpp b/src/omnicore/test/sendtomany_amount_tests.cpp
+new file mode 100644
+index 0000000..c266d4f
+--- /dev/null
++++ b/src/omnicore/test/sendtomany_amount_tests.cpp
+@@ -0,0 +1,83 @@
++#include <omnicore/omnicore.h>
++#include <omnicore/tx.h>
++
++#include <test/util/setup_common.h>
++
++#include <limits>
++#include <stdint.h>
++#include <tuple>
++#include <vector>
++
++#include <boost/test/unit_test.hpp>
++
++typedef std::vector<std::tuple<uint8_t, uint64_t>> StmValues;
++
++static StmValues MakeValues(const std::vector<uint64_t>& amounts)
++{
++    StmValues values;
++    uint8_t output = 0;
++    for (uint64_t amount : amounts) {
++        values.push_back(std::make_tuple(output++, amount));
++    }
++    return values;
++}
++
++BOOST_FIXTURE_TEST_SUITE(omnicore_sendtomany_amount_tests, BasicTestingSetup)
++
++BOOST_AUTO_TEST_CASE(valid_amounts_sum_exactly)
++{
++    uint64_t total = 0;
++    BOOST_CHECK(CMPTransaction::CheckStmAmounts(MakeValues({1}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(1));
++    BOOST_CHECK(CMPTransaction::CheckStmAmounts(MakeValues({100000000, 250000000, 5}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(350000005));
++    BOOST_CHECK(CMPTransaction::CheckStmAmounts(MakeValues({MAX_INT_8_BYTES}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(MAX_INT_8_BYTES));
++    BOOST_CHECK(CMPTransaction::CheckStmAmounts(MakeValues({MAX_INT_8_BYTES - 1, 1}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(MAX_INT_8_BYTES));
++}
++
++BOOST_AUTO_TEST_CASE(empty_list_sums_to_zero)
++{
++    uint64_t total = 7;
++    BOOST_CHECK(CMPTransaction::CheckStmAmounts(MakeValues({}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(0));
++}
++
++BOOST_AUTO_TEST_CASE(zero_amount_rejected)
++{
++    uint64_t total = 5;
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({0}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(0));
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({5, 0, 5}), total));
++}
++
++BOOST_AUTO_TEST_CASE(amount_above_int64_rejected)
++{
++    uint64_t total = 0;
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({uint64_t(MAX_INT_8_BYTES) + 1}), total));
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({std::numeric_limits<uint64_t>::max()}), total));
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({1, std::numeric_limits<uint64_t>::max()}), total));
++}
++
++BOOST_AUTO_TEST_CASE(sum_overflow_rejected)
++{
++    uint64_t total = 0;
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({MAX_INT_8_BYTES, 1}), total));
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({MAX_INT_8_BYTES - 1, 2}), total));
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({1, 2, MAX_INT_8_BYTES - 2}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(0));
++}
++
++BOOST_AUTO_TEST_CASE(mainnet_exploit_payloads_rejected)
++{
++    // TEXITcoin mainnet, 2026-11-04, blocks 378127, 378131 and 378133: each pair
++    // sums to 2^64 + 1, which the unchecked uint64 sum wrapped to one token unit.
++    uint64_t total = 0;
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({18446738718893895116ULL, 5354815656501ULL}), total));
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({18446742482742551616ULL, 1590967000001ULL}), total));
++    BOOST_CHECK(!CMPTransaction::CheckStmAmounts(MakeValues({18446742581709551616ULL, 1492000000001ULL}), total));
++    BOOST_CHECK_EQUAL(total, uint64_t(0));
++}
++
++BOOST_AUTO_TEST_SUITE_END()
+diff --git a/src/omnicore/tx.cpp b/src/omnicore/tx.cpp
+index d43020f..c000058 100644
 --- a/src/omnicore/tx.cpp
 +++ b/src/omnicore/tx.cpp
-@@ -309,6 +309,9 @@
-         uint64_t valueN = 0;
+@@ -310,13 +310,24 @@ bool CMPTransaction::interpret_SendToMany()
          memcpy(&valueN, &pkt[pos + 1], 8);
          SwapByteOrder64(valueN);
-+        // SECURITY (v0.26.2): per-receiver range and checked accumulation.
-+        if (valueN == 0 || valueN > (uint64_t) MAX_INT_8_BYTES) return false;
-+        if (nValue > (uint64_t) MAX_INT_8_BYTES - valueN) return false;
          outputValuesForSTM.push_back(std::make_tuple(outputN, valueN));
-         nValue += valueN;
+-        nValue += valueN;
          pos = pos + 9;
-@@ -1299,6 +1302,15 @@
+ 
+         if ((!rpcOnly && msc_debug_packets) || msc_debug_packets_readonly) {
+             PrintToLog("\t         output %d: %s\n", outputN, FormatMP(property, valueN));
+         }
+     }
++    // The total is only meaningful when every amount is in range and the sum
++    // cannot wrap. An unchecked uint64 sum let two amounts that add up to
++    // 2^64 + x pass the range and balance checks as "x", while the tally
++    // updates then applied the full amounts (sign-flipped by the int64
++    // conversion), moving another address's balance to the sender.
++    stmAmountsInRange = CheckStmAmounts(outputValuesForSTM, nValue);
++    if (!stmAmountsInRange) {
++        nValue = 0;
++        if ((!rpcOnly && msc_debug_packets) || msc_debug_packets_readonly) {
++            PrintToLog("\t         amounts: INVALID (zero, above maximum, or overflowing sum)\n");
++        }
++    }
+     nNewValue = nValue;
+ 
+     if ((!rpcOnly && msc_debug_packets) || msc_debug_packets_readonly) {
+@@ -347,6 +358,26 @@ bool CMPTransaction::getValidStmAddressAt(uint8_t output, std::string& addressOu
+     return false;
+ }
+ 
++/** Validates Send-To-Many amounts and computes their exact sum (see tx.h). */
++bool CMPTransaction::CheckStmAmounts(const std::vector<std::tuple<uint8_t, uint64_t>>& values, uint64_t& totalOut)
++{
++    uint64_t total = 0;
++    for (const std::tuple<uint8_t, uint64_t>& entry : values) {
++        const uint64_t amount = std::get<1>(entry);
++        if (amount == 0 || amount > MAX_INT_8_BYTES) {
++            totalOut = 0;
++            return false;
++        }
++        if (total > MAX_INT_8_BYTES - amount) { // total + amount would exceed the int64 maximum
++            totalOut = 0;
++            return false;
++        }
++        total += amount;
++    }
++    totalOut = total;
++    return true;
++}
++
+ /** Tx 5 */
+ bool CMPTransaction::interpret_SendNonFungible()
+ {
+@@ -1258,6 +1289,11 @@ int CMPTransaction::logicMath_SendToMany()
+         return (PKT_ERROR_SEND_MANY -27);
+     }
+ 
++    if (!stmAmountsInRange) {
++        PrintToLog("%s(): rejected: a receiver amount is zero, above the maximum, or the amounts overflow when summed\n", __func__);
++        return (PKT_ERROR_SEND_MANY -30);
++    }
++
+     if (nValue <= 0 || MAX_INT_8_BYTES < nValue) {
+         PrintToLog("%s(): rejected: value out of range or zero: %d\n", __func__, nValue);
+         return (PKT_ERROR_SEND_MANY -23);
+@@ -1299,6 +1335,15 @@ int CMPTransaction::logicMath_SendToMany()
              return (PKT_ERROR_SEND_MANY -27);
          }
  
-+        // SECURITY (v0.26.2): each receiver amount must be positive and in
-+        // range, and the running total must not wrap. Without this, a huge
-+        // entry flips signs at the tally step and drains the receiver.
-+        if (amount == 0 || amount > (uint64_t) MAX_INT_8_BYTES ||
-+            totalAmount > (uint64_t) MAX_INT_8_BYTES - amount) {
-+            PrintToLog("%s(): rejected: receiver amount out of range or sum overflow at output %d\n", __func__, output);
++        // Defense in depth: never trust the parsed total alone.
++        if (amount == 0 || MAX_INT_8_BYTES < amount) {
++            PrintToLog("%s(): rejected: amount for output %d is zero or above the maximum: %d\n", __func__, output, amount);
 +            return (PKT_ERROR_SEND_MANY -30);
 +        }
-+
++        if (totalAmount > MAX_INT_8_BYTES - amount) {
++            PrintToLog("%s(): rejected: sum of amounts overflows at output %d\n", __func__, output);
++            return (PKT_ERROR_SEND_MANY -31);
++        }
          totalAmount += amount;
          validReceivers += 1;
      }
+@@ -1322,8 +1367,11 @@ int CMPTransaction::logicMath_SendToMany()
+ 
+         std::string receiverAddress;
+         assert(getValidStmAddressAt(output, receiverAddress));
+-        assert(update_tally_map(sender, property, -amount, BALANCE));
+-        assert(update_tally_map(receiverAddress, property, amount, BALANCE));
++        // amount is in (0, MAX_INT_8_BYTES] after the first pass, so the
++        // conversion to the signed tally amount cannot change its sign.
++        const int64_t amountSigned = static_cast<int64_t>(amount);
++        assert(update_tally_map(sender, property, -amountSigned, BALANCE));
++        assert(update_tally_map(receiverAddress, property, amountSigned, BALANCE));
+     }
+ 
+     return 0;
+diff --git a/src/omnicore/tx.h b/src/omnicore/tx.h
+index 19d8c54..ac06f59 100644
+--- a/src/omnicore/tx.h
++++ b/src/omnicore/tx.h
+@@ -82,6 +82,8 @@ private:
+     uint8_t numberOfSTMReceivers;
+     std::vector<std::tuple<uint8_t, uint64_t>> outputValuesForSTM;
+     std::map<uint8_t, std::string> validOutputAddressesForSTM;
++    /** False if any Send-To-Many amount is zero, above MAX_INT_8_BYTES, or the amounts overflow when summed. */
++    bool stmAmountsInRange;
+ 
+     // Unique Send
+     uint64_t nonfungible_token_start;
+@@ -192,6 +194,14 @@ public:
+     uint64_t getNewAmount() const { return nNewValue; }
+     uint8_t getStmNumberOfReceivers() const { return numberOfSTMReceivers; }
+     std::vector<std::tuple<uint8_t, uint64_t>> getStmOutputValues() const { return outputValuesForSTM; }
++    bool getStmAmountsInRange() const { return stmAmountsInRange; }
++
++    /**
++     * Validates Send-To-Many amounts: every amount must be in (0, MAX_INT_8_BYTES]
++     * and the running sum must never exceed MAX_INT_8_BYTES. On success totalOut
++     * holds the exact sum; on failure it is zero.
++     */
++    static bool CheckStmAmounts(const std::vector<std::tuple<uint8_t, uint64_t>>& values, uint64_t& totalOut);
+ 
+     /** Registers an output as potential Send-To-Many destination. */
+     void addValidStmAddress(size_t output, const std::string& address);
+@@ -276,6 +286,7 @@ public:
+         numberOfSTMReceivers = 0;
+         outputValuesForSTM.clear();
+         validOutputAddressesForSTM.clear();
++        stmAmountsInRange = true;
+         memset(&nonfungible_data, 0, sizeof(nonfungible_data));
+     }
+ 
+diff --git a/src/omnicore/version.h b/src/omnicore/version.h
+index dd14230..766884d 100644
+--- a/src/omnicore/version.h
++++ b/src/omnicore/version.h
+@@ -12,13 +12,13 @@
+ //
+ 
+ // Increase with every consensus affecting change
+-#define OMNICORE_VERSION_MAJOR       0
++#define OMNICORE_VERSION_MAJOR       1
+ 
+ // Increase with every non-consensus affecting feature
+-#define OMNICORE_VERSION_MINOR       9
++#define OMNICORE_VERSION_MINOR       0
+ 
+ // Increase with every patch, which is not a feature or consensus affecting
+-#define OMNICORE_VERSION_PATCH       1
++#define OMNICORE_VERSION_PATCH       0
+ 
+ // Non-public build number/revision (usually zero)
+ #define OMNICORE_VERSION_BUILD       0

@@ -99,5 +99,17 @@ for pair in TcShsWtgfq7RYcHVnZDAUDYRgFTfdVVkxi:14920 TgtuZR7BJ8wBj6KfDYCVJWghY2H
   python3 -c "import sys; sys.exit(0 if float('$got') >= $want else 1)" || FAIL=1
 done
 python3 -c "import sys; sys.exit(0 if float('$BAL') <= 41.74532 else 1)" || FAIL=1
+# Auditor sign-off checks: Omni layer 1.0.0, the three thefts recorded as invalid.
+OMNIVER=$(rpc omni_getinfo | python3 -c 'import sys,json;print(json.load(sys.stdin).get("omnicoreversion",""))')
+say "omni layer version: $OMNIVER (needs 1.0.0)"
+[[ "$OMNIVER" == 1.0.0* ]] || FAIL=1
+for tx in db3e67d11f7f6aadbd9f99ee235e8cb9673895434892d343b04bf86925dde581 \
+          fe594d56041263917bee4c3d46ffc4a77b13dde07f57e603b6715fbe625379a6 \
+          da468ac9889c911dbc169f4a5dfcb2dfca85e9ec441f2439562f3770046e4dff; do
+  v=$(rpc omni_gettransaction "$tx" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("valid"),"|",d.get("invalidreason",""))')
+  say "theft ${tx:0:8}: valid=$v"
+  [[ "$v" == "False | Receiver amount is zero or above the maximum" ]] || FAIL=1
+done
+say "consensus hash (send to the team, must match the other nodes): $(rpc omni_getcurrentconsensushash | tr -d '\n ')"
 [[ "$FAIL" == "0" ]] || die "stolen TSD not restored — send this output to the team"
 say "DONE — v0.26.2 running, stolen TSD restored on this node. Rollback copies: $BACKUP"
