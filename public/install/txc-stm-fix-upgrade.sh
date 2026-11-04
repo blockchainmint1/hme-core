@@ -2,7 +2,7 @@
 # TXC v0.26.2 emergency upgrade — Send To Many negative-amount fix.
 # Swaps texitcoind/texitcoin-cli in place on a running node, then restarts it
 # ONCE with -startclean so the Omni layer recounts every token balance under the
-# fixed rules. That reparse is what erases the fake TSD minted on Nov 4, 2026.
+# fixed rules. That reparse voids the three Nov 4, 2026 thefts and returns the TSD to its owners.
 #
 # Usage (as root or with sudo):
 #   ZIP_URL=<release zip url> ZIP_SHA256=<sha256> bash txc-stm-fix-upgrade.sh
@@ -88,12 +88,16 @@ rpc omni_getinfo >/dev/null 2>&1 || die "RPC not back after 60 min — check: ta
 
 # --- Verify the fix took ----------------------------------------------------
 say "version: $(rpc -getinfo 2>/dev/null | grep -i version | head -1 || true)"
-BAL=$(rpc omni_getbalance "$ATTACKER" "$PROPERTY" | python3 -c 'import sys,json;print(json.load(sys.stdin)["balance"])')
-SUPPLY=$(rpc omni_getproperty "$PROPERTY" | python3 -c 'import sys,json;print(json.load(sys.stdin)["totaltokens"])')
-say "attacker TSD balance: $BAL"
-say "TSD total supply:     $SUPPLY  (was 154022.59216700 with the fake tokens)"
-# Only real TSD the attacker ever got was a 41.74532 grant; all fake sends now fail.
-python3 -c "import sys; sys.exit(0 if float('$BAL') <= 41.74532 and float('$SUPPLY') < 154022 else 1)" \
-  || die "fake TSD still present — send this output to the team"
-say "expected supply after cleanup: about 69644.77"
-say "DONE — v0.26.2 running, fake TSD removed on this node. Rollback copies: $BACKUP"
+bal() { rpc omni_getbalance "$1" "$PROPERTY" | python3 -c 'import sys,json;print(json.load(sys.stdin)["balance"])'; }
+BAL=$(bal "$ATTACKER")
+say "attacker TSD balance: $BAL (should be 41.74532 or less)"
+# The three drained wallets must have their balances back (exact pre-theft amounts).
+FAIL=0
+for pair in TcShsWtgfq7RYcHVnZDAUDYRgFTfdVVkxi:14920 TgtuZR7BJ8wBj6KfDYCVJWghY2H3sdFhE5:15909.67 ToKe3KyyqpH7uQiEuGvJp2Mj9iBRDTTCuP:53548.156565; do
+  a=${pair%%:*}; want=${pair##*:}; got=$(bal "$a")
+  say "victim $a: $got (needs at least $want)"
+  python3 -c "import sys; sys.exit(0 if float('$got') >= $want else 1)" || FAIL=1
+done
+python3 -c "import sys; sys.exit(0 if float('$BAL') <= 41.74532 else 1)" || FAIL=1
+[[ "$FAIL" == "0" ]] || die "stolen TSD not restored — send this output to the team"
+say "DONE — v0.26.2 running, stolen TSD restored on this node. Rollback copies: $BACKUP"
