@@ -63,9 +63,15 @@ def test_zero_amount_receiver_rejected():
 
 
 def test_patch_contains_check():
+    # Auditor's v0.26.2 replacement (sha256 147a4780...).
     text = (ROOT / "stm-amount-fix-v0.26.2.patch").read_text()
-    assert "totalAmount > (uint64_t) MAX_INT_8_BYTES - amount" in text
-    assert "amount == 0 ||" in text
-    assert "nValue > (uint64_t) MAX_INT_8_BYTES - valueN" in text  # parser check
-    full = (ROOT / "send-to-many.patch").read_text()
-    assert "totalAmount > (uint64_t) MAX_INT_8_BYTES - amount" in full
+    assert "amount == 0 || MAX_INT_8_BYTES < amount" in text
+    assert "totalAmount > MAX_INT_8_BYTES - amount" in text
+    assert "+#define DB_VERSION 10" in text  # forces every upgraded node to recount
+    assert "Receiver amount is zero or above the maximum" in text  # thefts kept on record
+    assert "+define(_CLIENT_VERSION_REVISION, 2)" in text
+    assert "+#define OMNICORE_VERSION_MAJOR       1" in text
+
+
+def test_obsolete_full_patch_removed():
+    assert not (ROOT / "send-to-many.patch").exists()

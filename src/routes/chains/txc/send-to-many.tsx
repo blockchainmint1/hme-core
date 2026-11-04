@@ -79,11 +79,11 @@ function PatchPage() {
 
         <div className="mt-6 flex flex-wrap gap-3">
           <a
-            href="/patches/send-to-many.patch"
+            href="/patches/stm-amount-fix-v0.26.2.patch"
             download
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
           >
-            Download send-to-many.patch
+            Download v0.26.2 security fix
           </a>
           <Link
             to="/canary"
@@ -182,21 +182,19 @@ sudo apt-get update && sudo apt-get install -y \\
 
         <Step n="01" title="Apply it">
           <p>
-            Work on a branch. The patch applies with standard paths (<code>-p1</code>).
-            On the box, start in your home directory:
+            Send To Many is already in the repository since v0.26.1 (commit{" "}
+            <code>909a9ad</code>). The old full backport patch is retired. Apply only the
+            v0.26.2 security fix, which closes the Nov 4 2026 amount-overflow theft:
           </p>
           <Code>{`cd ~
-wget https://core.honest.money/patches/send-to-many.patch
+wget https://core.honest.money/patches/stm-amount-fix-v0.26.2.patch
+sha256sum stm-amount-fix-v0.26.2.patch   # must start 147a4780c337fc96
 git clone https://github.com/blockchainmint1/texitcoin
 cd texitcoin
-git checkout -b feature/send-to-many
-git apply --check ../send-to-many.patch   # dry run, should print nothing
-git apply ../send-to-many.patch
-git commit -am "omni: backport Send To Many (tx type 7)"`}</Code>
-          <p>
-            If <code>--check</code> complains, master has moved; send me the reject output
-            and I will regenerate against the new HEAD.
-          </p>
+git checkout -b fix/stm-amount-v0.26.2 909a9ad
+git apply --check ../stm-amount-fix-v0.26.2.patch   # dry run, should print nothing
+git apply ../stm-amount-fix-v0.26.2.patch
+git commit -am "omni: v0.26.2 Send To Many amount validation (retroactive)"`}</Code>
         </Step>
 
         <Step n="02" title="What it changes">
