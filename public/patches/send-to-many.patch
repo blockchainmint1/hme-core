@@ -235,7 +235,7 @@ diff --git a/src/omnicore/tx.cpp b/src/omnicore/tx.cpp
          case MSC_TYPE_SEND_NONFUNGIBLE:
              return logicMath_SendNonFungible();
  
-@@ -1170,6 +1240,95 @@
+@@ -1170,6 +1240,104 @@
  }
  
  /** Tx 4 */
