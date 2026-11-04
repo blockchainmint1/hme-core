@@ -20,7 +20,7 @@ export const Route = createFileRoute("/chains/txc/")({
   component: CodePage,
 });
 
-type ReleaseState = "current" | "next" | "past";
+type ReleaseState = "current" | "next" | "past" | "audit";
 
 type Release = {
   tag: string;
@@ -33,6 +33,22 @@ type Release = {
 };
 
 const RELEASES: Release[] = [
+  {
+    tag: "v0.26.2",
+    date: "4 November 2026 · preparation, not a release date",
+    state: "audit",
+    headline: "Emergency Omni security fix — retroactive token-state recount",
+    plain: "The Send To Many amount-overflow bug allowed unsigned amounts to become signed debits against recipients without their authorization. Three wallets lost a combined 84,377.826565 TSD. This was theft of existing tokens, not new issuance: total supply was conserved. The audited replacement patch is adopted, but final approval is pending and no new binary or live recount has been verified.",
+    changes: [
+      "Reject zero or out-of-range amounts and checked-total overflow in both parsing and validation, before signed balance updates",
+      "Retroactive correction from Send To Many activation at block 364,100; no new activation-height wait",
+      "Core 0.26.2, Omni 1.0.0 and token database version 10; a forced recount invalidates theft instructions while TXC transactions remain on-chain",
+      "Auditor's second patch registers the C++ amount regression suite; the 35 incompatible legacy Omni tests remain excluded",
+      "11 local Python checks pass; actual C++ compilation and two-node mainnet recount evidence are still required",
+      "Expected result: restore the three victims' TSD and invalidate unsupported downstream token movements; the 53,000 USDC bridge payout is not recovered by this fix",
+    ],
+    who: "Every Omni-validating node, including explorer, wallet and bridge nodes, must upgrade and recount after approval. Public non-mining builds target Ubuntu 22.04 and 24.04; the pool requires a separate private mining build. Keep the bridge paused.",
+  },
   {
     tag: "v0.26.1",
     date: "5 October 2026",
@@ -116,9 +132,11 @@ const STATE_LABEL: Record<ReleaseState, string> = {
   current: "running now",
   next: "next release",
   past: "superseded",
+  audit: "awaiting audit sign-off",
 };
 
 function badgeClass(state: ReleaseState) {
+  if (state === "audit") return "border-destructive/50 text-destructive";
   if (state === "current") return "border-up/50 text-up";
   if (state === "next") return "border-primary/50 text-primary";
   return "border-border text-muted-foreground";
@@ -199,23 +217,22 @@ function CodePage() {
           <p className="mt-5 font-display text-4xl text-foreground">v0.26.1</p>
           <p className="mt-2 text-lg text-foreground">Bulk payments + smoother difficulty</p>
           <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Both new rules switch on together at <strong className="text-foreground">block 364,100</strong>{" "}
-            (expected around 6 October 2026, 16:30 UTC). Every node must run v0.26.1 before
-            then. Builds for Ubuntu 22.04 and 24.04.
+            Both rules activated at <strong className="text-foreground">block 364,100</strong>.
+            This remains the last shipped release, but its Send To Many amount checks are
+            vulnerable. The emergency v0.26.2 fix takes priority over feature development.
           </p>
         </div>
         <div className="border-t border-border py-8 md:border-t-0 md:pl-10">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-primary/50 px-2.5 py-1 text-mono-label text-primary">on deck</span>
-            <span className="text-mono-label text-muted-foreground">activation not scheduled</span>
+            <span className="rounded-full border border-destructive/50 px-2.5 py-1 text-mono-label text-destructive">emergency · awaiting approval</span>
+            <span className="text-mono-label text-muted-foreground">4 November 2026</span>
           </div>
-          <p className="mt-5 font-display text-4xl text-foreground">v0.27.0</p>
-          <p className="mt-2 text-lg text-foreground">Bigger Send To Many + rolling checkpoint</p>
+          <p className="mt-5 font-display text-4xl text-foreground">v0.26.2</p>
+          <p className="mt-2 text-lg text-foreground">Close the token theft bug and recount</p>
           <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Larger Omni payloads so wallets can pay more than 7 receivers in one send; a rolling
-            checkpoint that refuses any reorg deeper than 2,000 blocks (about 4–5 days), so running
-            nodes stay protected between releases; plus reproducible builds with published hashes.
-            Still in planning; no block chosen.
+            Both auditor patches are adopted. Approval requires the compiled regression test
+            and matching recount evidence from node-omni and a second node. No activation
+            block is needed; no new build is verified live yet. The bridge stays paused.
           </p>
         </div>
       </section>
@@ -288,7 +305,7 @@ function CodePage() {
 
       <section className="mt-20">
         <h2 className="font-display text-3xl text-foreground">Release history</h2>
-        <p className="mt-2 text-sm text-muted-foreground">The current release first, followed by the path that produced it.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Emergency preparation first, then the last shipped release and earlier history. Status checked 4 November 2026.</p>
         <div className="mt-8 space-y-4">
           {RELEASES.map((release) => (
             <article key={release.tag} className="rounded-md border border-border bg-card/40 p-6">
@@ -312,6 +329,7 @@ function CodePage() {
               <p className="mt-5 border-t border-border pt-4 text-xs leading-6 text-muted-foreground">
                 <span className="text-mono-label text-brass">Who must upgrade — </span>{release.who}
               </p>
+              {release.tag === "v0.26.2" && <EmergencyReleaseEvidence />}
             </article>
           ))}
         </div>
@@ -320,7 +338,7 @@ function CodePage() {
       <section className="mt-20 border-t border-border pt-10">
         <h2 className="font-display text-2xl text-foreground">Release numbering</h2>
         <div className="mt-5 grid gap-6 text-sm leading-7 text-muted-foreground md:grid-cols-3">
-          <p><strong className="text-foreground">Patch: 0.25.1 → 0.25.2</strong><br />Fixes and polish. Safe to install without a coordinated activation.</p>
+          <p><strong className="text-foreground">Patch: 0.25.1 → 0.25.2</strong><br />Usually fixes and polish. v0.26.2 is a consensus-critical exception: token rules change retroactively and all Omni nodes must recount.</p>
           <p><strong className="text-foreground">Minor: 0.25 → 0.26</strong><br />Network rules change. Everyone upgrades before an announced activation block.</p>
           <p><strong className="text-foreground">Major: 0 → 1</strong><br />The network is considered stable, open, and ready for its long-term contract.</p>
         </div>
@@ -359,5 +377,58 @@ function CodePage() {
         </p>
       </section>
     </main>
+  );
+}
+
+function EmergencyReleaseEvidence() {
+  return (
+    <div className="mt-6 space-y-6 border-t border-border pt-6">
+      <div>
+        <h4 className="font-display text-lg text-foreground">Incident and correction</h4>
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">
+          First theft: block 378,127 on 4 November 2026 at 21:15 UTC. The incident scan
+          covered 775 token transactions since activation, including 40 Send To Many:
+          three malicious payloads and 37 other multi-sends. The old rule checked only
+          a wrapped total of one unit, allowing individual amounts to reverse the direction
+          of balance transfers. The replacement rejects those amounts before changing balances.
+          Restored balances must be reconciled with legitimate later activity; no supply-drop
+          test can prove this fix because the theft conserved supply.
+        </p>
+      </div>
+      <div>
+        <h4 className="font-display text-lg text-foreground">Canonical audit files</h4>
+        <ul className="mt-3 space-y-3 text-sm text-muted-foreground">
+          <li><a className="text-brass underline underline-offset-4" href="/patches/stm-amount-fix-v0.26.2.patch" download>Auditor consensus patch</a><code className="mt-1 block break-all text-xs">SHA-256: 147a4780c337fc96a43799adf1a018a26f9a48e6f8dd27a94b2e1c48fa808760</code></li>
+          <li><a className="text-brass underline underline-offset-4" href="/patches/txc-wire-stm-test.patch" download>Auditor regression-test wiring patch</a><code className="mt-1 block break-all text-xs">SHA-256: e8f3c15edcbd26aee6a45b3188c9865611f16dc94de0e7138c79e462976c4474</code></li>
+          <li><a className="text-brass underline underline-offset-4" href="/install/txc-stm-fix-upgrade.sh" download>Prepared upgrade and recount script</a> — requires a real release archive and its published checksum; not an approval certificate.</li>
+          <li><a className="text-brass underline underline-offset-4" href="/patches/tests/test_stm_amount_fix.py" download>Local amount regression checks</a>{" · "}<a className="text-brass underline underline-offset-4" href="/patches/tests/test_stm_recount_readiness.py" download>Local sync-readiness checks</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 className="font-display text-lg text-foreground">Evidence still required for sign-off</h4>
+        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
+          <li>Compile and run the C++ suite in a separate tests-enabled build; release builds disable tests.</li>
+          <li>On node-omni and one other node after initialblockdownload=false: Core 0.26.2, Omni 1.0.0, three thefts invalid with the exact new reason, all 37 other scanned multi-sends still valid, and all three victims restored.</li>
+          <li>Attacker balance at most 41.74532 TSD; record the 30,000 TSD revoke's validity and reconcile affected collections.</li>
+          <li>Identical token consensus hashes at identical block heights and best-block hashes. Capture the height and tip alongside each hash; different tips cannot be compared.</li>
+        </ul>
+        <Code>{`./autogen.sh && ./configure --without-gui --with-incompatible-bdb
+make -C src test/test_texitcoin
+src/test/test_texitcoin -t omnicore_sendtomany_amount_tests`}</Code>
+        <p className="mt-2 text-xs leading-6 text-muted-foreground">Auditor-provided commands for an isolated source build; not yet compiled or run here.</p>
+      </div>
+      <div>
+        <h4 className="font-display text-lg text-foreground">Release and rollout order</h4>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
+          <li>Review exactly the two checksum-pinned patches through the protected GitHub process. The commit must identify the consensus change and forced recount; tag v0.26.2 on the merge commit.</li>
+          <li>Build clean Ubuntu 22.04 and 24.04 archives without EXTRA_PATCH or a dirty version stamp. Publish SHA-256 checksums beside public non-mining downloads; never publish private mining binaries.</li>
+          <li>Collect the two-node recount evidence and obtain final auditor approval before fleet rollout. Preserve wallets, settings and evidence; do not restart pool stratum as part of the daemon upgrade.</li>
+          <li>Upgrade and recount all remaining nodes, then rebuild the token explorer index and resync the bridge history service.</li>
+          <li>Reconcile bridge history keyed on block 378127. Keep TX-A76706CA on fraud hold until the corrected inbox and records are reconciled.</li>
+          <li>Verify the bridge's successful-receipt and Transfer-log checks, unlinked-redemption delays and limits, and updated-node version and consensus gate before resuming. These are separate bridge-project changes.</li>
+        </ol>
+        <p className="mt-3 text-sm leading-7 text-destructive">Keep the bridge paused. Do not enable issuer freezing. An unknown old node may retain the wrong token balances; our services must not trust its accounting. Normal TXC block history is not rewritten.</p>
+      </div>
+    </div>
   );
 }
