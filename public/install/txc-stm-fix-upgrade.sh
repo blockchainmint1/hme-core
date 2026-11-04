@@ -51,9 +51,6 @@ unzip -q "$WORK/rel.zip" -d "$WORK/x"
 NEW="$WORK/x/archive/artifacts/usr/local/bin"
 [[ -x "$NEW/texitcoind" && -x "$NEW/texitcoin-cli" ]] || die "zip layout wrong — nothing changed"
 "$NEW/texitcoind" -version | head -1 | grep -q "v0.26.2" || die "zip is not v0.26.2 — nothing changed"
-if "$DAEMON" -help 2>/dev/null | grep -q getblocktemplate && ! "$NEW/texitcoind" -help 2>/dev/null | grep -q getblocktemplate; then
-  :
-fi
 
 # --- Graceful stop, backup, swap ---------------------------------------------
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
@@ -95,5 +92,8 @@ BAL=$(rpc omni_getbalance "$ATTACKER" "$PROPERTY" | python3 -c 'import sys,json;
 SUPPLY=$(rpc omni_getproperty "$PROPERTY" | python3 -c 'import sys,json;print(json.load(sys.stdin)["totaltokens"])')
 say "attacker TSD balance: $BAL"
 say "TSD total supply:     $SUPPLY  (was 154022.59216700 with the fake tokens)"
-[[ "$BAL" == "0.00000000" ]] || die "attacker still holds TSD — send this output to the team"
+# Only real TSD the attacker ever got was a 41.74532 grant; all fake sends now fail.
+python3 -c "import sys; sys.exit(0 if float('$BAL') <= 41.74532 and float('$SUPPLY') < 154022 else 1)" \
+  || die "fake TSD still present — send this output to the team"
+say "expected supply after cleanup: about 69644.77"
 say "DONE — v0.26.2 running, fake TSD removed on this node. Rollback copies: $BACKUP"
