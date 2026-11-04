@@ -132,7 +132,7 @@ const STATE_LABEL: Record<ReleaseState, string> = {
   current: "running now",
   next: "next release",
   past: "superseded",
-  audit: "awaiting audit sign-off",
+  audit: "execution approved · sign-off pending",
 };
 
 function badgeClass(state: ReleaseState) {
@@ -230,7 +230,7 @@ function CodePage() {
           <p className="mt-5 font-display text-4xl text-foreground">v0.26.2</p>
           <p className="mt-2 text-lg text-foreground">Close the token theft bug and recount</p>
           <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Both auditor patches are adopted. Approval requires the compiled regression test
+            Both auditor patches are adopted and the auditor approved execution of the test sequence. Final approval requires the compiled regression test
             and matching recount evidence from node-omni and a second node. No activation
             block is needed; no new build is verified live yet. The bridge stays paused.
           </p>
@@ -305,7 +305,7 @@ function CodePage() {
 
       <section className="mt-20">
         <h2 className="font-display text-3xl text-foreground">Release history</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Emergency preparation first, then the last shipped release and earlier history. Status checked 4 November 2026.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Auditor-approved test preparation first, then the last shipped release and earlier history. Status checked 4 November 2026.</p>
         <div className="mt-8 space-y-4">
           {RELEASES.map((release) => (
             <article key={release.tag} className="rounded-md border border-border bg-card/40 p-6">
@@ -406,10 +406,10 @@ function EmergencyReleaseEvidence() {
       </div>
       <div>
         <h4 className="font-display text-lg text-foreground">Evidence still required for sign-off</h4>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
+        <ul className="mt-3 list-disc space-y-2 break-words pl-5 text-sm leading-7 text-muted-foreground">
           <li>Compile and run the C++ suite in a separate tests-enabled build; release builds disable tests.</li>
           <li>On node-omni and one other node after initialblockdownload=false: Core 0.26.2, Omni 1.0.0, three thefts invalid with the exact new reason, all 37 other scanned multi-sends still valid, and all three victims restored.</li>
-          <li>Attacker balance at most 41.74532 TSD; record the 30,000 TSD revoke's validity and reconcile affected collections.</li>
+          <li>Attacker balance at most 41.74532 TSD; record the 30,000 TSD revoke's validity and reconcile affected collections. Revoke txid: f67ea9c05acb33cfcb7ddabe7606ceda8e277bd1a83d37fda838c2c9088116a2.</li>
           <li>Identical token consensus hashes at identical block heights and best-block hashes. Capture the height and tip alongside each hash; different tips cannot be compared.</li>
         </ul>
         <Code>{`./autogen.sh && ./configure --without-gui --with-incompatible-bdb
