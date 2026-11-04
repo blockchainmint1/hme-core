@@ -113,7 +113,6 @@ bal() { rpc omni_getbalance "$1" "$PROPERTY" | python3 -c 'import sys,json;print
 BAL=$(bal "$ATTACKER")
 say "attacker TSD balance: $BAL (should be 41.74532 or less)"
 # The three drained wallets must have their balances back (exact pre-theft amounts).
-FAIL=0
 for pair in TcShsWtgfq7RYcHVnZDAUDYRgFTfdVVkxi:14920 TgtuZR7BJ8wBj6KfDYCVJWghY2H3sdFhE5:15909.67 ToKe3KyyqpH7uQiEuGvJp2Mj9iBRDTTCuP:53548.156565; do
   a=${pair%%:*}; want=${pair##*:}; got=$(bal "$a")
   say "victim $a: $got (needs at least $want)"
