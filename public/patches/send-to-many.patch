@@ -155,7 +155,7 @@ diff --git a/src/omnicore/tx.cpp b/src/omnicore/tx.cpp
          case MSC_TYPE_SEND_NONFUNGIBLE:
              return interpret_SendNonFungible();
  
-@@ -280,6 +284,69 @@
+@@ -280,6 +284,72 @@
      return true;
  }
  
@@ -184,6 +184,9 @@ diff --git a/src/omnicore/tx.cpp b/src/omnicore/tx.cpp
 +        uint64_t valueN = 0;
 +        memcpy(&valueN, &pkt[pos + 1], 8);
 +        SwapByteOrder64(valueN);
++        // SECURITY (v0.26.2): per-receiver range and checked accumulation.
++        if (valueN == 0 || valueN > (uint64_t) MAX_INT_8_BYTES) return false;
++        if (nValue > (uint64_t) MAX_INT_8_BYTES - valueN) return false;
 +        outputValuesForSTM.push_back(std::make_tuple(outputN, valueN));
 +        nValue += valueN;
 +        pos = pos + 9;

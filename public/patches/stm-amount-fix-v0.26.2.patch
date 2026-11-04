@@ -1,14 +1,22 @@
 --- a/src/omnicore/tx.cpp
 +++ b/src/omnicore/tx.cpp
-@@ -1299,6 +1299,17 @@
+@@ -309,6 +309,9 @@
+         uint64_t valueN = 0;
+         memcpy(&valueN, &pkt[pos + 1], 8);
+         SwapByteOrder64(valueN);
++        // SECURITY (v0.26.2): per-receiver range and checked accumulation.
++        if (valueN == 0 || valueN > (uint64_t) MAX_INT_8_BYTES) return false;
++        if (nValue > (uint64_t) MAX_INT_8_BYTES - valueN) return false;
+         outputValuesForSTM.push_back(std::make_tuple(outputN, valueN));
+         nValue += valueN;
+         pos = pos + 9;
+@@ -1299,6 +1302,15 @@
              return (PKT_ERROR_SEND_MANY -27);
          }
  
-+        // SECURITY (v0.26.2): each receiver amount must be positive and within
++        // SECURITY (v0.26.2): each receiver amount must be positive and in
 +        // range, and the running total must not wrap. Without this, a huge
-+        // ("negative") entry paired with a matching positive entry sums to a
-+        // tiny nValue and mints tokens. Applies from the first block, so a
-+        // -startclean reparse invalidates every exploit transaction.
++        // entry flips signs at the tally step and drains the receiver.
 +        if (amount == 0 || amount > (uint64_t) MAX_INT_8_BYTES ||
 +            totalAmount > (uint64_t) MAX_INT_8_BYTES - amount) {
 +            PrintToLog("%s(): rejected: receiver amount out of range or sum overflow at output %d\n", __func__, output);

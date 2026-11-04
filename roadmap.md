@@ -91,3 +91,4 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
 - [x] Run actual private block acceptance/rejection tests on node2 — Bobby's Nov 3 15:08 log confirms 151 blocks passed; payout boundary, wrong/split payout, invalid AuxPoW and wrong difficulty rejection verified; not installed or released
 - [ ] URGENT STM mint fix v0.26.2: code+tests+rollout built, sent to audit; next: merge PR, tag, build zips, test reparse, roll out (explorer/wallet/bridge nodes first)
+- [ ] Auditor findings: map 3 victim addresses; parser-side check; fix rollout verification (supply is conserved); scan all type-7 since 364100; bridge payout-verify receipt check; bridge controls before resume
