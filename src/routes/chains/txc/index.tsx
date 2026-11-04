@@ -353,14 +353,14 @@ function CodePage() {
           daemon so downtime is only the file swap.
         </p>
         <div className="mt-6 grid gap-5 md:grid-cols-2">
-          <div className="rounded-md border border-border bg-card/50 p-5">
+          <div className="min-w-0 rounded-md border border-border bg-card/50 p-5">
             <p className="text-mono-label text-brass">Ubuntu 22.04</p>
             <Code>{`sudo apt update && sudo apt install -y \\
     libboost-filesystem1.74.0 libboost-thread1.74.0 \\
     libevent-2.1-7 libevent-pthreads-2.1-7 libssl3 \\
     libzmq5 libfmt8 libsqlite3-0 libdb5.3++ libminiupnpc17`}</Code>
           </div>
-          <div className="rounded-md border border-border bg-card/50 p-5">
+          <div className="min-w-0 rounded-md border border-border bg-card/50 p-5">
             <p className="text-mono-label text-brass">Ubuntu 24.04</p>
             <Code>{`sudo apt update && sudo apt install -y \\
     libboost-filesystem1.83.0 libboost-thread1.83.0 \\
