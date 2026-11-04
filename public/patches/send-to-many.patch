@@ -155,7 +155,7 @@ diff --git a/src/omnicore/tx.cpp b/src/omnicore/tx.cpp
          case MSC_TYPE_SEND_NONFUNGIBLE:
              return interpret_SendNonFungible();
  
-@@ -280,6 +284,69 @@
+@@ -280,6 +284,72 @@
      return true;
  }
  

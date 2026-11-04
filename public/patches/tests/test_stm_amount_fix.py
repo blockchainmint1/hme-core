@@ -1,4 +1,5 @@
-"""Send To Many amount validation: the three real Nov 4 2026 exploit payloads
+"""Send To Many amount validation (the Nov 4 2026 theft: a huge first amount flips
+signs at the tally step, draining receiver 0 into the sender). The three real payloads
 must be rejected, honest multi-sends must still pass, and the shipped patch
 must contain the per-receiver range + overflow check."""
 from pathlib import Path
@@ -47,7 +48,7 @@ def test_fixed_code_rejects_the_real_exploits():
         assert not fixed_rule(*parse(p), balance=10**18)
 
 
-def test_fake_tsd_total_is_84377_826565():
+def test_stolen_tsd_total_is_84377_826565():
     fake = sum(2**64 - parse(p)[1][0][1] for p in EXPLOITS)
     assert fake == 8437782656500
 
@@ -65,5 +66,6 @@ def test_patch_contains_check():
     text = (ROOT / "stm-amount-fix-v0.26.2.patch").read_text()
     assert "totalAmount > (uint64_t) MAX_INT_8_BYTES - amount" in text
     assert "amount == 0 ||" in text
+    assert "nValue > (uint64_t) MAX_INT_8_BYTES - valueN" in text  # parser check
     full = (ROOT / "send-to-many.patch").read_text()
     assert "totalAmount > (uint64_t) MAX_INT_8_BYTES - amount" in full
