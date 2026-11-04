@@ -1,0 +1,20 @@
+--- a/src/omnicore/tx.cpp
++++ b/src/omnicore/tx.cpp
+@@ -1299,6 +1299,17 @@
+             return (PKT_ERROR_SEND_MANY -27);
+         }
+ 
++        // SECURITY (v0.26.2): each receiver amount must be positive and within
++        // range, and the running total must not wrap. Without this, a huge
++        // ("negative") entry paired with a matching positive entry sums to a
++        // tiny nValue and mints tokens. Applies from the first block, so a
++        // -startclean reparse invalidates every exploit transaction.
++        if (amount == 0 || amount > (uint64_t) MAX_INT_8_BYTES ||
++            totalAmount > (uint64_t) MAX_INT_8_BYTES - amount) {
++            PrintToLog("%s(): rejected: receiver amount out of range or sum overflow at output %d\n", __func__, output);
++            return (PKT_ERROR_SEND_MANY -30);
++        }
++
+         totalAmount += amount;
+         validReceivers += 1;
+     }

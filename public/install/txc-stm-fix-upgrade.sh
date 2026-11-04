@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# TXC v0.26.2 emergency upgrade — Send To Many negative-amount fix.
+# Swaps texitcoind/texitcoin-cli in place on a running node, then restarts it
+# ONCE with -startclean so the Omni layer recounts every token balance under the
+# fixed rules. That reparse is what erases the fake TSD minted on Nov 4, 2026.
+#
+# Usage (as root or with sudo):
+#   ZIP_URL=<release zip url> ZIP_SHA256=<sha256> bash txc-stm-fix-upgrade.sh
+# Safe to re-run. Never touches wallets, config, stratum, or other daemons.
+set -euo pipefail
+
+ATTACKER="TedE9NgHHydQf9iLZb6H9XXNHEwkSLxDwe"
+PROPERTY=39
+EXPLOIT_TXS=(
+  db3e67d11f7f6aadbd9f99ee235e8cb9673895434892d343b04bf86925dde581
+  fe594d56041263917bee4c3d46ffc4a77b13dde07f57e603b6715fbe625379a6
+  da468ac9889c911dbc169f4a5dfcb2dfca85e9ec441f2439562f3770046e4dff
+)
+
+say()  { printf "\033[1;36m[stm-fix]\033[0m %s\n" "$*"; }
+die()  { printf "\033[1;31m[stm-fix] STOP:\033[0m %s\n" "$*"; exit 1; }
+
+[[ -n "${ZIP_URL:-}" && -n "${ZIP_SHA256:-}" ]] || die "set ZIP_URL and ZIP_SHA256"
+SUDO=""; [[ $EUID -ne 0 ]] && SUDO="sudo"
+
+# --- Find the live daemon, its user and its arguments -----------------------
+PID=$(pgrep -xo texitcoind || true)
+[[ -n "$PID" ]] || die "texitcoind is not running here"
+DAEMON=$(readlink -f /proc/$PID/exe)
+RUN_USER=$(ps -o user= -p "$PID" | tr -d ' ')
+mapfile -d '' ARGS < /proc/$PID/cmdline
+CLI_ARGS=()
+for a in "${ARGS[@]:1}"; do
+  case "$a" in -datadir=*|-conf=*|-testnet|-regtest) CLI_ARGS+=("$a");; esac
+done
+BIN_DIR=$(dirname "$DAEMON")
+CLI="$BIN_DIR/texitcoin-cli"; [[ -x "$CLI" ]] || CLI=$(command -v texitcoin-cli || true)
+[[ -x "$CLI" ]] || die "texitcoin-cli not found next to $DAEMON"
+UNIT=$(systemctl list-units --type=service --state=running --no-legend 2>/dev/null \
+  | awk '{print $1}' | while read -r u; do
+      [[ "$(systemctl show -p MainPID --value "$u")" == "$PID" ]] && echo "$u"; done | head -1)
+rpc() { $SUDO -H -u "$RUN_USER" "$CLI" "${CLI_ARGS[@]}" "$@"; }
+say "daemon $DAEMON (pid $PID, user $RUN_USER, service ${UNIT:-none})"
+say "current: $("$DAEMON" -version | head -1)"
+
+# --- Download + verify before touching anything -----------------------------
+WORK=$(mktemp -d /tmp/stm-fix.XXXX)
+curl -fsSL "$ZIP_URL" -o "$WORK/rel.zip"
+echo "$ZIP_SHA256  $WORK/rel.zip" | sha256sum -c - || die "checksum mismatch — nothing changed"
+unzip -q "$WORK/rel.zip" -d "$WORK/x"
+NEW="$WORK/x/archive/artifacts/usr/local/bin"
+[[ -x "$NEW/texitcoind" && -x "$NEW/texitcoin-cli" ]] || die "zip layout wrong — nothing changed"
+"$NEW/texitcoind" -version | head -1 | grep -q "v0.26.2" || die "zip is not v0.26.2 — nothing changed"
+
+# --- Graceful stop, backup, swap ---------------------------------------------
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+BACKUP="$BIN_DIR/rollback-$STAMP"
+$SUDO mkdir -p "$BACKUP"
+$SUDO cp -a "$DAEMON" "$CLI" "$BACKUP/"
+say "backup saved in $BACKUP"
+say "stopping gracefully"
+rpc stop || true
+for _ in $(seq 1 180); do kill -0 "$PID" 2>/dev/null || break; sleep 2; done
+kill -0 "$PID" 2>/dev/null && die "daemon did not stop in 6 minutes — not swapping (still old version)"
+$SUDO install -m 0755 "$NEW/texitcoind" "$DAEMON"
+$SUDO install -m 0755 "$NEW/texitcoin-cli" "$CLI"
+
+# --- Restart once with -startclean (Omni recount) ---------------------------
+if [[ -n "$UNIT" ]]; then
+  DROPIN="/etc/systemd/system/$UNIT.d/zz-stm-startclean.conf"
+  ORIG_EXEC=$(systemctl show -p ExecStart --value "$UNIT" | sed -n 's/.*argv\[\]=\([^;]*\);.*/\1/p')
+  [[ -n "$ORIG_EXEC" ]] || die "could not read ExecStart for $UNIT; start manually with -startclean"
+  $SUDO mkdir -p "$(dirname "$DROPIN")"
+  printf '[Service]\nExecStart=\nExecStart=%s -startclean\n' "$ORIG_EXEC" | $SUDO tee "$DROPIN" >/dev/null
+  $SUDO systemctl daemon-reload
+  $SUDO systemctl start "$UNIT"
+  sleep 20
+  $SUDO rm -f "$DROPIN"; $SUDO systemctl daemon-reload   # next restart is normal
+else
+  $SUDO -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" -startclean >/dev/null 2>&1 &
+fi
+say "restarted with -startclean; waiting for the Omni recount (can take a while)"
+
+for _ in $(seq 1 360); do
+  rpc omni_getinfo >/dev/null 2>&1 && break; sleep 10
+done
+rpc omni_getinfo >/dev/null 2>&1 || die "RPC not back after 60 min — check: tail -n 100 the debug.log"
+
+# --- Verify the fix took ----------------------------------------------------
+say "version: $(rpc -getinfo 2>/dev/null | grep -i version | head -1 || true)"
+BAL=$(rpc omni_getbalance "$ATTACKER" "$PROPERTY" | python3 -c 'import sys,json;print(json.load(sys.stdin)["balance"])')
+SUPPLY=$(rpc omni_getproperty "$PROPERTY" | python3 -c 'import sys,json;print(json.load(sys.stdin)["totaltokens"])')
+say "attacker TSD balance: $BAL"
+say "TSD total supply:     $SUPPLY  (was 154022.59216700 with the fake tokens)"
+# Only real TSD the attacker ever got was a 41.74532 grant; all fake sends now fail.
+python3 -c "import sys; sys.exit(0 if float('$BAL') <= 41.74532 and float('$SUPPLY') < 154022 else 1)" \
+  || die "fake TSD still present — send this output to the team"
+say "expected supply after cleanup: about 69644.77"
+say "DONE — v0.26.2 running, fake TSD removed on this node. Rollback copies: $BACKUP"
