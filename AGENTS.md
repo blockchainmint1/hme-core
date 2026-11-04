@@ -27,3 +27,4 @@
 - Chain-page live fleet tables reuse the monitor report query and latest-per-node selection; dated network surveys remain explicitly historical so snapshots cannot be mistaken for current health.
 - ISK yiimp swaps use the inspected service and private native archive, stop gracefully through RPC without forced killing, preserve all other process identities, and refuse old-version rollback across activation; this protects merged mining and consensus.
 - Omni consensus bug fixes that only remove invalid state ship without an activation height and require a one-time -startclean reparse, so exploit transactions are invalidated retroactively on every node.
+- TXC emergency recount evidence is judged only after sync; consensus comparisons require identical block heights and tip hashes, and node checks never substitute for the auditor's full two-node sign-off.

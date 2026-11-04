@@ -90,5 +90,10 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Prepare isolated, disconnect-proof node2 candidate build script with pinned downloads and consensus unit tests
 - [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
 - [x] Run actual private block acceptance/rejection tests on node2 — Bobby's Nov 3 15:08 log confirms 151 blocks passed; payout boundary, wrong/split payout, invalid AuxPoW and wrong difficulty rejection verified; not installed or released
-- [ ] URGENT STM mint fix v0.26.2: code+tests+rollout built, sent to audit; next: merge PR, tag, build zips, test reparse, roll out (explorer/wallet/bridge nodes first)
-- [ ] Auditor findings: map 3 victim addresses; parser-side check; fix rollout verification (supply is conserved); scan all type-7 since 364100; bridge payout-verify receipt check; bridge controls before resume
+## Emergency TXC v0.26.2 theft fix
+- [x] Adopt checksum-verified auditor consensus replacement and additive unit-test wiring patch; add synced-only balance checks and same-tip consensus evidence to the installer.
+- [ ] Submit exactly the two audited patches for protected GitHub review; tag v0.26.2 on the merge commit and build clean releases without EXTRA_PATCH — requires build-box execution and review.
+- [ ] Compile and run the actual C++ amount regression suite in a separate tests-enabled build — requires build-box execution; local Python checks are not C++ proof.
+- [ ] Collect recount evidence on node-omni and a second node: three thefts invalid with expected reason, 37 honest multi-sends valid, victims restored, attacker <=41.74532, 30,000 revoke validity, Core 0.26.2 / Omni 1.0.0, identical consensus at identical tip — requires running audited binaries on the boxes.
+- [ ] Obtain auditor sign-off from the two-node evidence, then upgrade all remaining nodes with verified public/private archives as appropriate.
+- [ ] Rebuild token explorer index and resync bridge history; reconcile from block 378127, implement bridge payout/limits/version/consensus gates, and retain TX-A76706CA fraud hold until corrected history clears it — bridge changes belong to the bridge project; no resume before verification.

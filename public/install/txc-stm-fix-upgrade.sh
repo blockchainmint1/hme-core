@@ -81,10 +81,14 @@ else
 fi
 say "restarted with -startclean; waiting for the Omni recount (can take a while)"
 
+recount_ready() {
+  rpc getblockchaininfo | python3 -c 'import sys,json; d=json.load(sys.stdin); sys.exit(0 if d.get("initialblockdownload") is False and d.get("blocks") == d.get("headers") and isinstance(d.get("blocks"), int) else 1)'
+}
 for _ in $(seq 1 360); do
-  rpc omni_getinfo >/dev/null 2>&1 && break; sleep 10
+  if recount_ready >/dev/null 2>&1 && rpc omni_getinfo >/dev/null 2>&1; then break; fi
+  sleep 10
 done
-rpc omni_getinfo >/dev/null 2>&1 || die "RPC not back after 60 min — check: tail -n 100 the debug.log"
+recount_ready && rpc omni_getinfo >/dev/null 2>&1 || die "node not synced and Omni-ready after 60 min — no balance verdict; inspect the node log"
 
 # --- Verify the fix took ----------------------------------------------------
 say "version: $(rpc -getinfo 2>/dev/null | grep -i version | head -1 || true)"
@@ -110,6 +114,16 @@ for tx in db3e67d11f7f6aadbd9f99ee235e8cb9673895434892d343b04bf86925dde581 \
   say "theft ${tx:0:8}: valid=$v"
   [[ "$v" == "False | Receiver amount is zero or above the maximum" ]] || FAIL=1
 done
-say "consensus hash (send to the team, must match the other nodes): $(rpc omni_getcurrentconsensushash | tr -d '\n ')"
+SNAPSHOT_OK=0
+for _ in $(seq 1 5); do
+  TIP_BEFORE=$(rpc getbestblockhash)
+  TIP_HEIGHT=$(rpc getblockcount)
+  CONSENSUS=$(rpc omni_getcurrentconsensushash | tr -d '\n ')
+  TIP_AFTER=$(rpc getbestblockhash)
+  if [[ "$TIP_BEFORE" == "$TIP_AFTER" ]]; then SNAPSHOT_OK=1; break; fi
+done
+[[ "$SNAPSHOT_OK" == 1 ]] || die "tip changed during evidence capture — retry the evidence checks"
+say "consensus evidence: getblockcount=$TIP_HEIGHT getbestblockhash=$TIP_AFTER consensus=$CONSENSUS"
+say "Compare ONLY with another synced node at this exact height AND block hash. A different tip is not a match or mismatch verdict."
 [[ "$FAIL" == "0" ]] || die "stolen TSD not restored — send this output to the team"
-say "DONE — v0.26.2 running, stolen TSD restored on this node. Rollback copies: $BACKUP"
+say "Node checks passed — not auditor sign-off. Still collect the 37 honest Send To Many verdicts, the 30,000 revoke verdict, and matching same-tip evidence from a second node. Keep the bridge paused. Rollback copies: $BACKUP"
