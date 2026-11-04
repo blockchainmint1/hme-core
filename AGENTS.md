@@ -26,3 +26,4 @@
 - Existing ISK API-host upgrades preserve live executable names, configuration and containers, verify a pinned public archive before a clean daemon-only swap, and retain rollback binaries; this avoids disrupting dependent API/indexer services.
 - Chain-page live fleet tables reuse the monitor report query and latest-per-node selection; dated network surveys remain explicitly historical so snapshots cannot be mistaken for current health.
 - ISK yiimp swaps use the inspected service and private native archive, stop gracefully through RPC without forced killing, preserve all other process identities, and refuse old-version rollback across activation; this protects merged mining and consensus.
+- Omni consensus bug fixes that only remove invalid state ship without an activation height and require a one-time -startclean reparse, so exploit transactions are invalidated retroactively on every node.
