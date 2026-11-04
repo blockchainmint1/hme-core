@@ -11,7 +11,7 @@
 set -euo pipefail
 
 REPO="blockchainmint1/texitcoin"
-RELEASE_TAG="v0.26.1"   # leave blank to build the newest tag in the repo
+RELEASE_TAG="${RELEASE_TAG:-v0.26.1}"   # override with RELEASE_TAG=v0.26.2; leave blank to build the newest tag in the repo
 SRC_DIR="${SRC_DIR:-$HOME/texitcoin-src}"
 OUT_DIR="${OUT_DIR:-$PWD}"
 # Auto-pick JOBS conservatively. The compile phase can parallelize, but the
@@ -313,6 +313,15 @@ log "Restoring tracked files touched by configure (keeps the version stamp clean
 git diff --name-only | while IFS= read -r _f; do log "  restoring $_f"; git checkout -- "$_f" || true; done
 git update-index -q --refresh >/dev/null 2>&1 || true
 rm -f src/obj/build.h
+
+# Optional pre-tag test build: apply a checksum-pinned patch AFTER the restore
+# step above (otherwise it would be reverted). Tagged releases never set this.
+if [[ -n "${EXTRA_PATCH:-}" ]]; then
+  [[ -n "${EXTRA_PATCH_SHA256:-}" ]] || { warn "EXTRA_PATCH needs EXTRA_PATCH_SHA256"; exit 1; }
+  echo "${EXTRA_PATCH_SHA256}  ${EXTRA_PATCH}" | sha256sum -c - || { warn "Patch checksum mismatch — refusing to build"; exit 1; }
+  git apply --check "$EXTRA_PATCH" && git apply "$EXTRA_PATCH"
+  log "Applied pinned patch $EXTRA_PATCH (test build only — version will show -dirty)"
+fi
 
 log "Compiling with -j$JOBS — this takes a while on small boxes"
 make -j"$JOBS"
