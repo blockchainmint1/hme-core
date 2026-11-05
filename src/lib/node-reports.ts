@@ -88,13 +88,6 @@ export const KNOWN_NODES: Record<
     ip: "52.72.210.251",
     hardcoded: true,
   },
-  "node3.texitcoin.org": {
-    label: "node3.texitcoin.org",
-    role: "Hardcoded seed (Helsinki)",
-    ip: "62.238.37.66",
-    hardcoded: true,
-    aliases: ["node3", "2a01:4f9:c015:abad::1"],
-  },
   "node-txc.honest.money": {
     label: "node-txc.honest.money",
     role: "Hardcoded seed / main RPC",
@@ -129,11 +122,11 @@ export const KNOWN_NODES: Record<
 
 /** Every identifier our advanced nodes answer as — used to keep them out of the public node lists. */
 const ADVANCED_NODE_IDS = new Set(
-  Object.values(KNOWN_NODES).flatMap((k) =>
+  [...Object.values(KNOWN_NODES).flatMap((k) =>
     [k.label, k.ip, ...(k.aliases ?? [])]
       .filter((v): v is string => typeof v === "string" && v.length > 0)
       .map((v) => v.toLowerCase()),
-  ),
+  ), "node3.texitcoin.org", "node3", "62.238.37.66", "2a01:4f9:c015:abad::1"],
 );
 
 /** True when a monitored target is one of our own machines (already shown under Advanced Nodes). */
