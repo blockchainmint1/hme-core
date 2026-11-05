@@ -18,6 +18,16 @@ afterEach(() => {
 });
 
 describe("node report enrollment", () => {
+  it("binds TXC node2 to the TXC asset and only its own secret", () => {
+    process.env["TXC_NODE2_REPORT_TOKEN"] = FIXTURE_TOKEN;
+    try {
+      expect(enrollmentTarget("ip-172-31-29-202")?.asset).toBe("TXC");
+      expect(enrollmentTarget("isk-node1-new")).toBeNull();
+    } finally {
+      delete process.env["TXC_NODE2_REPORT_TOKEN"];
+    }
+  });
+
   it("binds isk-node1-new to the ISK asset and its dedicated secret", () => {
     process.env[SECRET_ENV] = FIXTURE_TOKEN;
     const target = enrollmentTarget("isk-node1-new");
