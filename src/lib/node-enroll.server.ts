@@ -20,6 +20,7 @@ const NODE_REPORT_SECRET_ENV: Record<string, { env: string; asset: ReportAsset }
   "ip-172-31-29-202": { env: "TXC_NODE2_REPORT_TOKEN", asset: "TXC" },
   "ip-172-31-36-2": { env: "TXC_NODE1_REPORT_TOKEN", asset: "TXC" },
   "ip-172-31-33-148": { env: "TXC_NODE01_REPORT_TOKEN", asset: "TXC" },
+  "node-txc.honest.money": { env: "TXC_NODE_TXC_REPORT_TOKEN", asset: "TXC" },
 };
 
 export function tokenFingerprint(token: string): string {
