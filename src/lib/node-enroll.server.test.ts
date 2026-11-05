@@ -19,6 +19,7 @@ afterEach(() => {
 
 describe("node report enrollment", () => {
   it("binds TXC node1 to its own secret, not node2's", () => {
+    delete process.env["TXC_NODE1_REPORT_TOKEN"];
     process.env["TXC_NODE2_REPORT_TOKEN"] = FIXTURE_TOKEN;
     try {
       expect(enrollmentTarget("ip-172-31-36-2")).toBeNull();
