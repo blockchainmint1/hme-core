@@ -18,6 +18,18 @@ afterEach(() => {
 });
 
 describe("node report enrollment", () => {
+  it("binds TXC node1 to its own secret, not node2's", () => {
+    process.env["TXC_NODE2_REPORT_TOKEN"] = FIXTURE_TOKEN;
+    try {
+      expect(enrollmentTarget("ip-172-31-33-148")).toBeNull();
+      process.env["TXC_NODE1_REPORT_TOKEN"] = FIXTURE_TOKEN;
+      expect(enrollmentTarget("ip-172-31-33-148")?.asset).toBe("TXC");
+    } finally {
+      delete process.env["TXC_NODE1_REPORT_TOKEN"];
+      delete process.env["TXC_NODE2_REPORT_TOKEN"];
+    }
+  });
+
   it("binds TXC node2 to the TXC asset and only its own secret", () => {
     process.env["TXC_NODE2_REPORT_TOKEN"] = FIXTURE_TOKEN;
     try {
