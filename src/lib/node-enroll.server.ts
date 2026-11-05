@@ -19,6 +19,7 @@ const NODE_REPORT_SECRET_ENV: Record<string, { env: string; asset: ReportAsset }
   // TXC node2 keeps its pre-lockdown node_key so its report history continues.
   "ip-172-31-29-202": { env: "TXC_NODE2_REPORT_TOKEN", asset: "TXC" },
   "ip-172-31-36-2": { env: "TXC_NODE1_REPORT_TOKEN", asset: "TXC" },
+  "ip-172-31-33-148": { env: "TXC_NODE01_REPORT_TOKEN", asset: "TXC" },
 };
 
 export function tokenFingerprint(token: string): string {
