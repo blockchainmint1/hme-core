@@ -6,7 +6,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] node-mempool: close 50001 (plaintext wallet-server), keep 50002
 - [ ] Revoke the GitHub token pasted into chat
 - [ ] Clean stale node identities off the Monitor (old pre-upgrade names still listed)
-- [ ] node-omni: run a real node or mark build-box only (shows red)
+- [x] Remove node-omni build box from the active fleet and diagram at Bobby's request; preserve history and owned-node exclusion.
 - [ ] TXC Pool: add segwit rules to its swap-script canary; pool runs hand-started — move to a service
 - [ ] Delete temporary build droplets (keep one 22.04 + one 24.04 builder)
 - [ ] First real Send To Many on mainnet (with TXC Web Wallet / TXC Tokens)

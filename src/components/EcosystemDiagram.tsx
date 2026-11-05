@@ -44,7 +44,7 @@ export function EcosystemDiagram() {
       </Row>
       <Arrow label="blocks shared between our nodes" />
       <Row>
-        <Box title="TXC nodes" lines={["node1 / node2, node-txc (main RPC)", "Pionex node (locked to their IPs)", "node-mempool, node-omni (build box)"]} />
+        <Box title="TXC nodes" lines={["node1 / node2, node-txc (main RPC)", "Pionex node (locked to their IPs)", "node-mempool"]} />
         <Box title="ISK nodes" lines={["Mining node [3] (private)", "RPC node [1]", "Target: 2 on AWS + 1 on DigitalOcean"]} />
         <Box title="ZCU nodes" lines={["rpc.zerochill.com (AWS)", "node-zcu.honest.money (DO)", "Explorer node + boot node"]} />
       </Row>
