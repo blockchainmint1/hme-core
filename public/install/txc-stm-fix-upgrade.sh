@@ -40,7 +40,8 @@ CLI="$BIN_DIR/texitcoin-cli"; [[ -x "$CLI" ]] || CLI=$(command -v texitcoin-cli 
 UNIT=$(systemctl list-units --type=service --state=running --no-legend 2>/dev/null \
   | awk '{print $1}' | while read -r u; do
       if [[ "$(systemctl show -p MainPID --value "$u")" == "$PID" ]]; then echo "$u"; fi; done | head -1 || true)
-rpc() { $SUDO -H -u "$RUN_USER" "$CLI" "${CLI_ARGS[@]}" "$@"; }
+# Always switch to the daemon user; as root $SUDO is empty and "-H -u" alone is not a command.
+rpc() { sudo -H -u "$RUN_USER" "$CLI" "${CLI_ARGS[@]}" "$@"; }
 say "daemon $DAEMON (pid $PID, user $RUN_USER, service ${UNIT:-none})"
 say "current: $("$DAEMON" -version | head -1)"
 
