@@ -62,7 +62,7 @@ const RELEASES: Release[] = [
       "Public downloads for Ubuntu 22.04 and 24.04, with mining switched off; pools use a separate private build",
       "v0.26.0 was never shipped — a checkpoint typo made it unbuildable, fixed in v0.26.1",
     ],
-    who: "Every node, before block 364,100. Our fleet (node1, node2, node3, node-txc, node-mempool, Pionex) is already upgraded; the pool box upgrades last with its private mining build.",
+    who: "Every node, before block 364,100. Our fleet (node1, node2, node-txc, node-mempool, Pionex) is already upgraded; the pool box upgrades last with its private mining build.",
   },
   {
     tag: "v0.25.2",
