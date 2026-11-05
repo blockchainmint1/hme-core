@@ -77,7 +77,16 @@ $SUDO install -m 0755 "$NEW/texitcoind" "$DAEMON"
 $SUDO install -m 0755 "$NEW/texitcoin-cli" "$CLI"
 
 # --- Restart once with -startclean (Omni recount) ---------------------------
-if [[ -n "$UNIT" ]]; then
+# NO_STARTCLEAN=1 proves the in-place path: a normal restart must trigger the
+# recount by itself via the Omni DB version bump (auditor rollout condition 1).
+if [[ "${NO_STARTCLEAN:-0}" == "1" ]]; then
+  if [[ -n "$UNIT" ]]; then
+    $SUDO systemctl start "$UNIT"
+  else
+    $SUDO -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" >/dev/null 2>&1 &
+  fi
+  say "restarted normally (NO_STARTCLEAN=1); expect 'Loading persistent state: NONE (client version changed)' in debug.log"
+elif [[ -n "$UNIT" ]]; then
   DROPIN="/etc/systemd/system/$UNIT.d/zz-stm-startclean.conf"
   ORIG_EXEC=$(systemctl show -p ExecStart --value "$UNIT" | sed -n 's/.*argv\[\]=\([^;]*\);.*/\1/p')
   [[ -n "$ORIG_EXEC" ]] || die "could not read ExecStart for $UNIT; start manually with -startclean"
@@ -90,7 +99,7 @@ if [[ -n "$UNIT" ]]; then
 else
   $SUDO -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" -startclean >/dev/null 2>&1 &
 fi
-say "restarted with -startclean; waiting for the Omni recount (can take a while)"
+[[ "${NO_STARTCLEAN:-0}" == "1" ]] || say "restarted with -startclean; waiting for the Omni recount (can take a while)"
 fi
 
 recount_ready() {
