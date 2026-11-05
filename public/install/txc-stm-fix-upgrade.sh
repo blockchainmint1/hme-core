@@ -40,7 +40,8 @@ CLI="$BIN_DIR/texitcoin-cli"; [[ -x "$CLI" ]] || CLI=$(command -v texitcoin-cli 
 UNIT=$(systemctl list-units --type=service --state=running --no-legend 2>/dev/null \
   | awk '{print $1}' | while read -r u; do
       if [[ "$(systemctl show -p MainPID --value "$u")" == "$PID" ]]; then echo "$u"; fi; done | head -1 || true)
-rpc() { $SUDO -H -u "$RUN_USER" "$CLI" "${CLI_ARGS[@]}" "$@"; }
+# Always switch to the daemon user; as root $SUDO is empty and "-H -u" alone is not a command.
+rpc() { sudo -H -u "$RUN_USER" "$CLI" "${CLI_ARGS[@]}" "$@"; }
 say "daemon $DAEMON (pid $PID, user $RUN_USER, service ${UNIT:-none})"
 say "current: $("$DAEMON" -version | head -1)"
 
@@ -84,7 +85,7 @@ if [[ "${NO_STARTCLEAN:-0}" == "1" ]]; then
   if [[ -n "$UNIT" ]]; then
     $SUDO systemctl start "$UNIT"
   else
-    $SUDO -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" >/dev/null 2>&1 &
+    sudo -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" >/dev/null 2>&1 &
   fi
   say "restarted normally (NO_STARTCLEAN=1); expect 'Loading persistent state: NONE (client version changed)' in debug.log"
 elif [[ -n "$UNIT" ]]; then
@@ -98,7 +99,7 @@ elif [[ -n "$UNIT" ]]; then
   sleep 20
   $SUDO rm -f "$DROPIN"; $SUDO systemctl daemon-reload   # next restart is normal
 else
-  $SUDO -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" -startclean >/dev/null 2>&1 &
+  sudo -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" -startclean >/dev/null 2>&1 &
 fi
 [[ "${NO_STARTCLEAN:-0}" == "1" ]] || say "restarted with -startclean; waiting for the Omni recount (can take a while)"
 fi
