@@ -94,7 +94,9 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Remove retired TXC node3 from the active fleet list and diagram, retaining historical reports and owned-node exclusion.
 - [x] Upgrade TXC mempool daemon to v0.26.2 / Omni 1.0.0 — Bobby’s output confirms restored balances, all three thefts invalid and expected invalid revoke at block 378220; supporting containers not targeted.
 - [x] Enroll TXC mempool ip-172-31-31-107 — verified report Nov 5 02:06:59 UTC, Core 0.26.2 / Omni 1.0.0, synced at 378225, OK, zero warnings.
-- [ ] Upgrade TXC pool next — Bobby confirms private 22.04 build finished; inspect build evidence before transfer or swap, preserve stratum and other coins.
+- [x] Upgrade TXC pool daemon/CLI to private 22.04 v0.26.2 — Nov 5 03:05 synced at 378246, Omni 1.0.0; three thefts rejected and audited balances restored. Wallet and original binaries backed up; stratum/other coins unchanged.
+- [ ] Enroll TXC pool reporting — dedicated mapping and reporter-only installer prepared; needs saved key, publishing, installation and live report readback.
+- [ ] Verify yiimp accepted a post-upgrade TXC block and logout survival; remove protected relay artifact after verification.
 - [x] Record auditor approval to execute v3 (not sign-off); add repeat-run guard, configurable wait, named failures, exact revoke evidence and portable package tests.
 - [x] Document emergency v0.26.2 in /chains/txc release history with incident mechanism, canonical patch checksums, local-test limits, two-node approval requirements and bridge rollout gates.
 - [x] Adopt checksum-verified auditor consensus replacement and additive unit-test wiring patch; add synced-only balance checks and same-tip consensus evidence to the installer.
