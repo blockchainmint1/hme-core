@@ -50,3 +50,10 @@ def test_old_omni_does_not_skip_recount():
 
 def test_different_patch_version_does_not_skip_recount():
     assert not updated("TEXITcoin Core version v0.26.20", "1.0.0")
+
+
+def test_no_startclean_restart_omits_startclean():
+    source = SCRIPT.read_text()
+    branch = source.split('if [[ "${NO_STARTCLEAN:-0}" == "1" ]]; then', 1)[1].split("elif", 1)[0]
+    assert "-startclean" not in branch.replace("NO_STARTCLEAN", "")
+    assert 'systemctl start "$UNIT"' in branch
