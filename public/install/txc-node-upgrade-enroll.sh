@@ -9,6 +9,7 @@ BASE="https://core.honest.money"
 REL="https://github.com/blockchainmint1/texitcoin/releases/download/v0.26.2"
 [ "$(id -u)" -eq 0 ] || { echo "STOP: run with sudo."; exit 1; }
 [[ "${NODE_KEY:-}" =~ ^[a-z0-9][a-z0-9.-]{1,119}$ ]] || { echo "STOP: NODE_KEY missing."; exit 1; }
+[ "$NODE_KEY" = "$(hostname)" ] || { echo "STOP: this box is $(hostname), not $NODE_KEY. Nothing changed."; exit 1; }
 . /etc/os-release
 case "$VERSION_ID" in
   22.04) ZIP="txc-amd-ubuntu22-v0.26.2.zip"; SHA="5d46121e2b5464ab04cca52d9598e07bf2ed21da0aee192bf871b6f6efed7fc9" ;;
@@ -20,7 +21,7 @@ command -v jq >/dev/null || apt-get install -y jq >/dev/null
 command -v unzip >/dev/null || apt-get install -y unzip >/dev/null
 echo "== Step 1 of 2: upgrade (Ubuntu $VERSION_ID) =="
 curl -fsSL "$BASE/install/txc-stm-fix-upgrade.sh" -o /tmp/hme-txc-upgrade.sh
-ZIP_URL="$REL/$ZIP" ZIP_SHA256="$SHA" NO_STARTCLEAN=1 bash /tmp/hme-txc-upgrade.sh
+ZIP_URL="$REL/$ZIP" ZIP_SHA256="$SHA" NO_STARTCLEAN=1 bash /tmp/hme-txc-upgrade.sh || { echo "STOP: upgrade step failed (see above). Send this to the chat."; exit 1; }
 rm -f /tmp/hme-txc-upgrade.sh
 echo "== Step 2 of 2: phone-home enrollment =="
 read -rsp "Paste the reporting key for $NODE_KEY (hidden), then Enter: " TOKEN </dev/tty; echo
@@ -36,7 +37,7 @@ chown root:root /etc/hme-node-report.token; chmod 600 /etc/hme-node-report.token
 unset TOKEN BODY
 UNIT=$(systemctl list-units --type=service --state=running --no-legend | awk '{print $1}' | grep -m1 -i texitcoin || true)
 curl -fsSL "$BASE/install/node-agent.sh" -o /tmp/hme-node-agent.sh
-NODE_KEY="$NODE_KEY" NODE_NAME="${NODE_NAME:-$NODE_KEY}" ASSET=TXC ${UNIT:+NODE_SERVICE=$UNIT} \
+env NODE_KEY="$NODE_KEY" NODE_NAME="${NODE_NAME:-$NODE_KEY}" ASSET=TXC ${UNIT:+NODE_SERVICE=$UNIT} \
   bash /tmp/hme-node-agent.sh install
 rm -f /tmp/hme-node-agent.sh
 echo "UPGRADED AND REPORTING: $NODE_KEY"
