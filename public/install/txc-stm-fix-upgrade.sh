@@ -39,7 +39,7 @@ CLI="$BIN_DIR/texitcoin-cli"; [[ -x "$CLI" ]] || CLI=$(command -v texitcoin-cli 
 [[ -x "$CLI" ]] || die "texitcoin-cli not found next to $DAEMON"
 UNIT=$(systemctl list-units --type=service --state=running --no-legend 2>/dev/null \
   | awk '{print $1}' | while read -r u; do
-      [[ "$(systemctl show -p MainPID --value "$u")" == "$PID" ]] && echo "$u"; done | head -1)
+      if [[ "$(systemctl show -p MainPID --value "$u")" == "$PID" ]]; then echo "$u"; fi; done | head -1 || true)
 rpc() { $SUDO -H -u "$RUN_USER" "$CLI" "${CLI_ARGS[@]}" "$@"; }
 say "daemon $DAEMON (pid $PID, user $RUN_USER, service ${UNIT:-none})"
 say "current: $("$DAEMON" -version | head -1)"
@@ -70,7 +70,8 @@ $SUDO mkdir -p "$BACKUP"
 $SUDO cp -a "$DAEMON" "$CLI" "$BACKUP/"
 say "backup saved in $BACKUP"
 say "stopping gracefully"
-rpc stop || true
+# Use systemd when it owns the daemon so Restart= cannot relaunch the old binary.
+if [[ -n "$UNIT" ]]; then $SUDO systemctl stop "$UNIT" || true; else rpc stop || true; fi
 for _ in $(seq 1 180); do kill -0 "$PID" 2>/dev/null || break; sleep 2; done
 kill -0 "$PID" 2>/dev/null && die "daemon did not stop in 6 minutes — not swapping (still old version)"
 $SUDO install -m 0755 "$NEW/texitcoind" "$DAEMON"
