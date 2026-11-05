@@ -132,7 +132,7 @@ const STATE_LABEL: Record<ReleaseState, string> = {
   current: "running now",
   next: "next release",
   past: "superseded",
-  audit: "execution approved · sign-off pending",
+  audit: "auditor signed off · rollout pending",
 };
 
 function badgeClass(state: ReleaseState) {
@@ -405,27 +405,37 @@ function EmergencyReleaseEvidence() {
         </ul>
       </div>
       <div>
-        <h4 className="font-display text-lg text-foreground">Evidence still required for sign-off</h4>
-        <ul className="mt-3 list-disc space-y-2 break-words pl-5 text-sm leading-7 text-muted-foreground">
-          <li>Compile and run the C++ suite in a separate tests-enabled build; release builds disable tests.</li>
-          <li>On node-omni and one other node after initialblockdownload=false: Core 0.26.2, Omni 1.0.0, three thefts invalid with the exact new reason, all 37 other scanned multi-sends still valid, and all three victims restored.</li>
-          <li>Attacker balance at most 41.74532 TSD; record the 30,000 TSD revoke's validity and reconcile affected collections. Revoke txid: f67ea9c05acb33cfcb7ddabe7606ceda8e277bd1a83d37fda838c2c9088116a2.</li>
-          <li>Identical token consensus hashes at identical block heights and best-block hashes. Capture the height and tip alongside each hash; different tips cannot be compared.</li>
+        <h4 className="font-display text-lg text-foreground">Auditor sign-off · 5 November 2026</h4>
+        <p className="mt-2 text-sm leading-7 text-muted-foreground">
+          Two independent builds (Ubuntu 22.04 and 24.04) passed all 6 C++ regression tests (24 assertions),
+          recounted mainnet from scratch and agree on every value. Operators can confirm their own recount
+          against this reference point:
+        </p>
+        <dl className="mt-3 space-y-2 break-all text-xs text-muted-foreground">
+          <div><dt className="text-mono-label text-brass">Block height</dt><dd><code>378191</code></dd></div>
+          <div><dt className="text-mono-label text-brass">Block hash</dt><dd><code>04fd0e5063fe12274a60e300d40469a1a63737bb27bcec6e83c2df66893902ab</code></dd></div>
+          <div><dt className="text-mono-label text-brass">Omni consensus hash</dt><dd><code>7807fa49fac0cdda6b78b89bcee6e45988b7701915470bc6d43372b3629e0fa5</code></dd></div>
+        </dl>
+        <ul className="mt-4 list-disc space-y-2 break-words pl-5 text-sm leading-7 text-muted-foreground">
+          <li>Core 0.26.2, Omni 1.0.0 on both nodes.</li>
+          <li>Thefts invalid ("Receiver amount is zero or above the maximum"): blocks 378127, 378131, 378133.</li>
+          <li>Restored TSD: ToKe3KyyqpH7uQiEuGvJp2Mj9iBRDTTCuP 53,548.156565 · TgtuZR7BJ8wBj6KfDYCVJWghY2H3sdFhE5 15,909.67 · TcShsWtgfq7RYcHVnZDAUDYRgFTfdVVkxi 14,920.00.</li>
+          <li>Attacker TedE9NgHHydQf9iLZb6H9XXNHEwkSLxDwe: 41.74532 TSD (no stolen funds).</li>
+          <li>30,000 TSD revoke f67ea9c0…116a2 invalid ("Sender has insufficient balance"): the issuer never legitimately held those tokens. Not to be replaced.</li>
+          <li>TSD supply: 184,022.59216700 — exactly the legitimate tokens outstanding.</li>
         </ul>
-        <Code>{`./autogen.sh && ./configure --without-gui --with-incompatible-bdb
-make -C src test/test_texitcoin
-src/test/test_texitcoin -t omnicore_sendtomany_amount_tests`}</Code>
-        <p className="mt-2 text-xs leading-6 text-muted-foreground">Auditor-provided commands for an isolated source build; not yet compiled or run here.</p>
+        <p className="mt-3 text-xs leading-6 text-muted-foreground">Remaining rollout conditions: one existing node upgraded in place without -startclean must log "Loading persistent state: NONE (client version changed)" and match the reference hash before fleet rollout.</p>
       </div>
       <div>
         <h4 className="font-display text-lg text-foreground">Release and rollout order</h4>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
           <li>Review exactly the two checksum-pinned patches through the protected GitHub process. The commit must identify the consensus change and forced recount; tag v0.26.2 on the merge commit.</li>
           <li>Build clean Ubuntu 22.04 and 24.04 archives without EXTRA_PATCH or a dirty version stamp. Publish SHA-256 checksums beside public non-mining downloads; never publish private mining binaries.</li>
-          <li>Collect the two-node recount evidence and obtain final auditor approval before fleet rollout. Preserve wallets, settings and evidence; do not restart pool stratum as part of the daemon upgrade.</li>
+          <li>Done: two-node recount evidence collected and auditor approval received. Next, upgrade one existing node in place (no -startclean) and confirm the forced-recount log line and matching hash. Preserve wallets, settings and evidence; do not restart pool stratum as part of the daemon upgrade.</li>
           <li>Upgrade and recount all remaining nodes, then rebuild the token explorer index and resync the bridge history service.</li>
           <li>Reconcile bridge history keyed on block 378127. Keep TX-A76706CA on fraud hold until the corrected inbox and records are reconciled.</li>
           <li>Verify the bridge's successful-receipt and Transfer-log checks, unlinked-redemption delays and limits, and updated-node version and consensus gate before resuming. These are separate bridge-project changes.</li>
+          <li>Burn 53,000 TSD from the issuer-linked account as a recorded write-off to restore backing (supply becomes 131,022.59), then resume the bridge.</li>
         </ol>
         <p className="mt-3 text-sm leading-7 text-destructive">Keep the bridge paused. Do not enable issuer freezing. An unknown old node may retain the wrong token balances; our services must not trust its accounting. Normal TXC block history is not rewritten.</p>
       </div>
