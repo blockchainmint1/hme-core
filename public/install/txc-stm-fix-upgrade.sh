@@ -132,15 +132,23 @@ python3 -c "import sys; sys.exit(0 if float('$BAL') <= 41.74532 else 1)" || chec
 OMNIVER=$(rpc omni_getinfo | python3 -c 'import sys,json;print(json.load(sys.stdin).get("omnicoreversion",""))')
 say "omni layer version: $OMNIVER (needs 1.0.0)"
 [[ "$OMNIVER" == "1.0.0" ]] || check_failed "Omni version is $OMNIVER, expected 1.0.0"
+# omni_gettransaction needs a loaded wallet. Use a dedicated key-free, blank
+# wallet so no real wallet or key is ever opened or created for these checks.
+if ! rpc -rpcwallet=audit-readonly getwalletinfo >/dev/null 2>&1; then
+  rpc loadwallet audit-readonly >/dev/null 2>&1 || rpc createwallet audit-readonly true true >/dev/null \
+    || die "could not open key-free audit wallet; wallet support may be disabled — node upgraded, verify manually"
+fi
+say "key-free audit wallet ready (no private keys)"
+rpcw() { rpc -rpcwallet=audit-readonly "$@"; }
 for tx in db3e67d11f7f6aadbd9f99ee235e8cb9673895434892d343b04bf86925dde581 \
           fe594d56041263917bee4c3d46ffc4a77b13dde07f57e603b6715fbe625379a6 \
           da468ac9889c911dbc169f4a5dfcb2dfca85e9ec441f2439562f3770046e4dff; do
-  v=$(rpc omni_gettransaction "$tx" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("valid"),"|",d.get("invalidreason",""))')
+  v=$(rpcw omni_gettransaction "$tx" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("valid"),"|",d.get("invalidreason",""))')
   say "theft ${tx:0:8}: valid=$v"
   [[ "$v" == "False | Receiver amount is zero or above the maximum" ]] || check_failed "theft $tx has unexpected validity/reason: $v"
 done
 REVOKE="f67ea9c05acb33cfcb7ddabe7606ceda8e277bd1a83d37fda838c2c9088116a2"
-say "30,000 TSD revoke $REVOKE: $(rpc omni_gettransaction "$REVOKE" | tr -d '\n')"
+say "30,000 TSD revoke $REVOKE: $(rpcw omni_gettransaction "$REVOKE" | tr -d '\n')"
 SNAPSHOT_OK=0
 for _ in $(seq 1 5); do
   TIP_BEFORE=$(rpc getbestblockhash)
