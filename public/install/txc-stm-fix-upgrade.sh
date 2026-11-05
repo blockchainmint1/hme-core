@@ -85,7 +85,7 @@ if [[ "${NO_STARTCLEAN:-0}" == "1" ]]; then
   if [[ -n "$UNIT" ]]; then
     $SUDO systemctl start "$UNIT"
   else
-    $SUDO -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" >/dev/null 2>&1 &
+    sudo -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" >/dev/null 2>&1 &
   fi
   say "restarted normally (NO_STARTCLEAN=1); expect 'Loading persistent state: NONE (client version changed)' in debug.log"
 elif [[ -n "$UNIT" ]]; then
@@ -99,7 +99,7 @@ elif [[ -n "$UNIT" ]]; then
   sleep 20
   $SUDO rm -f "$DROPIN"; $SUDO systemctl daemon-reload   # next restart is normal
 else
-  $SUDO -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" -startclean >/dev/null 2>&1 &
+  sudo -H -u "$RUN_USER" nohup "$DAEMON" "${ARGS[@]:1}" -startclean >/dev/null 2>&1 &
 fi
 [[ "${NO_STARTCLEAN:-0}" == "1" ]] || say "restarted with -startclean; waiting for the Omni recount (can take a while)"
 fi
