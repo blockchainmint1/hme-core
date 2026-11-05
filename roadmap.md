@@ -91,6 +91,9 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
 - [x] Run actual private block acceptance/rejection tests on node2 — Bobby's Nov 3 15:08 log confirms 151 blocks passed; payout boundary, wrong/split payout, invalid AuxPoW and wrong difficulty rejection verified; not installed or released
 ## Emergency TXC v0.26.2 theft fix
+- [x] Upgrade TXC mempool daemon to v0.26.2 / Omni 1.0.0 — Bobby’s output confirms restored balances, all three thefts invalid and expected invalid revoke at block 378220; supporting containers not targeted.
+- [ ] Enroll TXC mempool ip-172-31-31-107 — dedicated secret saved; publish credential mapping, run installer, and verify first report.
+- [ ] Upgrade TXC pool next — Bobby confirms private 22.04 build finished; inspect build evidence before transfer or swap, preserve stratum and other coins.
 - [x] Record auditor approval to execute v3 (not sign-off); add repeat-run guard, configurable wait, named failures, exact revoke evidence and portable package tests.
 - [x] Document emergency v0.26.2 in /chains/txc release history with incident mechanism, canonical patch checksums, local-test limits, two-node approval requirements and bridge rollout gates.
 - [x] Adopt checksum-verified auditor consensus replacement and additive unit-test wiring patch; add synced-only balance checks and same-tip consensus evidence to the installer.

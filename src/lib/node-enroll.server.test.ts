@@ -18,6 +18,19 @@ afterEach(() => {
 });
 
 describe("node report enrollment", () => {
+  it("binds TXC mempool to its dedicated credential and no other node", () => {
+    const otherToken = "other-fixture-report-token-0123456789abcdef";
+    const env = { TXC_NODE1_REPORT_TOKEN: otherToken };
+    expect(enrollmentTarget("ip-172-31-31-107", env)).toBeNull();
+    const configured = { ...env, TXC_MEMPOOL_REPORT_TOKEN: FIXTURE_TOKEN };
+    const target = enrollmentTarget("ip-172-31-31-107", configured);
+    expect(target?.asset).toBe("TXC");
+    if (!target) throw new Error("Missing TXC mempool enrollment target");
+    expect(tokenMatches(FIXTURE_TOKEN, target.expected)).toBe(true);
+    expect(tokenMatches(otherToken, target.expected)).toBe(false);
+    expect(enrollmentTarget("ip-172-31-31-108", configured)).toBeNull();
+  });
+
   it("binds TXC node1 to its own secret, not node2's", () => {
     delete process.env["TXC_NODE1_REPORT_TOKEN"];
     process.env["TXC_NODE2_REPORT_TOKEN"] = FIXTURE_TOKEN;
