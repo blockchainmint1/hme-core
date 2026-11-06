@@ -42,9 +42,15 @@ fi
 
 echo "== Step 3 of 3: phone home =="
 umask 077
-if [ ! -s "$TOKEN_FILE" ]; then
-  tr -dc 'abcdefghijkmnpqrstuvwxyz23456789' </dev/urandom | head -c 32 > "$TOKEN_FILE"; echo >> "$TOKEN_FILE"
+OLD="$(tr -d '[:space:]' < "$TOKEN_FILE" 2>/dev/null || true)"
+if [ "${#OLD}" -lt 32 ]; then
+  NEW=""
+  while [ "${#NEW}" -lt 32 ]; do
+    NEW="$NEW$(head -c 64 /dev/urandom | tr -dc 'abcdefghijkmnpqrstuvwxyz23456789' || true)"
+  done
+  printf '%s\n' "${NEW:0:32}" > "$TOKEN_FILE"
 fi
+unset OLD NEW
 chown root:root "$TOKEN_FILE"; chmod 600 "$TOKEN_FILE"
 TOKEN="$(tr -d '[:space:]' < "$TOKEN_FILE")"
 try_enroll() {
