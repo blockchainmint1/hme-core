@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# TXC node3 (Hetzner): upgrade to v0.26.2 + phone home, with zero pasting.
+# The Hetzner console mangles pastes, so this box makes its OWN reporting key,
+# shows it on screen in short groups, and keeps retrying enrollment until the
+# owner has saved that key on core.honest.money (up to 2 hours).
+# Never touches wallets, config, or other programs. Safe to re-run.
+set -euo pipefail
+BASE="https://core.honest.money"
+REL="https://github.com/blockchainmint1/texitcoin/releases/download/v0.26.2"
+NODE_KEY="node3.texitcoin.org"
+TOKEN_FILE=/etc/hme-node-report.token
+[ "$(id -u)" -eq 0 ] || { echo "STOP: run with sudo."; exit 1; }
+if ! { hostname -I 2>/dev/null; ip -o addr 2>/dev/null; } | grep -qE '62\.238\.37\.66|2a01:4f9:c015:abad'; then
+  echo "STOP: this is not node3 (62.238.37.66). Nothing changed."; exit 1
+fi
+pgrep -x stratum >/dev/null && { echo "STOP: this looks like a pool box. Nothing changed."; exit 1; }
+. /etc/os-release
+case "$VERSION_ID" in
+  22.04) ZIP="txc-amd-ubuntu22-v0.26.2.zip"; SHA="5d46121e2b5464ab04cca52d9598e07bf2ed21da0aee192bf871b6f6efed7fc9"
+         LIBS="libboost-filesystem1.74.0 libboost-thread1.74.0 libevent-2.1-7 libevent-pthreads-2.1-7 libssl3 libzmq5 libfmt8 libsqlite3-0 libdb5.3++ libminiupnpc17" ;;
+  24.04) ZIP="txc-amd-ubuntu24-v0.26.2.zip"; SHA="2877455c2f56c6298a4008d2c54a1273237ff9f757f764816ebf316311737b30"
+         LIBS="libboost-filesystem1.83.0 libboost-thread1.83.0 libevent-2.1-7t64 libevent-pthreads-2.1-7t64 libssl3t64 libzmq5 libfmt9 libsqlite3-0 libdb5.3++ libminiupnpc17" ;;
+  *) echo "STOP: Ubuntu $VERSION_ID is not supported. Nothing changed."; exit 1 ;;
+esac
+export DEBIAN_FRONTEND=noninteractive
+echo "== Step 1 of 3: libraries (Ubuntu $VERSION_ID) =="
+apt-get update -qq
+# shellcheck disable=SC2086
+apt-get install -y -qq jq unzip curl $LIBS >/dev/null
+
+echo "== Step 2 of 3: upgrade to v0.26.2 =="
+CUR="$(texitcoind -version 2>/dev/null | head -n1 || true)"
+if printf '%s' "$CUR" | grep -q 'v0\.26\.2'; then
+  echo "Already on v0.26.2 - skipping upgrade."
+else
+  curl -fsSL "$BASE/install/txc-stm-fix-upgrade.sh" -o /tmp/hme-txc-upgrade.sh
+  ZIP_URL="$REL/$ZIP" ZIP_SHA256="$SHA" NO_STARTCLEAN=1 bash /tmp/hme-txc-upgrade.sh \
+    || { echo "STOP: upgrade failed (see above). Take a photo of the screen for the chat."; exit 1; }
+  rm -f /tmp/hme-txc-upgrade.sh
+fi
+
+echo "== Step 3 of 3: phone home =="
+umask 077
+if [ ! -s "$TOKEN_FILE" ]; then
+  tr -dc 'abcdefghijkmnpqrstuvwxyz23456789' </dev/urandom | head -c 32 > "$TOKEN_FILE"; echo >> "$TOKEN_FILE"
+fi
+chown root:root "$TOKEN_FILE"; chmod 600 "$TOKEN_FILE"
+TOKEN="$(tr -d '[:space:]' < "$TOKEN_FILE")"
+try_enroll() {
+  BODY="$(jq -nc --arg k "$NODE_KEY" --arg t "$TOKEN" '{node_key:$k,asset:"TXC",token:$t}')"
+  curl -sS -o /dev/null -w '%{http_code}' -H 'content-type: application/json' \
+    -d "$BODY" "$BASE/api/public/hooks/node-enroll" 2>/dev/null || true
+}
+CODE="$(try_enroll)"
+if [ "$CODE" != "200" ]; then
+  echo
+  echo "  REPORTING KEY FOR NODE3 (lowercase letters and numbers only):"
+  echo
+  echo "      $(printf '%s' "$TOKEN" | sed 's/.\{4\}/& /g')"
+  echo
+  echo "  Type it (without the spaces) into the TXC_NODE3_REPORT_TOKEN box in the chat."
+  echo "  Leave this screen open - it checks every 30 seconds and finishes by itself."
+  for _ in $(seq 1 240); do
+    sleep 30
+    CODE="$(try_enroll)"
+    [ "$CODE" = "200" ] && break
+    printf '.'
+  done
+  echo
+fi
+[ "$CODE" = "200" ] || { echo "STOP: key not accepted yet (HTTP $CODE). Upgrade is done. Re-run: sudo bash n3.sh"; exit 1; }
+unset TOKEN BODY
+UNIT=$(systemctl list-units --type=service --state=running --no-legend | awk '{print $1}' | grep -m1 -i texitcoin || true)
+curl -fsSL "$BASE/install/node-agent.sh" -o /tmp/hme-node-agent.sh
+env NODE_KEY="$NODE_KEY" NODE_NAME="node3.texitcoin.org" ASSET=TXC ${UNIT:+NODE_SERVICE=$UNIT} \
+  bash /tmp/hme-node-agent.sh install
+rm -f /tmp/hme-node-agent.sh
+echo "UPGRADED AND REPORTING: node3"
