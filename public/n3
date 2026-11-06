@@ -10,7 +10,8 @@ REL="https://github.com/blockchainmint1/texitcoin/releases/download/v0.26.2"
 NODE_KEY="node3.texitcoin.org"
 TOKEN_FILE=/etc/hme-node-report.token
 [ "$(id -u)" -eq 0 ] || { echo "STOP: run with sudo."; exit 1; }
-if ! { hostname -I 2>/dev/null; ip -o addr 2>/dev/null; } | grep -qE '62\.238\.37\.66|2a01:4f9:c015:abad'; then
+ADDRS="$(hostname -I 2>/dev/null || true) $(ip -o addr 2>/dev/null || true)"
+if ! printf '%s' "$ADDRS" | grep -E '62\.238\.37\.66|2a01:4f9:c015:abad' >/dev/null; then
   echo "STOP: this is not node3 (62.238.37.66). Nothing changed."; exit 1
 fi
 pgrep -x stratum >/dev/null && { echo "STOP: this looks like a pool box. Nothing changed."; exit 1; }
