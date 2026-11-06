@@ -105,3 +105,14 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Collect recount evidence on node-omni and a second node: three thefts invalid with expected reason, 37 honest multi-sends valid, victims restored, attacker <=41.74532, 30,000 revoke validity, Core 0.26.2 / Omni 1.0.0, identical consensus at identical tip — requires running audited binaries on the boxes.
 - [ ] Obtain auditor sign-off from the two-node evidence, then upgrade all remaining nodes with verified public/private archives as appropriate.
 - [ ] Rebuild token explorer index and resync bridge history; reconcile from block 378127, implement bridge payout/limits/version/consensus gates, and retain TX-A76706CA fraud hold until corrected history clears it — bridge changes belong to the bridge project; no resume before verification.
+
+## TXC code review follow-ups (auditor review of v0.26.1, Nov 4)
+- [ ] F1 Send To Many range checks — fixed in v0.26.2; confirm the assert(update_tally_map) calls became rejections and add the out-of-range unit test to CI
+- [ ] F2 CI: GitHub Actions build + make check + functional subset; require PRs and signed tags
+- [ ] F4/F7/F14 Make regtest usable (node auth optional, LWMA respects no-retarget, coinbase rule asserts at startup)
+- [ ] F3/F5/F6/F12 Decide node auth: fix properly or remove it plus window-wallet key material and the OpenSSL dependency
+- [ ] F8/F9/F10 Next planned hard fork: shorter future-block-time limit, restore version checks, testnet threshold; written release notes
+- [ ] F11 Address-index RPCs accept T…/M… addresses
+- [ ] F13 Bump minimum chain work, assume-valid and add a post-364100 checkpoint each release
+- [ ] F15 Housekeeping (debug logging, cache copy guard, README, stray files)
+- [ ] F16 Move block-reward address to multisig with a rotation procedure (needs a hard fork)
