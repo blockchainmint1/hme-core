@@ -14,13 +14,12 @@ describe("excluded TXC node-omni", () => {
   });
 });
 
-describe("retired TXC node3", () => {
-  it("is not in the active owned fleet", () => {
-    expect(KNOWN_NODES["node3.texitcoin.org"]).toBeUndefined();
-    expect(Object.values(KNOWN_NODES).some((node) => node.ip === "62.238.37.66")).toBe(false);
+describe("TXC node3 (Hetzner) back in the fleet", () => {
+  it("is in the active owned fleet", () => {
+    expect(KNOWN_NODES["node3.texitcoin.org"]?.ip).toBe("62.238.37.66");
   });
 
-  it("does not become an Other Node after retirement", () => {
+  it("does not become an Other Node", () => {
     for (const id of ["node3.texitcoin.org", "node3", "62.238.37.66", "2a01:4f9:c015:abad::1"]) {
       expect(isAdvancedNodeTarget({ name: id, url: "" })).toBe(true);
     }

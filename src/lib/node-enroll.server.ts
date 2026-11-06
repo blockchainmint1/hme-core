@@ -23,6 +23,8 @@ const NODE_REPORT_SECRET_ENV: Record<string, { env: string; asset: ReportAsset }
   "node-txc.honest.money": { env: "TXC_NODE_TXC_REPORT_TOKEN", asset: "TXC" },
   "ip-172-31-31-107": { env: "TXC_MEMPOOL_REPORT_TOKEN", asset: "TXC" },
   "ip-172-31-83-232": { env: "TXC_POOL_REPORT_TOKEN", asset: "TXC" },
+  // Hetzner node3: key is generated on the box and typed into the secret (no paste).
+  "node3.texitcoin.org": { env: "TXC_NODE3_REPORT_TOKEN", asset: "TXC" },
 };
 
 export function tokenFingerprint(token: string): string {
