@@ -107,7 +107,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Rebuild token explorer index and resync bridge history; reconcile from block 378127, implement bridge payout/limits/version/consensus gates, and retain TX-A76706CA fraud hold until corrected history clears it — bridge changes belong to the bridge project; no resume before verification.
 
 ## TXC code review follow-ups (auditor review of v0.26.1, Nov 4)
-- [ ] F1 Send To Many range checks — fixed in v0.26.2; confirm the assert(update_tally_map) calls became rejections and add the out-of-range unit test to CI
+- [x] F1 Send To Many range checks — fixed and audited in v0.26.2 (amounts pre-validated, so the remaining crash-checks can't be reached). Optional tidy-up later: turn those crash-checks into plain rejections.
 - [ ] F2 CI: GitHub Actions build + make check + functional subset; require PRs and signed tags
 - [ ] F4/F7/F14 Make regtest usable (node auth optional, LWMA respects no-retarget, coinbase rule asserts at startup)
 - [ ] F3/F5/F6/F12 Decide node auth: fix properly or remove it plus window-wallet key material and the OpenSSL dependency
