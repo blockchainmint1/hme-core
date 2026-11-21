@@ -17,7 +17,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU payout-address upgrade
 - [x] Record Bobby's proposed future reward destination: `0xa17442a688d38875063f46fd3ae2ba2f2e4a8c82` (Nov 21, 2026); valid-length hexadecimal address, not yet activated.
-- [ ] Confirm Bobby controls the destination's keys; never request private keys.
+- [x] Confirm Bobby controls the destination's keys and can access received ZCU — explicitly confirmed Nov 21, 2026 at 20:07 UTC; no private keys requested or shared.
 - [ ] Match canonical source to running node and pool programs before preparing the address-only consensus patch.
 - [ ] Test historical payout preservation, activation boundary, wrong-address rejection and actual pool merged mining; timing and reward amounts remain unchanged for this upgrade.
 - [ ] Review, build verified releases and upgrade all active ZCU nodes plus the pool's ZCU program; activation height remains unselected until readiness is established.
