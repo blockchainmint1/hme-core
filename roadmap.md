@@ -15,6 +15,13 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Backup public RPC off AWS (OVH) + HTTPS, then site failover
 - [ ] Tor hidden-service node
 
+## ZCU payout-address upgrade
+- [x] Record Bobby's proposed future reward destination: `0xa17442a688d38875063f46fd3ae2ba2f2e4a8c82` (Nov 21, 2026); valid-length hexadecimal address, not yet activated.
+- [ ] Confirm Bobby controls the destination's keys; never request private keys.
+- [ ] Match canonical source to running node and pool programs before preparing the address-only consensus patch.
+- [ ] Test historical payout preservation, activation boundary, wrong-address rejection and actual pool merged mining; timing and reward amounts remain unchanged for this upgrade.
+- [ ] Review, build verified releases and upgrade all active ZCU nodes plus the pool's ZCU program; activation height remains unselected until readiness is established.
+
 ## ZCU consolidation assessment
 - [ ] Review AWS bill and inventory VPC paid services (VPN, endpoints, NAT gateways, public IPs) before recommending removal — needs current AWS resource/dependency inventory
 - [ ] Inventory services and dependencies on AWS RPC, boot/validator, explorer/validator, and the mempool — requires read-only output from the boxes
