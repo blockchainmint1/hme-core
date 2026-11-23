@@ -42,6 +42,9 @@ function ChainsIndex() {
           </Link>
         ))}
       </div>
+      <p className="mt-8 text-sm text-muted-foreground">
+        Building an app? Read <Link to="/chains/integration" className="text-primary underline">how apps talk to the network</Link> first.
+      </p>
       <h2 className="mt-12 text-xl font-semibold text-foreground">How it all fits together</h2>
       <div className="mt-4">
         <EcosystemDiagram />

@@ -23,6 +23,7 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as VersionsRouteImport } from './routes/versions'
 import { Route as ChainsIndexRouteImport } from './routes/chains/index'
+import { Route as ChainsIntegrationRouteImport } from './routes/chains/integration'
 import { Route as ChainsIskRouteImport } from './routes/chains/isk'
 import { Route as ChainsTxcRouteRouteImport } from './routes/chains/txc/route'
 import { Route as ChainsZcuRouteImport } from './routes/chains/zcu'
@@ -117,6 +118,11 @@ const VersionsRoute = VersionsRouteImport.update({
 const ChainsIndexRoute = ChainsIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => ChainsRouteRoute,
+} as any)
+const ChainsIntegrationRoute = ChainsIntegrationRouteImport.update({
+  id: '/integration',
+  path: '/integration',
   getParentRoute: () => ChainsRouteRoute,
 } as any)
 const ChainsIskRoute = ChainsIskRouteImport.update({
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/chains/txc': typeof ChainsTxcRouteRouteWithChildren
+  '/chains/integration': typeof ChainsIntegrationRoute
   '/chains/isk': typeof ChainsIskRoute
   '/chains/zcu': typeof ChainsZcuRoute
   '/code/$': typeof CodeSplatRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
+  '/chains/integration': typeof ChainsIntegrationRoute
   '/chains/isk': typeof ChainsIskRoute
   '/chains/zcu': typeof ChainsZcuRoute
   '/code/$': typeof CodeSplatRoute
@@ -343,6 +351,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/versions': typeof VersionsRoute
   '/chains/txc': typeof ChainsTxcRouteRouteWithChildren
+  '/chains/integration': typeof ChainsIntegrationRoute
   '/chains/isk': typeof ChainsIskRoute
   '/chains/zcu': typeof ChainsZcuRoute
   '/code/$': typeof CodeSplatRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/versions'
     | '/chains/txc'
+    | '/chains/integration'
     | '/chains/isk'
     | '/chains/zcu'
     | '/code/$'
@@ -424,6 +434,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/terms'
     | '/versions'
+    | '/chains/integration'
     | '/chains/isk'
     | '/chains/zcu'
     | '/code/$'
@@ -465,6 +476,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/versions'
     | '/chains/txc'
+    | '/chains/integration'
     | '/chains/isk'
     | '/chains/zcu'
     | '/code/$'
@@ -615,6 +627,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/chains/'
       preLoaderRoute: typeof ChainsIndexRouteImport
+      parentRoute: typeof ChainsRouteRoute
+    }
+    '/chains/integration': {
+      id: '/chains/integration'
+      path: '/integration'
+      fullPath: '/chains/integration'
+      preLoaderRoute: typeof ChainsIntegrationRouteImport
       parentRoute: typeof ChainsRouteRoute
     }
     '/chains/isk': {
@@ -817,6 +836,7 @@ const ChainsTxcRouteRouteWithChildren = ChainsTxcRouteRoute._addFileChildren(
 
 interface ChainsRouteRouteChildren {
   ChainsTxcRouteRoute: typeof ChainsTxcRouteRouteWithChildren
+  ChainsIntegrationRoute: typeof ChainsIntegrationRoute
   ChainsIskRoute: typeof ChainsIskRoute
   ChainsZcuRoute: typeof ChainsZcuRoute
   ChainsIndexRoute: typeof ChainsIndexRoute
@@ -824,6 +844,7 @@ interface ChainsRouteRouteChildren {
 
 const ChainsRouteRouteChildren: ChainsRouteRouteChildren = {
   ChainsTxcRouteRoute: ChainsTxcRouteRouteWithChildren,
+  ChainsIntegrationRoute: ChainsIntegrationRoute,
   ChainsIskRoute: ChainsIskRoute,
   ChainsZcuRoute: ChainsZcuRoute,
   ChainsIndexRoute: ChainsIndexRoute,
