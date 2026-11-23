@@ -22,7 +22,7 @@ export interface ChainSpec {
   ports: Record<Network, { p2p: number; rpc: number }>;
   releaseRepo: string; // blockchainmint1/texitcoin
   zipPrefix: string; // 'txc-amd' → {zipPrefix}-ubuntu22-vX.Y.Z.zip
-  pinnedVersion: string; // v0.25.2 — fallback when GitHub is unreachable
+  pinnedVersion: string; // reviewed release — fallback when GitHub is unreachable
   officialPeers: string[]; // host:port
   officialPeerIps: string[]; // ip:port — may be empty
   publicRpcUrl: string;
@@ -78,7 +78,7 @@ export const CHAIN_SPECS: Record<ChainId, ChainSpec> = {
     },
     releaseRepo: "blockchainmint1/texitcoin",
     zipPrefix: "txc-amd",
-    pinnedVersion: "v0.26.1",
+    pinnedVersion: "v0.26.2",
     officialPeers: [
       "node1.texitcoin.org:15740",
       "node2.texitcoin.org:15740",
@@ -88,7 +88,7 @@ export const CHAIN_SPECS: Record<ChainId, ChainSpec> = {
     officialPeerIps: [
       "34.197.46.139:15740",
       "52.72.210.251:15740",
-      "54.243.8.200:15740",
+      "62.238.37.66:15740",
       "157.230.248.194:15740",
     ],
     publicRpcUrl: "https://rpc.texitcoin.org",

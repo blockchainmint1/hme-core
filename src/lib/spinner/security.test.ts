@@ -8,6 +8,7 @@ import { safeZcuApis, releaseVerificationSh, TXC_RELEASE_HASHES } from "./securi
 import { generateInstallSh } from "./generate-install-sh";
 import { generateUpdateSh } from "./generate-update-sh";
 import { shortLinkScript } from "./short-link-script";
+import { CHAIN_SPECS, releaseUrl } from "./chains";
 
 describe("installer security rules", () => {
   it("keeps management APIs off both ZCU network listeners", () => {
@@ -35,8 +36,32 @@ describe("installer security rules", () => {
     expect(() => execFileSync("bash", ["-c", `set -e; RELEASE_URL=https://example.com/archive.zip; ${releaseVerificationSh()}`], { stdio: "pipe", env: { PATH: process.env['PATH'] } })).toThrow();
   });
   it("pins both current official release fingerprints", () => {
-    expect(TXC_RELEASE_HASHES["txc-amd-ubuntu22-v0.26.1.zip"]).toBe("c85c07f05036dc0f3d775fa8271f9cddbda0a4105a660a977116d15d3f533607");
-    expect(TXC_RELEASE_HASHES["txc-amd-ubuntu24-v0.26.1.zip"]).toBe("109078644df81f9e6fe8a19ad7afa78903f1ff86b3a34b754812a5fcfe56ecfb");
+    expect(TXC_RELEASE_HASHES["txc-amd-ubuntu22-v0.26.2.zip"]).toBe("5d46121e2b5464ab04cca52d9598e07bf2ed21da0aee192bf871b6f6efed7fc9");
+    expect(TXC_RELEASE_HASHES["txc-amd-ubuntu24-v0.26.2.zip"]).toBe("2877455c2f56c6298a4008d2c54a1273237ff9f757f764816ebf316311737b30");
+  });
+  it("defaults TXC install and update to the corrected release", () => {
+    expect(CHAIN_SPECS.txc.pinnedVersion).toBe("v0.26.2");
+    expect(releaseUrl(CHAIN_SPECS.txc, CHAIN_SPECS.txc.pinnedVersion)).toBe("https://github.com/blockchainmint1/texitcoin/releases/download/v0.26.2/txc-amd-ubuntu22-v0.26.2.zip");
+    for (const script of [generateInstallSh(defaultConfigForChain("txc")), generateUpdateSh(defaultConfigForChain("txc"))]) {
+      const zipAssignment = script.match(/^\s*ZIP_NAME="txc-amd-\$UBUNTU_TAG-v0\.26\.2\.zip"$/m)?.[0];
+      const urlAssignment = script.match(/^\s*RELEASE_URL="https:\/\/github\.com\/(?:\$RELEASE_REPO|blockchainmint1\/texitcoin)\/releases\/download\/v0\.26\.2\/\$ZIP_NAME"$/m)?.[0];
+      if (!zipAssignment || !urlAssignment) throw new Error("Missing corrected release resolution");
+      for (const ubuntu of ["22", "24"]) {
+        const resolved = execFileSync("bash", ["-c", `set -e; UBUNTU_TAG=ubuntu${ubuntu}; RELEASE_REPO=blockchainmint1/texitcoin; ${zipAssignment}\n${urlAssignment}\nprintf '%s' "$RELEASE_URL"`], { encoding: "utf8" });
+        expect(resolved).toBe(`https://github.com/blockchainmint1/texitcoin/releases/download/v0.26.2/txc-amd-ubuntu${ubuntu}-v0.26.2.zip`);
+      }
+    }
+  });
+  it("uses the Hetzner node3 seed, not the retired AWS address", () => {
+    expect(CHAIN_SPECS.txc.officialPeerIps).toContain("62.238.37.66:15740");
+    expect(CHAIN_SPECS.txc.officialPeerIps).not.toContain("54.243.8.200:15740");
+  });
+  it("binds both current URL cases to trusted hashes rather than a supplied override", () => {
+    for (const ubuntu of ["22", "24"]) {
+      const name = `txc-amd-ubuntu${ubuntu}-v0.26.2.zip`;
+      const output = execFileSync("bash", ["-c", `set -e; RELEASE_URL=https://github.com/blockchainmint1/texitcoin/releases/download/v0.26.2/${name}; RELEASE_SHA256=${"0".repeat(64)}; TMP=/tmp; ZIP_NAME=archive.zip; sha256sum() { cat; }; ${releaseVerificationSh()}`], { encoding: "utf8" });
+      expect(output.trim()).toBe(`${TXC_RELEASE_HASHES[name]}  /tmp/archive.zip`);
+    }
   });
   it("checks archive integrity before unpacking on install and update", () => {
     for (const script of [generateInstallSh(defaultConfigForChain("txc")), generateUpdateSh(defaultConfigForChain("txc"))]) {

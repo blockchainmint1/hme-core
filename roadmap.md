@@ -4,7 +4,10 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## Loose ends from v0.26.1
 - [ ] node-mempool: close 50001 (plaintext wallet-server), keep 50002
-- [ ] Revoke the GitHub token pasted into chat
+- [x] Nov 23 audit: correct TXC default/fallback to v0.26.2, verify both public archive checksums, correct Hetzner node3 seed, remove compiled public Python caches and reconcile historical approval notes.
+- [ ] Nov 23 audit: verify GitHub token revocation — requires account-owner confirmation or authoritative token status; an unchecked note is not proof the token is still valid.
+- [ ] Nov 23 audit: review public node-report projection and workspace permissions with compatibility tests before restricting access; no permission changes approved in this quick-fix pass.
+- [ ] Nov 23 audit: add environment-file and Python-cache repository exclusions — .gitignore is platform-managed and cannot be edited here; .env is generated and remains untouched.
 - [ ] Clean stale node identities off the Monitor (old pre-upgrade names still listed)
 - [x] Remove node-omni build box from the active fleet and diagram at Bobby's request; preserve history and owned-node exclusion.
 - [ ] TXC Pool: add segwit rules to its swap-script canary; pool runs hand-started — move to a service
@@ -104,13 +107,13 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Upgrade TXC pool daemon/CLI to private 22.04 v0.26.2 — Nov 5 03:05 synced at 378246, Omni 1.0.0; three thefts rejected and audited balances restored. Wallet and original binaries backed up; stratum/other coins unchanged.
 - [ ] Enroll TXC pool reporting — dedicated mapping and reporter-only installer prepared; needs saved key, publishing, installation and live report readback.
 - [ ] Verify yiimp accepted a post-upgrade TXC block and logout survival; remove protected relay artifact after verification.
-- [x] Record auditor approval to execute v3 (not sign-off); add repeat-run guard, configurable wait, named failures, exact revoke evidence and portable package tests.
+- [x] Record Nov 4 auditor approval to execute v3 (superseded by Nov 5 sign-off); add repeat-run guard, configurable wait, named failures, exact revoke evidence and portable package tests.
 - [x] Document emergency v0.26.2 in /chains/txc release history with incident mechanism, canonical patch checksums, local-test limits, two-node approval requirements and bridge rollout gates.
 - [x] Adopt checksum-verified auditor consensus replacement and additive unit-test wiring patch; add synced-only balance checks and same-tip consensus evidence to the installer.
 - [ ] Submit exactly the two audited patches for protected GitHub review; tag v0.26.2 on the merge commit and build clean releases without EXTRA_PATCH — requires build-box execution and review.
-- [ ] Compile and run the actual C++ amount regression suite in a separate tests-enabled build — requires build-box execution; local Python checks are not C++ proof.
-- [ ] Collect recount evidence on node-omni and a second node: three thefts invalid with expected reason, 37 honest multi-sends valid, victims restored, attacker <=41.74532, 30,000 revoke validity, Core 0.26.2 / Omni 1.0.0, identical consensus at identical tip — requires running audited binaries on the boxes.
-- [ ] Obtain auditor sign-off from the two-node evidence, then upgrade all remaining nodes with verified public/private archives as appropriate.
+- [x] Recorded Nov 5 C++ suite: two independent builds passed 6 tests / 24 assertions; see reconciled v0.26.2 auditor checklist. Not rerun Nov 23.
+- [x] Recorded Nov 5 two-node recount approval at height 378191 and identical tip/Omni consensus hash; restored balances and invalid theft/revoke evidence are documented on /chains/txc. Historical, not a fresh fleet survey.
+- [x] Auditor sign-off recorded Nov 5; individual fleet upgrades are recorded separately. This does not certify bridge reconciliation or every unknown network node.
 - [ ] Rebuild token explorer index and resync bridge history; reconcile from block 378127, implement bridge payout/limits/version/consensus gates, and retain TX-A76706CA fraud hold until corrected history clears it — bridge changes belong to the bridge project; no resume before verification.
 
 ## TXC code review follow-ups (auditor review of v0.26.1, Nov 4)

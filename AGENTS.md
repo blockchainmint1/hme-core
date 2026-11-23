@@ -17,6 +17,8 @@
 - The shared node agent selects its collector from ASSET and persists explicit live CLI, daemon, data and service paths in its schedule; ISK must not probe TXC binaries or require Send To Many for a healthy verdict.
 - Short install links require a validated user session and store no user passwords; the target generates its RPC password locally, with a one-day link expiry.
 - Release installers verify a trusted checksum before unpacking; native Ubuntu archives and signed apt repositories replace compatibility-package scraping.
+- Trusted archive URL cases derive the release tag from each checksum-map filename, so adding a release cannot bind its checksum to an obsolete tag.
+- Keep compiled Python caches out of the static web root; deliberately linked consensus regression sources remain public for reproducibility.
 - ZCU HTTP and WebSocket generators enforce wallet-safe APIs even for custom config; management access stays on local IPC because reverse proxies and origin checks are not authentication.
 - The canonical Send To Many patch exists only under public/patches; never maintain a second documentation copy.
 - ISK candidate build scripts use pinned, checksum-verified source and patches in isolated directories and never install or publish mining-capable outputs; consensus regression tests accompany the candidate so preparation cannot silently become deployment.
