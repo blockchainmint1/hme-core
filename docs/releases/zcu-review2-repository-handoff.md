@@ -12,4 +12,8 @@ The package contains the compressed standalone patch, automatic checksum/decompr
 
 Nine affected Go packages passed tests and vet on the working and clean-reconstructed sources. Fourteen Python delivery tests passed. The real private Scrypt rehearsal passed in 194.59 seconds with three independent matching imports, custom 7 ZCU rewards, and idempotent exact-duplicate submissions. The repository package's own compressed-patch reproduction also passed.
 
-No merge, tag, release, binary publication, activation, production configuration, live node, pool, stratum, wallet, or funds were changed. Exact-patch third-party review, real Yiimp and historical/public sync rehearsals, operator confirmation changes, broader resilience/modernization decisions, and coordinated rollout remain open. See `zcu-review2-2026-11-29.md` for scope and limitations.
+No merge, tag, release, binary publication, activation, production configuration, live node, pool, stratum, wallet, or funds were changed.
+
+The third-party auditor subsequently approved this exact commit as the code baseline for a release candidate, with independent nine-package tests/vet, private rehearsal, all 68,487 historical blocks imported to matching tips, and all 68,486 historical mined proofs satisfying the future commitment rule. The approved code baseline remains `6a857f80`; draft PR #1 is still evidence only and does not integrate the source patch into `main`.
+
+Actual Yiimp process and open-public two-node rehearsals, exact owner wallet comparison, height-aware/coordinated 120-block confirmations, source integration and merged-commit reproducible build, six-process binary-plus-genesis rollout, and a new activation decision remain open. See `zcu-review2-independent-approval-2026-11-29.md` for the operational runbook and non-blocking remark disposition.
