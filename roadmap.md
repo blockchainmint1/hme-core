@@ -3,6 +3,7 @@
 Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## Loose ends from v0.26.1
+
 - [ ] node-mempool: close 50001 (plaintext wallet-server), keep 50002
 - [x] Nov 23 audit: correct TXC default/fallback to v0.26.2, verify both public archive checksums, correct Hetzner node3 seed, remove compiled public Python caches and reconcile historical approval notes.
 - [ ] Nov 23 audit: verify GitHub token revocation — requires account-owner confirmation or authoritative token status; an unchecked note is not proof the token is still valid.
@@ -15,23 +16,30 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] First real Send To Many on mainnet (with TXC Web Wallet / TXC Tokens)
 
 ## Resilience
+
 - [ ] Backup public RPC off AWS (OVH) + HTTPS, then site failover
 - [ ] Tor hidden-service node
 
-## ZCU payout-address upgrade
+## ZCU combined network upgrade
+
 - [x] Record Bobby's proposed future reward destination: `0xa17442a688d38875063f46fd3ae2ba2f2e4a8c82` (Nov 21, 2026); valid-length hexadecimal address, not yet activated.
 - [x] Confirm Bobby controls the destination's keys and can access received ZCU — explicitly confirmed Nov 21, 2026 at 20:07 UTC; no private keys requested or shared.
-- [ ] Match canonical source to running node and pool programs before preparing the address-only consensus patch.
-- [ ] Test historical payout preservation, activation boundary, wrong-address rejection and actual pool merged mining; timing and reward amounts remain unchanged for this upgrade.
-- [ ] Review, build verified releases and upgrade all active ZCU nodes plus the pool's ZCU program; activation height remains unselected until readiness is established.
+- [x] Prepare one combined consensus patch: required payout address, 30-second target block cadence (down from 180 seconds), 35.33333333 ZCU reward (down from 212 ZCU), and 60-block LWMA-1; preserve historical rules before activation.
+- [x] Translate Bobby's requested approximately 24-hour rollout into activation block 68,920 — Nov 29 sample at block 68,450 averaged 187.575 seconds, putting activation near Nov 30 02:13 UTC; block height, not clock time, controls activation.
+- [x] Match canonical source to running node programs — live DO reports a877cbb, AWS RPC reports 0060dcca, and canonical a877cbb explicitly replaces the corrected last-good 0060dcca source; MainNext adds documentation/bootstrap artifacts only.
+- [x] Build candidate and run local historical payout/timing/reward preservation, activation boundary, wrong-address rejection, LWMA and pool-interface tests — consensus, miner and eth Go tests passed; binary reports 1.10.26-zcu-68920.
+- [ ] Obtain third-party audit and protected source review, publish a reviewed release, prove isolated actual merged mining at the activation boundary, and upgrade all active ZCU nodes plus the pool's ZCU program before block 68,920; do not change stratum or other coin services.
+- [ ] Review 20-block maturity and app confirmation counts with operators — unchanged by the patch, but their expected wall-clock duration becomes six times shorter.
 
 ## ZCU consolidation assessment
+
 - [ ] Review AWS bill and inventory VPC paid services (VPN, endpoints, NAT gateways, public IPs) before recommending removal — needs current AWS resource/dependency inventory
 - [ ] Inventory services and dependencies on AWS RPC, boot/validator, explorer/validator, and the mempool — requires read-only output from the boxes
 - [ ] Verify consensus, active block producers, boot peers, and explorer dependencies before proposing any shutdown
 - [ ] Assess moving scan.zerochill.com to the mempool — no DNS changes or shutdown until dependencies and replacement are verified
 
 ## Approved audit quick fixes
+
 - [x] Connect ISK chain page to current node reports and label the morning scan as historical — browser verified all four healthy 1.1.3 nodes, real 22:45–22:46 UTC check-ins, and no mobile page overflow.
 - [x] Enroll DO ISK RPC (node-isk) with its own key and 15-minute reporter — first report confirmed Nov 3 at 22:30:53 UTC.
 - [x] Enroll new ISK node2 (isk-node2-new) — first report confirmed Nov 3 at 22:35:18 UTC; version 1.1.3, synced at 125455, 4 peers, no failures or warnings.
@@ -54,12 +62,14 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Public fleet information policy — waiting for Bobby's visibility decision
 
 ## v0.27.0 candidates
+
 - [x] Checkpoint security — shipped in v0.26.1 (checkpoint 362,494); add newer checkpoints each release
 - [ ] Rolling checkpoint: nodes reject reorgs deeper than 2,000 blocks (~4–5 days); keep one hardcoded checkpoint per release for new nodes
 - [ ] Multi-OP_RETURN / larger payloads so wallets can send to more than 7 receivers per tx
 - [ ] Reproducible build + published release hashes on /code
 
 ## ISK upgrade (planned)
+
 - [x] Private yiimp archive transferred Nov 3 23:09 — 9,206,036 bytes confirmed in protected relay; prepare guarded download/swap with pinned archive, mining API checks and cleanup.
 - [x] Run guarded yiimp swap and inspect final live output — Nov 3 23:13 output confirms private 1.1.3, blocks/headers 125472, mining RPCs present, no warnings, settings and stratum/other coin processes unchanged; relay copy removed; backup /root/isk-pool-v113-q56w8xi3/backup.
 - [x] Confirm yiimp ISK peers reconnect — Nov 3 23:15 output shows 2 peers, blocks/headers 125472, initialblockdownload=false, verificationprogress=1 and no warnings.
@@ -100,7 +110,9 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Prepare isolated, disconnect-proof node2 candidate build script with pinned downloads and consensus unit tests
 - [x] Run node2 build and candidate tests — Bobby's log confirms compilation, targeted tests and isolated startup passed; no installation or release
 - [x] Run actual private block acceptance/rejection tests on node2 — Bobby's Nov 3 15:08 log confirms 151 blocks passed; payout boundary, wrong/split payout, invalid AuxPoW and wrong difficulty rejection verified; not installed or released
+
 ## Emergency TXC v0.26.2 theft fix
+
 - [x] Remove retired TXC node3 from the active fleet list and diagram, retaining historical reports and owned-node exclusion.
 - [x] Upgrade TXC mempool daemon to v0.26.2 / Omni 1.0.0 — Bobby’s output confirms restored balances, all three thefts invalid and expected invalid revoke at block 378220; supporting containers not targeted.
 - [x] Enroll TXC mempool ip-172-31-31-107 — verified report Nov 5 02:06:59 UTC, Core 0.26.2 / Omni 1.0.0, synced at 378225, OK, zero warnings.
@@ -117,6 +129,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Rebuild token explorer index and resync bridge history; reconcile from block 378127, implement bridge payout/limits/version/consensus gates, and retain TX-A76706CA fraud hold until corrected history clears it — bridge changes belong to the bridge project; no resume before verification.
 
 ## TXC code review follow-ups (auditor review of v0.26.1, Nov 4)
+
 - [x] F1 Send To Many range checks — fixed and audited in v0.26.2 (amounts pre-validated, so the remaining crash-checks can't be reached). Optional tidy-up later: turn those crash-checks into plain rejections.
 - [ ] F2 CI: GitHub Actions build + make check + functional subset; require PRs and signed tags
 - [ ] F4/F7/F14 Make regtest usable (node auth optional, LWMA respects no-retarget, coinbase rule asserts at startup)

@@ -21,9 +21,21 @@ export const Route = createFileRoute("/chains/")({
 });
 
 const CARDS = [
-  { to: "/chains/txc", name: "TXC — TEXITcoin", note: "v0.26.1 live. Send To Many, smoother difficulty, checkpoint security." },
-  { to: "/chains/isk", name: "ISK — Iskander", note: "v1.1.2. Upgrade planned: new payout address, smoother difficulty, Send To Many." },
-  { to: "/chains/zcu", name: "ZCU — ZeroChill", note: "EVM chain. Connections locked down; server consolidation in progress." },
+  {
+    to: "/chains/txc",
+    name: "TXC — TEXITcoin",
+    note: "v0.26.1 live. Send To Many, smoother difficulty, checkpoint security.",
+  },
+  {
+    to: "/chains/isk",
+    name: "ISK — Iskander",
+    note: "v1.1.2. Upgrade planned: new payout address, smoother difficulty, Send To Many.",
+  },
+  {
+    to: "/chains/zcu",
+    name: "ZCU — ZeroChill",
+    note: "Combined upgrade candidate for block 68,920: new mining wallet, 30-second targets and LWMA.",
+  },
 ] as const;
 
 function ChainsIndex() {
@@ -36,14 +48,22 @@ function ChainsIndex() {
       </p>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {CARDS.map((c) => (
-          <Link key={c.to} to={c.to} className="rounded-md border border-border bg-card/50 p-5 hover:border-primary">
+          <Link
+            key={c.to}
+            to={c.to}
+            className="rounded-md border border-border bg-card/50 p-5 hover:border-primary"
+          >
             <h2 className="font-display text-lg text-foreground">{c.name}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{c.note}</p>
           </Link>
         ))}
       </div>
       <p className="mt-8 text-sm text-muted-foreground">
-        Building an app? Read <Link to="/chains/integration" className="text-primary underline">how apps talk to the network</Link> first.
+        Building an app? Read{" "}
+        <Link to="/chains/integration" className="text-primary underline">
+          how apps talk to the network
+        </Link>{" "}
+        first.
       </p>
       <h2 className="mt-12 text-xl font-semibold text-foreground">How it all fits together</h2>
       <div className="mt-4">
