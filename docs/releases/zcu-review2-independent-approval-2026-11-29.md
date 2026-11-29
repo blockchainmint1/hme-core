@@ -19,6 +19,10 @@ The third-party auditor approved **review2 as the code baseline for a release ca
 
 The workspace patch fingerprint and repository review-tree commit were checked while recording this approval. The independent test results below are the auditor's reported evidence, not tests rerun in this workspace during this review.
 
+## Repository record — published Nov 29, 2026
+
+This approval record and the operational runbook are published in the review branch at commit `b1285e544140db1a4671933b3d968373b0c7a13d`, folder `review/zcu-review2-approval-2026-11-29/`: `README.md`, `independent-approval.md`, `release-gates.md`, and `SHA256SUMS`. The branch front page now links the approval record and shows the audit-remediation row as approved. Draft PR #1's description was updated to match. All five uploaded files were read back through the repository API and matched their local bytes; `main` remains `a877cbb27062ff7f42f8336075a911d1dc18ed4b`.
+
 ## Independent evidence reported by the auditor
 
 1. The compressed and uncompressed package checksums matched, and the 34-path patch applied cleanly to the base.
