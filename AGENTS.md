@@ -32,3 +32,4 @@
 - TXC emergency recount evidence is judged only after sync; consensus comparisons require identical block heights and tip hashes, and node checks never substitute for the auditor's full two-node sign-off.
 - ZCU source handoffs use review-only repository artifacts and draft pull requests; withdrawn candidates keep immutable patch evidence but their build entry points fail closed, preventing review publication from becoming deployment.
 - ZCU revised review patches use a nil-disabled per-chain Scrypt fork schedule, full-length virtual startup history, and compatibility/fork-ID plus independent importing-path tests; unconfigured genesis must retain legacy rules so preparation cannot activate mainnet.
+- EC2 rehearsal timing adjustments modify only checksum-verified test files in disposable source; retain production proof/difficulty checks and preserve failure status during cleanup so CPU limits cannot become consensus changes or false passes.
