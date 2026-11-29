@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ChainOverview, ChainSection } from "@/components/ChainOverview";
+import { ZcuWorkLog } from "@/components/ZcuWorkLog";
 
 const title = "ZeroChill (ZCU) — network, releases & nodes | HME Core";
 const description =
-  "ZeroChill live rules, reviewed upgrade source, node reports and Ubuntu 24.04 rehearsal evidence. No mainnet activation is scheduled.";
+  "ZeroChill network rules, seven upgrade work areas, dated progress log, audit evidence and remaining release gates. No mainnet activation is scheduled.";
 
 export const Route = createFileRoute("/chains/zcu")({
   head: () => ({
@@ -56,7 +57,8 @@ function ZcuPage() {
       <p>Proposed expected daily issuance is 101,759.9999904 ZCU, effectively unchanged from 101,760. The destination wallet is owner-confirmed but is not yet active. The initial difficulty is one-sixth of the previous block, with a full padded startup window.</p>
       <ul className="list-disc space-y-2 pl-5"><li>Reviewed source removes certificate-gated peering, enforces one merged-mining commitment, bounds extraData and hardens networking and pool work retention.</li><li>Activation and economic parameters require validated per-chain configuration. Unscheduled chains keep legacy rules.</li><li>EC2 rehearsal passed in 563.45 seconds on Ubuntu 24.04: three real Scrypt proofs, certificate-free sync and independently matching tips. Its 14 ZCU reward and 0x…1234 wallet were test-only values, not the proposed mainnet economics.</li><li>Actual Yiimp testing remains held until HME Pool is ready. Current pool: Ubuntu 22.04; replacement target: Ubuntu 24.04. No production stratum changes are authorized.</li></ul>
     </ChainSection>
-    <ChainSection title="Release history">
+    <ZcuWorkLog />
+    <ChainSection title="Release history & service inventory">
       <div className="grid gap-4 border-b border-border pb-5 sm:grid-cols-[10rem_1fr]"><strong className="text-foreground">29 Nov 2026</strong><p>Audit fixes reviewed; source merged through protected PR #2. Local and Ubuntu 24.04 EC2 open-peer rehearsals passed. No tag, release, deployment or activation.</p></div>
       <div className="grid gap-4 border-b border-border pb-5 sm:grid-cols-[10rem_1fr]"><strong className="text-foreground">Oct 2026</strong><p>Wallet-safe public API defaults, notification work and explorer certificate renewal recorded. These are service changes, not the proposed consensus upgrade.</p></div>
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr]"><strong className="text-foreground">20 Sept 2026</strong><p>Public ZCU wallet connection established.</p></div>

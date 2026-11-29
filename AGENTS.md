@@ -35,3 +35,4 @@
 - EC2 rehearsal timing adjustments modify only checksum-verified test files in disposable source; retain production proof/difficulty checks and preserve failure status during cleanup so CPU limits cannot become consensus changes or false passes.
 
 - Chain overview headings, current/proposed summaries and facts share browser-safe chain-content and ChainOverview modules; reuse the report query for each asset so pages cannot drift into snapshot health claims.
+- ZCU work areas and dated milestones are maintained in a focused page component with immutable evidence links; separate code/test completion from live release status to avoid implying activation.
