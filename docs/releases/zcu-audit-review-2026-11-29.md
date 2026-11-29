@@ -47,6 +47,12 @@ No tree upload, new repository commit, branch or pull request was completed. The
 
 ## Hold verification
 
+## Successful review delivery — Nov 29, 2026
+
+Bobby selected `blockchainmint1/hme-zcu-geth` and configured a new connection. The earlier refusal above is historical. Review artifacts were delivered on `review/zcu-audit-hold-2026-11-29`, commit `ec09e6ad014f872f1fb5382b00d8f505abd08d1d`, with draft review at https://github.com/blockchainmint1/hme-zcu-geth/pull/1. Six files under `review/zcu-audit-hold-2026-11-29/` contain the archived patch, guarded build recipe, delivery tests, assessment, README and checksums. No active Go source was modified; main remains the original base. This shares preparation and known defects, not completed audit remediation or permission to deploy. Seven delivery tests and shell syntax checks reran successfully.
+
+### Earlier hold verification
+
 Seven ZCU delivery tests passed, including actual execution of the old build script returning code 1. Shell syntax and workspace diff whitespace checks passed. Browser verification confirmed the ZCU page says no activation is scheduled, the Chains card shows the audit hold, and the downloaded build recipe stops before package/download side effects; no page errors were observed. These checks verify the hold, not the auditor's exploit probes or the live fleet.
 
 ## Follow-up probes — independently rerun Nov 29
