@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +10,16 @@ BUILD = (ROOT.parent / "install" / "zcu-build-68920.sh").read_text()
 
 
 class ZCUMainnetUpgradeTests(unittest.TestCase):
+    def test_withdrawn_candidate_build_stops_before_any_side_effect(self):
+        result = subprocess.run(
+            ["bash", str(ROOT.parent / "install" / "zcu-build-68920.sh")],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Block 68920 is withdrawn", result.stderr)
+        self.assertLess(BUILD.index("exit 1"), BUILD.index("apt-get update"))
+        self.assertLess(BUILD.index("exit 1"), BUILD.index("curl -fsSL"))
+
     def test_activation_and_confirmed_wallet(self):
         self.assertIn("ZCUMainnetUpgradeActivationHeight = uint64(68920)", PATCH)
         self.assertIn("0xa17442a688d38875063f46fd3ae2ba2f2e4a8c82", PATCH)

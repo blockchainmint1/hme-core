@@ -34,7 +34,7 @@ const CARDS = [
   {
     to: "/chains/zcu",
     name: "ZCU — ZeroChill",
-    note: "Combined upgrade candidate for block 68,920: new mining wallet, 30-second targets and LWMA.",
+    note: "Proposed mining wallet, 30-second targets and LWMA upgrade paused for full audit review. No activation scheduled.",
   },
 ] as const;
 

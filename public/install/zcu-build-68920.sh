@@ -4,6 +4,10 @@
 set -Eeuo pipefail
 umask 077
 
+echo "STOP: ZCU upgrades are on hold for the Nov 29 full audit review." >&2
+echo "Block 68920 is withdrawn. This archived build recipe must not produce deployment binaries." >&2
+exit 1
+
 SOURCE_COMMIT=a877cbb27062ff7f42f8336075a911d1dc18ed4b
 SOURCE_SHA256=e1256e2efae09fd3139290ecab3182109e83ab3281031d8d2bb0d6c4fb44debb
 PATCH_SHA256=6186a5dc903b689a8648e21003a07d76544b314ceb85fc2a264ceaebb33157e2

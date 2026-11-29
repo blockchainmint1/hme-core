@@ -22,13 +22,16 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU combined network upgrade
 
+- [x] Nov 29: pause all ZCU updates at Bobby's request; withdraw block 68,920 and the Nov 30 activation estimate, retain the candidate only as review evidence, and block the old build entry point.
+- [ ] Share the prepared ZCU patch, tests and audit assessment in the canonical ZCU repository on a review branch / draft pull request; blocked by GitHub HTTP 403: blockchainmint1 OAuth App access restrictions require organization-owner approval of Bobby's GitHub connection. Reads succeeded; tree upload was refused, so no remote branch/commit/PR was created. No merge, tag, release or deployment.
+- [ ] Review the full Nov 29 audit with Bobby before choosing remediation: certificate bypass, duplicate AuxPoW commitments, upstream networking fixes, custody/network model and pool compatibility. Changes await Bobby's selection.
 - [x] Record Bobby's proposed future reward destination: `0xa17442a688d38875063f46fd3ae2ba2f2e4a8c82` (Nov 21, 2026); valid-length hexadecimal address, not yet activated.
 - [x] Confirm Bobby controls the destination's keys and can access received ZCU — explicitly confirmed Nov 21, 2026 at 20:07 UTC; no private keys requested or shared.
 - [x] Prepare one combined consensus patch: required payout address, 30-second target block cadence (down from 180 seconds), 35.33333333 ZCU reward (down from 212 ZCU), and 60-block LWMA-1; preserve historical rules before activation.
 - [x] Translate Bobby's requested approximately 24-hour rollout into activation block 68,920 — Nov 29 sample at block 68,450 averaged 187.575 seconds, putting activation near Nov 30 02:13 UTC; block height, not clock time, controls activation.
 - [x] Match canonical source to running node programs — live DO reports a877cbb, AWS RPC reports 0060dcca, and canonical a877cbb explicitly replaces the corrected last-good 0060dcca source; MainNext adds documentation/bootstrap artifacts only.
 - [x] Build candidate and run local historical payout/timing/reward preservation, activation boundary, wrong-address rejection, LWMA and pool-interface tests — consensus, miner and eth Go tests passed; binary reports 1.10.26-zcu-68920.
-- [ ] Obtain third-party audit and protected source review, publish a reviewed release, prove isolated actual merged mining at the activation boundary, and upgrade all active ZCU nodes plus the pool's ZCU program before block 68,920; do not change stratum or other coin services.
+- [ ] After audit concerns and selected fixes are approved, choose a NEW future activation height, obtain candidate-specific audit and source review, publish a reviewed release, prove isolated actual merged mining, and upgrade all active ZCU nodes plus the pool's ZCU program; blocked by Bobby's audit hold, not by the withdrawn 68,920 deadline. Do not change stratum or other coin services.
 - [ ] Review 20-block maturity and app confirmation counts with operators — unchanged by the patch, but their expected wall-clock duration becomes six times shorter.
 
 ## ZCU consolidation assessment

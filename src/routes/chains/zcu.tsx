@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const title = "ZCU (ZeroChill) — code, upgrades & servers | HME Core";
 const description =
-  "ZeroChill network facts, servers, and the block 68,920 candidate combining a new mining wallet, 30-second blocks, smaller rewards and LWMA difficulty.";
+  "ZeroChill network facts, servers and proposed upgrades, paused for full security audit review with no scheduled activation.";
 
 export const Route = createFileRoute("/chains/zcu")({
   head: () => ({
@@ -47,7 +47,7 @@ const HISTORY: [string, string][] = [
   ["Oct 2026", "scan.zerochill.com certificate renewed and auto-renewal fixed."],
   [
     "Nov 29, 2026",
-    "Combined block 68,920 candidate built and locally tested; no live node or pool upgraded yet.",
+    "Combined candidate built and locally tested, then paused for full audit review. Block 68,920 withdrawn; no live node or pool upgraded.",
   ],
 ];
 
@@ -77,20 +77,20 @@ function ZcuPage() {
       </p>
 
       <section className="mt-10 rounded-md border border-primary/40 bg-card/50 p-5">
-        <p className="text-mono-label text-primary">Candidate · not deployed</p>
+        <p className="text-mono-label text-primary">On hold · audit review</p>
         <h2 className="mt-2 text-xl font-semibold text-foreground">
-          Combined upgrade at block 68,920
+          Proposed combined upgrade — paused
         </h2>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">
-          Estimated around <strong className="text-foreground">Nov 30, 2026 at 02:13 UTC</strong>{" "}
-          from the latest 40-block sample. The block number activates the change, not the clock. All
-          nodes and the pool need the reviewed release before then.
+          <strong className="text-foreground">No activation is scheduled.</strong>{" "}
+          Block 68,920 and the previous Nov 30 estimate are withdrawn. The live chain stays unchanged
+          while we review the full ZCU audit and agree on which concerns to address.
         </p>
         <div className="mt-5 overflow-x-auto rounded-md border border-border">
           <table className="w-full text-left text-xs">
             <thead className="text-mono-label text-brass">
               <tr>
-                {["Rule", "Through 68,919", "From 68,920"].map((heading) => (
+                {["Rule", "Current rules", "Proposed rules · on hold"].map((heading) => (
                   <th key={heading} className="border-b border-border p-3 font-normal">
                     {heading}
                   </th>
@@ -115,10 +115,10 @@ function ZcuPage() {
         </p>
         <div className="mt-5 flex flex-wrap gap-4 text-sm">
           <a href="/patches/zcu-mainnet-68920.patch" className="text-primary underline">
-            Tested consensus patch
+            Archived candidate patch · do not deploy
           </a>
           <a href="/install/zcu-build-68920.sh" className="text-primary underline">
-            Isolated build script
+            Paused build script
           </a>
           <a
             href="https://github.com/blockchainmint1/zcu-geth/tree/a877cbb27062ff7f42f8336075a911d1dc18ed4b"
@@ -128,9 +128,9 @@ function ZcuPage() {
           </a>
         </div>
         <p className="mt-4 text-xs leading-6 text-muted-foreground">
-          Local consensus, miner and pool-interface tests passed. Third-party audit, protected
-          source review, reviewed release, real merged-mining acceptance and live fleet upgrades are
-          still required.
+          Local candidate tests passed. The full source audit is now under review; it is not approval
+          of this candidate. Peer certificate checks, merged-mining commitments and old networking
+          code need priority review before any release or live upgrade.
         </p>
       </section>
 
@@ -157,12 +157,11 @@ function ZcuPage() {
       <h2 className="mt-10 text-xl font-semibold text-foreground">Open items</h2>
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
         <li>
-          Audit and review the combined candidate, publish a reviewed release, and prove real merged
-          mining.
+          Review the full audit and agree on fixes before changing code or the live network.
         </li>
         <li>
-          Upgrade every active ZCU node and the pool before block 68,920; leave stratum and other
-          coins alone.
+          Set a new activation height only after audit resolution and real merged-mining tests;
+          leave stratum and other coins alone.
         </li>
         <li>
           Review the unchanged 20-block maturity: at 30-second targets it becomes about 10 minutes

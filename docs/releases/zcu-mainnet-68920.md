@@ -1,10 +1,12 @@
 # ZCU combined mainnet upgrade — block 68,920
 
-Status: **candidate built and locally tested; not submitted, released, installed, or activated**. The activation estimate is approximately 2026-11-30 02:13 UTC, based on the live sample below. Blocks, not wall-clock timestamps, activate the rules.
+Status: **WITHDRAWN ACTIVATION / AUDIT HOLD — historical candidate only, do not deploy**. On Nov 29, Bobby paused all ZCU upgrades pending review of the full ZCU Geth audit and agreement on remediation. Block 68,920 and the Nov 30 02:13 UTC estimate are withdrawn. The old build entry point now exits before downloads or system changes. The byte-identical patch below is retained as historical evidence, not an approved schedule. No live node or pool was upgraded by this work.
+
+See `docs/releases/zcu-audit-review-2026-11-29.md` for findings, compatibility implications and approval gates. A fresh activation height and replacement reviewed candidate are required before any release.
 
 ## Requested rules
 
-All changes activate together on ZCU mainnet chain ID 90031273 at block **68,920**.
+The archived candidate encoded all changes together on ZCU mainnet chain ID 90031273 at block **68,920**. This schedule is withdrawn; the following table describes that historical artifact only.
 
 | Rule                   | Through block 68,919                         | From block 68,920                                   |
 | ---------------------- | -------------------------------------------- | --------------------------------------------------- |
@@ -26,7 +28,7 @@ Later blocks use LWMA-1 with a 60-block maximum window. Partial post-activation 
 
 This LWMA-1 variant has no separate aggregate minimum-weighted-time clamp. A one-second first post-activation sample can therefore raise difficulty approximately 30-fold. That startup response is covered by an exact regression vector and requires explicit auditor approval; it is not presented as a mainnet-proven outcome.
 
-Coinbase maturity remains **20 blocks**, so its expected real-time duration falls from about 60 minutes to about 10 minutes. Application confirmation counts and other block-count waits are not rewritten by this patch; their operators must review the sixfold change in wall-clock meaning.
+The RPC's advisory coinbase maturity remains **20 blocks**, so a pool following that policy would reduce its expected waiting time from about 60 minutes to about 10 minutes. The full audit identifies this as pool metadata, not an enforced on-chain spending lock. Application confirmation counts and other block-count waits are not rewritten by this patch; their operators must review the sixfold change in wall-clock meaning.
 
 ## Source reconciliation
 
@@ -87,7 +89,7 @@ If any gate fails, postpone activation before the network reaches block 68,920. 
 
 ## Not yet verified
 
-- No external audit or protected source review has occurred.
+- The Nov 29 full baseline-source audit has been received; it does not approve the combined candidate. Candidate-specific external audit and source review remain required.
 - No reviewed release has been published.
 - No live node or pool process has been upgraded or restarted.
 - No real merged-mining block has been accepted with this candidate.
