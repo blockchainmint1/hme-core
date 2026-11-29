@@ -33,3 +33,5 @@
 - ZCU source handoffs use review-only repository artifacts and draft pull requests; withdrawn candidates keep immutable patch evidence but their build entry points fail closed, preventing review publication from becoming deployment.
 - ZCU revised review patches use a nil-disabled per-chain Scrypt fork schedule, full-length virtual startup history, and compatibility/fork-ID plus independent importing-path tests; unconfigured genesis must retain legacy rules so preparation cannot activate mainnet.
 - EC2 rehearsal timing adjustments modify only checksum-verified test files in disposable source; retain production proof/difficulty checks and preserve failure status during cleanup so CPU limits cannot become consensus changes or false passes.
+
+- Chain overview headings, current/proposed summaries and facts share browser-safe chain-content and ChainOverview modules; reuse the report query for each asset so pages cannot drift into snapshot health claims.

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CHAIN_CONTENT } from "@/lib/chain-content";
 import { EcosystemDiagram } from "@/components/EcosystemDiagram";
 
 const title = "Chains — TXC, ISK & ZCU | HME Core";
@@ -21,21 +22,9 @@ export const Route = createFileRoute("/chains/")({
 });
 
 const CARDS = [
-  {
-    to: "/chains/txc",
-    name: "TXC — TEXITcoin",
-    note: "v0.26.1 live. Send To Many, smoother difficulty, checkpoint security.",
-  },
-  {
-    to: "/chains/isk",
-    name: "ISK — Iskander",
-    note: "v1.1.2. Upgrade planned: new payout address, smoother difficulty, Send To Many.",
-  },
-  {
-    to: "/chains/zcu",
-    name: "ZCU — ZeroChill",
-    note: "Proposed mining wallet, 30-second targets and LWMA upgrade paused for full audit review. No activation scheduled.",
-  },
+  { to: "/chains/txc", code: "TXC" },
+  { to: "/chains/isk", code: "ISK" },
+  { to: "/chains/zcu", code: "ZCU" },
 ] as const;
 
 function ChainsIndex() {
@@ -53,8 +42,9 @@ function ChainsIndex() {
             to={c.to}
             className="rounded-md border border-border bg-card/50 p-5 hover:border-primary"
           >
-            <h2 className="font-display text-lg text-foreground">{c.name}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{c.note}</p>
+            <h2 className="font-display text-lg text-foreground">{CHAIN_CONTENT[c.code].name} ({c.code})</h2>
+            <p className="mt-2 text-mono-label text-primary">{CHAIN_CONTENT[c.code].version}</p>
+            <p className="mt-3 text-sm leading-7 text-muted-foreground">{CHAIN_CONTENT[c.code].status}</p>
           </Link>
         ))}
       </div>

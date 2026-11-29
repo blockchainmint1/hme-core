@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { ChainOverview } from "@/components/ChainOverview";
 
-const title = "Code & Releases — TEXITcoin Core";
+const title = "TEXITcoin (TXC) — network, releases & nodes | HME Core";
 const description =
   "TEXITcoin Core releases, active development, consensus upgrades, patches, build guides, and security work.";
 
@@ -35,24 +36,23 @@ type Release = {
 const RELEASES: Release[] = [
   {
     tag: "v0.26.2",
-    date: "4 November 2026 · preparation, not a release date",
-    state: "audit",
+    date: "November 2026 · auditor sign-off 5 November",
+    state: "current",
     headline: "Emergency Omni security fix — retroactive token-state recount",
-    plain: "The Send To Many amount-overflow bug allowed unsigned amounts to become signed debits against recipients without their authorization. Three wallets lost a combined 84,377.826565 TSD. This was theft of existing tokens, not new issuance: total supply was conserved. The audited replacement patch is adopted, but final approval is pending and no new binary or live recount has been verified.",
+    plain: "The amount-overflow exploit was corrected in v0.26.2. Independent Ubuntu 22.04 and 24.04 recounts matched at block 378,191; fleet upgrades are recorded separately from bridge reconciliation.",
     changes: [
-      "Reject zero or out-of-range amounts and checked-total overflow in both parsing and validation, before signed balance updates",
-      "Retroactive correction from Send To Many activation at block 364,100; no new activation-height wait",
-      "Core 0.26.2, Omni 1.0.0 and token database version 10; a forced recount invalidates theft instructions while TXC transactions remain on-chain",
-      "Auditor's second patch registers the C++ amount regression suite; the 35 incompatible legacy Omni tests remain excluded",
-      "11 local Python checks pass; actual C++ compilation and two-node mainnet recount evidence are still required",
-      "Expected result: restore the three victims' TSD and invalidate unsupported downstream token movements; the 53,000 USDC bridge payout is not recovered by this fix",
+      "Reject zero, out-of-range recipient amounts and checked-total overflow before balance updates",
+      "Retroactive token-state correction; TXC transaction history is unchanged",
+      "Core 0.26.2 · Omni 1.0.0 · token database version 10",
+      "Two independent builds passed 6 C++ regression tests with 24 assertions",
+      "Recorded upgrades: node1, node2, Pionex, node-txc, mempool and the private mining pool",
     ],
-    who: "Every Omni-validating node, including explorer, wallet and bridge nodes, must upgrade and recount after approval. Public non-mining builds target Ubuntu 22.04 and 24.04; the pool requires a separate private mining build. Keep the bridge paused.",
+    who: "Every Omni-validating node must use corrected accounting. Public archives are non-mining only; the pool uses a separate private build. Bridge recovery and unknown-node accounting remain separate checks.",
   },
   {
     tag: "v0.26.1",
     date: "5 October 2026",
-    state: "current",
+    state: "past",
     headline: "Send To Many + smoother difficulty, live at block 364,100",
     plain: "The first coordinated rules upgrade since v0.25.1. Both new rules switch on at block 364,100 (about 6 October 2026, 16:30 UTC).",
     changes: [
@@ -190,51 +190,12 @@ function Code({ children }: { children: ReactNode }) {
 
 function CodePage() {
   return (
-    <main className="mx-auto max-w-6xl px-6 pt-16">
-      <div className="h-px w-24 ember-rule" />
-      <p className="mt-6 text-mono-label text-primary">TEXITcoin Core</p>
-      <h1 className="mt-4 max-w-3xl font-display text-4xl leading-tight text-foreground sm:text-6xl">
-        Releases, features, and network rules.
-      </h1>
-      <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">
-        One home for the code running today and the coordinated changes planned next. Every
-        consensus upgrade includes its reasoning, patch, test evidence, and rollout requirements.
-      </p>
-
-      <div className="mt-8 max-w-3xl rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground">
-        <strong className="text-destructive">Release files are for non-mining nodes only.</strong>{" "}
-        The official TXC release zips are built with mining switched off (no getblocktemplate,
-        submitblock or createauxblock). Never install them on a mining pool. Pools need a separate
-        mining (auxpow) build from source.
-      </div>
-
-      <section className="mt-14 grid border-y border-border md:grid-cols-2">
-        <div className="py-8 pr-0 md:border-r md:border-border md:pr-10">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-up/50 px-2.5 py-1 text-mono-label text-up">running now</span>
-            <span className="text-mono-label text-muted-foreground">released 5 October 2026</span>
-          </div>
-          <p className="mt-5 font-display text-4xl text-foreground">v0.26.1</p>
-          <p className="mt-2 text-lg text-foreground">Bulk payments + smoother difficulty</p>
-          <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Both rules activated at <strong className="text-foreground">block 364,100</strong>.
-            This remains the last shipped release, but its Send To Many amount checks are
-            vulnerable. The emergency v0.26.2 fix takes priority over feature development.
-          </p>
-        </div>
-        <div className="border-t border-border py-8 md:border-t-0 md:pl-10">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-destructive/50 px-2.5 py-1 text-mono-label text-destructive">emergency · awaiting approval</span>
-            <span className="text-mono-label text-muted-foreground">4 November 2026</span>
-          </div>
-          <p className="mt-5 font-display text-4xl text-foreground">v0.26.2</p>
-          <p className="mt-2 text-lg text-foreground">Close the token theft bug and recount</p>
-          <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-            Both auditor patches are adopted and the auditor approved execution of the test sequence. Final approval requires the compiled regression test
-            and matching recount evidence from node-omni and a second node. No activation
-            block is needed; no new build is verified live yet. The bridge stays paused.
-          </p>
-        </div>
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <ChainOverview chain="TXC" />
+      <section className="border-t border-border py-10">
+        <h2 className="font-display text-3xl">Upgrades & security</h2>
+        <p className="mt-5 max-w-3xl text-sm leading-7 text-muted-foreground">Send To Many and LWMA activated at block 364,100. v0.26.2 is the current released security correction; the detailed November evidence below is historical, not a fresh survey of all peers.</p>
+        <p className="mt-4 border-l-2 border-destructive pl-4 text-sm leading-7 text-muted-foreground"><strong className="text-destructive">Public archives are non-mining only.</strong> Pools require a separate private mining build. Do not install public node downloads on a mining pool.</p>
       </section>
 
       <section className="mt-8">
@@ -261,7 +222,7 @@ function CodePage() {
       <section className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-mono-label text-primary">v0.26.1 and next</p>
+            <p className="text-mono-label text-primary">Live features</p>
             <h2 className="mt-2 font-display text-3xl text-foreground">Features and upgrades</h2>
           </div>
           <span className="text-mono-label text-muted-foreground">3 workstreams</span>
@@ -295,8 +256,8 @@ function CodePage() {
         <Answer q="Why is v0.26 a minor release?">
           <p>It changes rules every validating node must understand identically. That requires a coordinated upgrade, not a routine fixes-only update.</p>
         </Answer>
-        <Answer q="When does it activate?">
-          <p>Block 364,100 — expected around 6 October 2026, 16:30 UTC. Send To Many and the new difficulty rule both switch on at that block. Nodes still on v0.25.2 will split off the network there.</p>
+        <Answer q="When did it activate?">
+          <p>Block 364,100. Send To Many and the new difficulty rule both switch on at that block. Nodes still on v0.25.2 will split off the network there.</p>
         </Answer>
         <Answer q="When is v1.0.0?">
           <p>After the new rules are proven in production, public nodes agree on one release, and no consensus change remains queued behind it.</p>
@@ -305,7 +266,7 @@ function CodePage() {
 
       <section className="mt-20">
         <h2 className="font-display text-3xl text-foreground">Release history</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Auditor-approved test preparation first, then the last shipped release and earlier history. Status checked 4 November 2026.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Current release first, followed by superseded releases. Status reviewed 29 November 2026.</p>
         <div className="mt-8 space-y-4">
           {RELEASES.map((release) => (
             <article key={release.tag} className="rounded-md border border-border bg-card/40 p-6">
@@ -424,18 +385,18 @@ function EmergencyReleaseEvidence() {
           <li>30,000 TSD revoke f67ea9c0…116a2 invalid ("Sender has insufficient balance"): the issuer never legitimately held those tokens. Not to be replaced.</li>
           <li>TSD supply: 184,022.59216700 — exactly the legitimate tokens outstanding.</li>
         </ul>
-        <p className="mt-3 text-xs leading-6 text-muted-foreground">Remaining rollout conditions: one existing node upgraded in place without -startclean must log "Loading persistent state: NONE (client version changed)" and match the reference hash before fleet rollout.</p>
+        <p className="mt-3 text-xs leading-6 text-muted-foreground">Historical sign-off reference only. Compare consensus values only at the identical block height and tip; current node health comes from latest reports above.</p>
       </div>
       <div>
-        <h4 className="font-display text-lg text-foreground">Release and rollout order</h4>
+        <h4 className="font-display text-lg text-foreground">Rollout record & separate bridge gates</h4>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-7 text-muted-foreground">
           <li>Review exactly the two checksum-pinned patches through the protected GitHub process. The commit must identify the consensus change and forced recount; tag v0.26.2 on the merge commit.</li>
           <li>Build clean Ubuntu 22.04 and 24.04 archives without EXTRA_PATCH or a dirty version stamp. Publish SHA-256 checksums beside public non-mining downloads; never publish private mining binaries.</li>
-          <li>Done: two-node recount evidence collected and auditor approval received. Next, upgrade one existing node in place (no -startclean) and confirm the forced-recount log line and matching hash. Preserve wallets, settings and evidence; do not restart pool stratum as part of the daemon upgrade.</li>
+          <li>Done: two-node recount evidence collected, auditor approval received and fleet upgrades recorded. Preserve wallets, settings and evidence; do not restart pool stratum as part of the daemon upgrade.</li>
           <li>Upgrade and recount all remaining nodes, then rebuild the token explorer index and resync the bridge history service.</li>
           <li>Reconcile bridge history keyed on block 378127. Keep TX-A76706CA on fraud hold until the corrected inbox and records are reconciled.</li>
           <li>Verify the bridge's successful-receipt and Transfer-log checks, unlinked-redemption delays and limits, and updated-node version and consensus gate before resuming. These are separate bridge-project changes.</li>
-          <li>Burn 53,000 TSD from the issuer-linked account as a recorded write-off to restore backing (supply becomes 131,022.59), then resume the bridge.</li>
+          <li>Any bridge write-off or resumption requires its own verified accounting and approval; no funds operation is authorized by this historical release record.</li>
         </ol>
         <p className="mt-3 text-sm leading-7 text-destructive">Keep the bridge paused. Do not enable issuer freezing. An unknown old node may retain the wrong token balances; our services must not trust its accounting. Normal TXC block history is not rewritten.</p>
       </div>

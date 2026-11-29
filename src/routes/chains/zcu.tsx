@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ChainOverview, ChainSection } from "@/components/ChainOverview";
 
-const title = "ZCU (ZeroChill) — code, upgrades & servers | HME Core";
+const title = "ZeroChill (ZCU) — network, releases & nodes | HME Core";
 const description =
-  "ZeroChill network facts, servers and proposed upgrades, paused for full security audit review with no scheduled activation.";
+  "ZeroChill live rules, reviewed upgrade source, node reports and Ubuntu 24.04 rehearsal evidence. No mainnet activation is scheduled.";
 
 export const Route = createFileRoute("/chains/zcu")({
   head: () => ({
@@ -34,23 +35,6 @@ const SERVERS: [string, string, string][] = [
   ],
 ];
 
-const HISTORY: [string, string][] = [
-  ["Sept 20, 2026", "Public ZCU connection set up."],
-  [
-    "Oct 2026",
-    "Public connections stopped answering; restarted. Management commands (admin, debug) removed from both public connections.",
-  ],
-  [
-    "Oct 2026",
-    "Installers changed to wallet-safe connections by default; outage alerts to Telegram added.",
-  ],
-  ["Oct 2026", "scan.zerochill.com certificate renewed and auto-renewal fixed."],
-  [
-    "Nov 29, 2026",
-    "Combined candidate built and locally tested, then paused for full audit review. Block 68,920 withdrawn; no live node or pool upgraded.",
-  ],
-];
-
 const UPGRADE_RULES: [string, string, string][] = [
   [
     "Required mining wallet",
@@ -59,117 +43,29 @@ const UPGRADE_RULES: [string, string, string][] = [
   ],
   ["Target block spacing", "180 seconds", "30 seconds"],
   ["Reward per block", "212 ZCU", "35.33333333 ZCU"],
-  ["Difficulty", "40-block interval", "LWMA-1 every block · up to 60 new blocks"],
+  ["Difficulty", "40-block interval", "LWMA-1 every block · 60-block padded startup window"],
 ];
 
 function ZcuPage() {
-  return (
-    <main className="mx-auto max-w-4xl px-6 py-12">
-      <p className="text-mono-label text-brass">Network · ZCU</p>
-      <h1 className="mt-2 font-display text-4xl text-foreground">ZeroChill (ZCU)</h1>
-      <p className="mt-4 text-muted-foreground">
-        An Ethereum-style chain secured by merge-mined Scrypt proof-of-work through our pool. Build
-        docs live at{" "}
-        <a href="https://zerochill.com/build" className="text-primary underline">
-          zerochill.com/build
-        </a>
-        .
-      </p>
-
-      <section className="mt-10 rounded-md border border-primary/40 bg-card/50 p-5">
-        <p className="text-mono-label text-primary">On hold · audit review</p>
-        <h2 className="mt-2 text-xl font-semibold text-foreground">
-          Proposed combined upgrade — paused
-        </h2>
-        <p className="mt-3 text-sm leading-7 text-muted-foreground">
-          <strong className="text-foreground">No activation is scheduled.</strong>{" "}
-          Block 68,920 and the previous Nov 30 estimate are withdrawn. The live chain stays unchanged
-          while we review the full ZCU audit and agree on which concerns to address.
-        </p>
-        <div className="mt-5 overflow-x-auto rounded-md border border-border">
-          <table className="w-full text-left text-xs">
-            <thead className="text-mono-label text-brass">
-              <tr>
-                {["Rule", "Current rules", "Proposed rules · on hold"].map((heading) => (
-                  <th key={heading} className="border-b border-border p-3 font-normal">
-                    {heading}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {UPGRADE_RULES.map(([rule, before, after]) => (
-                <tr key={rule}>
-                  <td className="p-3 text-foreground">{rule}</td>
-                  <td className="break-all p-3 text-muted-foreground">{before}</td>
-                  <td className="break-all p-3 text-foreground">{after}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-4 text-sm leading-7 text-muted-foreground">
-          Expected daily issuance stays effectively unchanged at 101,759.9999904 ZCU. Activation
-          difficulty starts at one-sixth of the prior block, then adjusts every block. Old
-          three-minute intervals stay out of the new LWMA window.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-4 text-sm">
-          <a href="/patches/zcu-mainnet-68920.patch" className="text-primary underline">
-            Archived candidate patch · do not deploy
-          </a>
-          <a href="/install/zcu-build-68920.sh" className="text-primary underline">
-            Paused build script
-          </a>
-          <a
-            href="https://github.com/blockchainmint1/zcu-geth/tree/a877cbb27062ff7f42f8336075a911d1dc18ed4b"
-            className="text-primary underline"
-          >
-            Pinned base source
-          </a>
-        </div>
-        <p className="mt-4 text-xs leading-6 text-muted-foreground">
-          Local candidate tests passed. The full source audit is now under review; it is not approval
-          of this candidate. Peer certificate checks, merged-mining commitments and old networking
-          code need priority review before any release or live upgrade.
-        </p>
-      </section>
-
-      <h2 className="mt-10 text-xl font-semibold text-foreground">Servers</h2>
-      <div className="mt-4 divide-y divide-border rounded-md border border-border text-sm">
-        {SERVERS.map(([n, r, p]) => (
-          <div key={n} className="grid gap-1 p-3 sm:grid-cols-3">
-            <span className="text-foreground">{n}</span>
-            <span className="text-muted-foreground">{r}</span>
-            <span className="text-mono-label text-primary">{p}</span>
-          </div>
-        ))}
-      </div>
-
-      <h2 className="mt-10 text-xl font-semibold text-foreground">History</h2>
-      <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-        {HISTORY.map(([d, t], i) => (
-          <li key={i}>
-            <span className="text-mono-label text-brass">{d}</span> — {t}
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="mt-10 text-xl font-semibold text-foreground">Open items</h2>
-      <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-        <li>
-          Review the full audit and agree on fixes before changing code or the live network.
-        </li>
-        <li>
-          Set a new activation height only after audit resolution and real merged-mining tests;
-          leave stratum and other coins alone.
-        </li>
-        <li>
-          Review the unchanged 20-block maturity: at 30-second targets it becomes about 10 minutes
-          instead of 60. Application confirmation counts need the same review.
-        </li>
-        <li>Confirm which machine feeds ZCU merged-mining work.</li>
-        <li>Move scan.zerochill.com to the mempool server, or keep it where it is.</li>
-      </ul>
-    </main>
-  );
+  return <main className="mx-auto max-w-6xl px-6 py-12">
+    <ChainOverview chain="ZCU" />
+    <ChainSection title="Upgrades & security">
+      <h3 className="font-display text-xl text-foreground">Reviewed source merged · no activation scheduled</h3>
+      <p>The reviewed source is on protected main at <code className="break-all">a73df0087d8175b743e42a71a3b95533cea1f7fc</code>. This is source preparation, not a published release or live-chain upgrade. Block 68,920 and the former date estimate are withdrawn.</p>
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{['Rule', 'Live mainnet', 'Reviewed proposal · not live'].map(label => <th key={label} className="border-b border-border p-3 text-brass">{label}</th>)}</tr></thead><tbody>{UPGRADE_RULES.map(([rule, before, after]) => <tr key={rule} className="border-b border-border"><td className="p-3">{rule}</td><td className="min-w-40 break-all p-3">{before}</td><td className="min-w-40 break-all p-3 text-foreground">{after}</td></tr>)}</tbody></table></div>
+      <p>Proposed expected daily issuance is 101,759.9999904 ZCU, effectively unchanged from 101,760. The destination wallet is owner-confirmed but is not yet active. The initial difficulty is one-sixth of the previous block, with a full padded startup window.</p>
+      <ul className="list-disc space-y-2 pl-5"><li>Reviewed source removes certificate-gated peering, enforces one merged-mining commitment, bounds extraData and hardens networking and pool work retention.</li><li>Activation and economic parameters require validated per-chain configuration. Unscheduled chains keep legacy rules.</li><li>EC2 rehearsal passed in 563.45 seconds on Ubuntu 24.04: three real Scrypt proofs, certificate-free sync and independently matching tips. Its 14 ZCU reward and 0x…1234 wallet were test-only values, not the proposed mainnet economics.</li><li>Actual Yiimp testing remains held until HME Pool is ready. Current pool: Ubuntu 22.04; replacement target: Ubuntu 24.04. No production stratum changes are authorized.</li></ul>
+    </ChainSection>
+    <ChainSection title="Release history">
+      <div className="grid gap-4 border-b border-border pb-5 sm:grid-cols-[10rem_1fr]"><strong className="text-foreground">29 Nov 2026</strong><p>Audit fixes reviewed; source merged through protected PR #2. Local and Ubuntu 24.04 EC2 open-peer rehearsals passed. No tag, release, deployment or activation.</p></div>
+      <div className="grid gap-4 border-b border-border pb-5 sm:grid-cols-[10rem_1fr]"><strong className="text-foreground">Oct 2026</strong><p>Wallet-safe public API defaults, notification work and explorer certificate renewal recorded. These are service changes, not the proposed consensus upgrade.</p></div>
+      <div className="grid gap-4 sm:grid-cols-[10rem_1fr]"><strong className="text-foreground">20 Sept 2026</strong><p>Public ZCU wallet connection established.</p></div>
+      <details className="border-t border-border pt-5"><summary className="cursor-pointer text-foreground">Historical server roles · October inventory · recheck before consolidation</summary><div className="mt-4 divide-y divide-border">{SERVERS.map(([name, role]) => <div key={name} className="grid gap-2 py-3 sm:grid-cols-2"><span className="text-foreground">{name}</span><span>{role}</span></div>)}</div><p className="mt-4">Inventory is not a current health check or permission to shut down a server.</p></details>
+    </ChainSection>
+    <ChainSection title="Resources & next steps">
+      <ul className="list-disc space-y-2 pl-5"><li>Check replacement-pool files and readiness before an isolated actual Yiimp rehearsal.</li><li>Coordinate confirmation policy: 20 blocks at the current cadence, approximately 120 after the proposed change. Raising it early creates roughly a six-hour wait.</li><li>Rehearse the reviewed binary and amended genesis configuration across every node; reproduce release builds and obtain final release sign-off.</li><li>Choose activation only after fleet readiness. No activation is scheduled.</li></ul>
+      <div className="flex flex-wrap gap-5"><a href="https://zerochill.com/build" className="text-brass underline">ZeroChill build documentation ↗</a><a href="https://github.com/blockchainmint1/hme-zcu-geth/pull/2" className="text-brass underline">Reviewed source merge ↗</a><a href="/patches/zcu-review3.patch" className="text-brass underline">Reviewed consensus patch</a></div>
+      <details className="border-t border-border pt-5"><summary className="cursor-pointer text-foreground">Withdrawn candidate · historical evidence only</summary><p className="mt-3"><a href="/patches/zcu-mainnet-68920.patch" className="text-brass underline">Archived 68,920 patch</a> is superseded. Its <a href="/install/zcu-build-68920.sh" className="text-brass underline">disabled build script</a> must not be used for deployment.</p></details>
+    </ChainSection>
+  </main>;
 }

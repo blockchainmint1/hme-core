@@ -2,15 +2,15 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { latestPerNode, nodeReportsQuery, reportState } from "@/lib/node-reports";
 
-export function IskNodeReports() {
+export function ChainNodeReports({ asset }: { asset: "TXC" | "ISK" | "ZCU" }) {
   const { data = [], isPending, isError } = useQuery(nodeReportsQuery);
-  const rows = latestPerNode(data.filter((report) => report.asset === "ISK"));
+  const rows = latestPerNode(data.filter((report) => report.asset === asset));
 
   return (
     <div className="space-y-4">
       <Link to="/monitor/reports" className="text-primary underline underline-offset-4">All node reports</Link>
       {isError && <p role="alert">Current reports could not be refreshed. Try again shortly.</p>}
-      {isPending ? <p>Loading ISK reports…</p> : rows.length === 0 ? <p>No ISK reports received yet.</p> : (
+      {isPending ? <p>Loading {asset} reports…</p> : rows.length === 0 ? <p>No {asset} reports received yet. This is not proof of an outage.</p> : (
         <div className="overflow-x-auto rounded-md border border-border">
           <table className="w-full text-left text-xs">
             <thead className="text-mono-label text-brass">
@@ -34,3 +34,4 @@ export function IskNodeReports() {
     </div>
   );
 }
+export function IskNodeReports() { return <ChainNodeReports asset="ISK" />; }

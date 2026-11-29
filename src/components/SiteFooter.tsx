@@ -6,9 +6,9 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 md:grid-cols-[2fr_1fr_1fr]">
         <div>
           <div className="h-px w-24 ember-rule" />
-          <p className="mt-5 font-display text-lg text-foreground">TXC Core</p>
+          <p className="mt-5 font-display text-lg text-foreground">Honest Money Core</p>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-            The public log of TEXITcoin network updates, code changes, and node work.
+            Network updates, releases and node work for TEXITcoin, Iskander and ZeroChill.
             Part of the{" "}
             <a
               href="https://honest.money"
@@ -23,13 +23,16 @@ export function SiteFooter() {
         </div>
 
         <div>
-          <p className="text-mono-label text-muted-foreground">Project</p>
+          <p className="text-mono-label text-muted-foreground">Chains &amp; development</p>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
               <Link to="/chains/txc" className="text-muted-foreground hover:text-foreground">
-                Code &amp; releases
+                TEXITcoin (TXC)
               </Link>
             </li>
+            <li><Link to="/chains/isk" className="text-muted-foreground hover:text-foreground">Iskander (ISK)</Link></li>
+            <li><Link to="/chains/zcu" className="text-muted-foreground hover:text-foreground">ZeroChill (ZCU)</Link></li>
+            <li><Link to="/chains/integration" className="text-muted-foreground hover:text-foreground">App integration guide</Link></li>
             <li>
               <Link to="/chains/txc/send-to-many" className="text-muted-foreground hover:text-foreground">
                 Send To Many
@@ -91,7 +94,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <p className="mx-auto max-w-6xl px-6 py-5 text-mono-label text-muted-foreground">
-          TEXITcoin — open source, community run.
+          Honest Money Ecosystem · TXC · ISK · ZCU
         </p>
       </div>
     </footer>
