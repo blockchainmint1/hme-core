@@ -31,3 +31,4 @@
 - Omni consensus bug fixes that only remove invalid state ship without an activation height and require a one-time -startclean reparse, so exploit transactions are invalidated retroactively on every node.
 - TXC emergency recount evidence is judged only after sync; consensus comparisons require identical block heights and tip hashes, and node checks never substitute for the auditor's full two-node sign-off.
 - ZCU source handoffs use review-only repository artifacts and draft pull requests; withdrawn candidates keep immutable patch evidence but their build entry points fail closed, preventing review publication from becoming deployment.
+- ZCU revised review patches use a nil-disabled per-chain Scrypt fork schedule, full-length virtual startup history, and compatibility/fork-ID plus independent importing-path tests; unconfigured genesis must retain legacy rules so preparation cannot activate mainnet.
