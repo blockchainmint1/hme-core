@@ -22,6 +22,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU combined network upgrade
 
+- [x] Dec 6 21:51 UTC auditor review: correct the stale no-re-init explanation and prepare current firewall-evidence collection instructions; no runtime changes.
+- [ ] Collect node2 read-only refresh and current attached AWS/DigitalOcean plus host firewall rules for all five ZCU hosts, submit together for auditor yes/no before the first restart — blocked on operator-run output; no connected server/AWS/DigitalOcean access in this workspace.
 - [x] Dec 6: replace withdrawn open-network rev3 with draft rev4 after Bobby approved documentation only: two restarts per host, rootkey-only removal on original binaries first, authkey removal and reviewed binary swaps second; baseline peer checks, phase-aware rollback, firewall gate and two attended pool pauses. No servers changed.
 - [x] Dec 6 21:42 UTC: apply Bobby-approved build-recipe amendment (named release branch and UTC), record independently reproduced release SHA256 5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0, and prepare node2's Phase 1 checklist/read-only refresh; no server restart authorized or performed.
 - [ ] Execute ZCU open-network rev4 after refreshed firewall/config/peer preflights pass and Bobby, who is also the pool operator, approves attended live maintenance; auditor procedure sign-off and independent release fingerprint are recorded. No economics activation is included.

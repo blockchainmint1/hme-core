@@ -9,8 +9,9 @@ and 180-second timing stay exactly as today: `ZCUUpgradeBlock` stays unset, so t
 legacy rules apply (CheckConfigForkOrder rejects upgrade parameters without a block).
 
 ## Why no genesis re-init is needed for this step
-The review code removed the built-in mining wallet and reads it from stored chain
-config. node2's stored config (admin_nodeInfo, 2026-12-06) already contains:
+This migration uses the existing stored chain configuration; it does not require
+rewriting genesis or changing the mining wallet. node2's stored config
+(admin_nodeInfo, 2026-12-06) already contains:
 `scrypt.requiredCoinbaseAddress = 0xe3aa1b921b0865e4092eb2ce2672fcac3990bdfe`,
 `requiredCoinbaseActivationHeight = 1`, chainId 90031273. Pre-flight 1 confirms the
 same on every node before its swap; any node that differs stops the step.
@@ -217,3 +218,11 @@ as part of this revision.
 
 Node2's review-only first-step checklist and read-only refresh command are in
 `zcu-node2-phase1-preparation-2026-12-06.md`.
+
+The auditor's 21:51 UTC review accepts the preparation and read-only refresh,
+not the restart. Submit fresh node2 output together with actual current 31347
+rules for node1, node2, node3, the pool and DigitalOcean. Earlier descriptions
+of applied restrictions do not satisfy this gate. If world access exists on any
+host, Phase 1 waits. Collection instructions are in
+`zcu-current-preflight-evidence-2026-12-06.md`; no live output has been collected
+by this workspace, which has no connected server/AWS/DigitalOcean access.
