@@ -36,3 +36,4 @@
 
 - Chain overview headings, current/proposed summaries and facts share browser-safe chain-content and ChainOverview modules; reuse the report query for each asset so pages cannot drift into snapshot health claims.
 - ZCU work areas and dated milestones are maintained in a focused page component with immutable evidence links; separate code/test completion from live release status to avoid implying activation.
+- ZCU release reproduction uses a named branch at the pinned commit and UTC; detached HEAD omits the linked commit date and changes the binary fingerprint.

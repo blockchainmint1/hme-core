@@ -23,7 +23,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 ## ZCU combined network upgrade
 
 - [x] Dec 6: replace withdrawn open-network rev3 with draft rev4 after Bobby approved documentation only: two restarts per host, rootkey-only removal on original binaries first, authkey removal and reviewed binary swaps second; baseline peer checks, phase-aware rollback, firewall gate and two attended pool pauses. No servers changed.
-- [ ] Execute ZCU open-network rev4 only after the auditor signs the exact corrected plan, an independently reproduced release checksum is recorded, current firewall/config/peer preflights pass, and Bobby plus the pool operator approve live maintenance; no economics activation is included.
+- [x] Dec 6 21:42 UTC: apply Bobby-approved build-recipe amendment (named release branch and UTC), record independently reproduced release SHA256 5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0, and prepare node2's Phase 1 checklist/read-only refresh; no server restart authorized or performed.
+- [ ] Execute ZCU open-network rev4 after refreshed firewall/config/peer preflights pass and Bobby, who is also the pool operator, approves attended live maintenance; auditor procedure sign-off and independent release fingerprint are recorded. No economics activation is included.
 - [x] Nov 29 continue review-only remediation after Bobby's "keep going": publish zcu-review2.patch at d59f58d0 and GitHub draft PR #1 commit 6a857f8043510a78de77774c546c83623e5aa224; single-child commitments, bounded extraData, focused p2p fixes, pool retention/idempotency, fail-closed difficulty, and private regressions included. Nine Go packages/tests+vet, 14 delivery tests, clean reconstruction and real 194.59-second private rehearsal passed; no merge or deployment.
 - [x] Implement Bobby's Nov 29 03:18 UTC choice of an open public ZCU network in review2: certificate gating removed, stale certificate flags ignored, migration/public-handshake regression and documentation included; review only, no live configuration change.
 - [x] Confirm old-wallet custody and accounting: Bobby explicitly confirmed on Nov 29 at 03:16 UTC that the old mining wallet is controlled and its approximately 14.5 million ZCU historical mining balance is accounted for; no keys or funds were requested or moved.
@@ -60,7 +61,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU consolidation assessment
 
-- [ ] Simplify ZCU firewall rules after the audited open-network migration: separate public P2P/web access from private RPC and operator SSH, remove verified redundant rules only after all attached groups and affected hosts are checked. Current shared-group screenshot lists three EC2 instances; exact names/attachments and live dependencies still need confirmation. No firewall edits authorized or performed.
+- [ ] Simplify ZCU firewall rules after the audited open-network migration: separate public P2P/web access from private RPC and operator SSH, remove verified redundant rules only after all attached groups and affected hosts are checked. Shared group confirmed on node1/node2/node3; temporary AWS and DO restrictions separately approved and reported applied, with baseline connections preserved. Final public opening and simplification remain unapproved.
 - [ ] Review AWS bill and inventory VPC paid services (VPN, endpoints, NAT gateways, public IPs) before recommending removal — needs current AWS resource/dependency inventory
 - [ ] Inventory services and dependencies on AWS RPC, boot/validator, explorer/validator, and the mempool — requires read-only output from the boxes
 - [ ] Verify consensus, active block producers, boot peers, and explorer dependencies before proposing any shutdown

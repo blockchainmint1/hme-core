@@ -1,6 +1,6 @@
 # ZCU open-network step — draft for auditor sign-off (2026-12-06)
 
-Status: rev4 — DRAFT, awaiting auditor signature on the corrected two-phase procedure. Rev3 is withdrawn and MUST NOT be executed: its mixed-version peer invariant was impossible. Bobby approved preparing this document only on 2026-12-06 at 19:30 UTC. No server, service, firewall, binary or chain data has been changed by this revision. No activation is scheduled.
+Status: rev4 with approved build-recipe amendment — PREPARATION ONLY. The auditor signed the two-phase procedure and now reports independent byte-for-byte reproduction of the release binary. Bobby approved the recipe correction and preparation of node2's first step on 2026-12-06 at 21:42 UTC, explicitly with no restart yet. Rev3 remains withdrawn and MUST NOT be executed. This documentation revision changes no server, service, firewall, binary or chain data. No activation is scheduled.
 
 ## Scope
 Move all five live ZCU geth processes onto one reviewed program (hme-zcu-geth main
@@ -34,10 +34,10 @@ IMG=golang:1.21.13-bookworm@sha256:c6a5b9308b3f3095e8fde83c8bf4d68bd101fce606c1a
 COMMIT=a73df0087d8175b743e42a71a3b95533cea1f7fc
 rm -rf /tmp/zcu-release && mkdir -p /tmp/zcu-release/out
 git clone https://github.com/blockchainmint1/hme-zcu-geth.git /tmp/zcu-release/src
-git -C /tmp/zcu-release/src checkout --detach "$COMMIT"
+git -C /tmp/zcu-release/src checkout -B release-a73df008 "$COMMIT"
 test "$(git -C /tmp/zcu-release/src rev-parse HEAD)" = "$COMMIT"
 docker run --rm -v /tmp/zcu-release/src:/src -v /tmp/zcu-release/out:/out -w /src \
-  -e GOFLAGS=-trimpath -e CGO_ENABLED=1 "$IMG" \
+  -e TZ=UTC -e GOFLAGS=-trimpath -e CGO_ENABLED=1 "$IMG" \
   bash -c 'git config --global --add safe.directory /src && make geth && cp build/bin/geth /out/geth'
 sha256sum /tmp/zcu-release/out/geth
 docker run --rm -v /tmp/zcu-release/out:/out "$IMG" /out/geth version   # must show Git Commit a73df008…
@@ -47,8 +47,20 @@ Run twice on separate machines; both of ours and the auditor's must give one ide
 sha256. That hash (written into this file as RELEASE_SHA256 before the first restart) is the only
 binary installed. The auditor's host-build `e747c012…` is a reference only.
 
-RELEASE_SHA256: **NOT YET RECORDED — execution blocked.** The recipe is retained from
-rev2; no container build or independent reproduction was run for this document revision.
+RELEASE_SHA256: **5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0**.
+
+The auditor's uploaded `The_fingerprints_localize_it_well._Sizes_are_pasted.md`
+reports independently unpacking and verifying the pinned image layers, building
+inside that filesystem with the project's `make geth`, and reproducing this hash
+and Go build ID byte-for-byte. Bobby's two test-host results previously reported
+the same hash. This workspace reviewed that evidence; it did not rerun those builds.
+
+The initial mismatch was the linked commit-date string, not a source-code change:
+the build helper skips that date for detached HEAD. Use the named branch above
+and UTC consistently; preserve the exact-commit check. The matching binary prints
+`Git Commit Date: 20261129`. Earlier differing fingerprints are not release targets.
+The existing matching binaries do not need rebuilding. Build verification is
+cleared by the auditor's report, not permission to restart live hosts.
 
 ## Do NOT run `geth init`
 Auditor proved (2026-12-06): new binary started on a datadir written by today's binary,
@@ -184,15 +196,24 @@ The auditor withdrew amendment 2 and the single-restart procedure, confirmed str
 peers reject converted peers whichever side dials, and requested this two-phase
 replacement for signature. Earlier rev3 approval wording is superseded, not authority
 to execute. The uploaded note says "Fold this into rev4 and I will sign that";
-it is not a signature on this document.
+it was not a signature on this document. Subsequent uploaded sign-off approved
+rev4; the latest independent-build report explicitly says the matching release
+hash satisfies rev4's gate and leaves current preflights and attended maintenance
+approval as the remaining conditions for the first Phase 1 restart.
 
 Retained prior auditor findings: the pinned image digest resolves to the Go 1.21.13
 bookworm index; the reported copied-datadir import preserved legacy rules through
 3,560 blocks; node3 needs debug tracing; node-zcu's checked public RPC exposed no
 admin/debug. These are reported prior checks, not freshly rerun live observations.
 
-Before execution, obtain the auditor's signature on this exact revision, an identical
-independently reproduced RELEASE_SHA256, current per-host preflight/firewall evidence,
-and separate owner/operator approval for the attended live maintenance and any
-temporary/public firewall edits. No binary was built or installed, no GitHub source
-was changed, and no runtime or rehearsal test was run as part of this revision.
+Auditor procedure sign-off and independently reproduced RELEASE_SHA256 are now
+recorded. Before execution, refresh per-host preflight/firewall evidence and obtain
+separate owner/operator approval for attended live maintenance. Bobby is the pool
+operator; preparation approval is not restart approval. Temporary AWS/DO restrictions
+were separately approved and reported applied earlier in this conversation; this
+revision changes none of them and authorizes no public opening. No binary was built
+or installed, no GitHub source was changed, and no runtime or rehearsal test was run
+as part of this revision.
+
+Node2's review-only first-step checklist and read-only refresh command are in
+`zcu-node2-phase1-preparation-2026-12-06.md`.
