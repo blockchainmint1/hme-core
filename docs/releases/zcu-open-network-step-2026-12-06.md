@@ -1,6 +1,6 @@
 # ZCU open-network step — draft for auditor sign-off (2026-12-06)
 
-Status: DRAFT rev2 (exact flags + container recipe, for auditor signature). Nothing has been changed on any server. No activation is scheduled.
+Status: rev3 — auditor SIGNED rev2 with two amendments (folded in below). Approved to execute; not yet executed. Nothing has been changed on any server. No activation is scheduled.
 
 ## Scope
 Move all five live ZCU geth processes onto one reviewed program (hme-zcu-geth main
@@ -89,3 +89,22 @@ A fresh outside node with no certificate files syncs to the tip and stays in syn
 ## Out of scope
 New wallet, 35.33333333 reward, 30-second spacing, LWMA, confirmation policy, and the
 replacement pool. Those need a scheduled activation and genesis amendment later.
+
+## Rev3 amendments (auditor sign-off, 2026-12-06)
+1. **Order is node2, node-zcu, node1, node3, pool** (replaces the order column above).
+   node-zcu's only peer is node2, so converting node-zcu first would isolate it.
+2. **"Peer count back to previous value" is withdrawn.** Converted nodes are refused by
+   still-strict nodes by design. Instead, at every step the one check that must never
+   fail: **the pool sees all three AWS nodes** (the block path). Expected peers per step
+   come from the auditor's table in the ZCU Upgrade 68920 Review. Steps 1–4 run back to
+   back in one session so the mixed state lasts minutes.
+   Open clarification for the auditor before step 1: confirm the pool (still on rootkey
+   until step 5) keeps converted node2/node1/node3 as peers, i.e. the certificate check
+   does not reject them on the pool's side. If it would, the invariant cannot hold.
+3. Notes: after trimming `admin`, check peers via the IPC socket
+   (`geth attach <datadir>/geth.ipc --exec admin.peers.length`). BlockScout uses debug
+   tracing, so **node3 keeps `debug`** and drops only `admin`. Record each node's new
+   sha256 and `geth version` after its swap; that is the baseline for the economics fork.
+4. Verified by auditor: image digest resolves to the current 1.21.13-bookworm index;
+   node-zcu public RPC exposes no admin/debug; the binary has no built-in ZCU bootnodes,
+   so the published static-nodes file and three hostnames must be accurate before ports open.
