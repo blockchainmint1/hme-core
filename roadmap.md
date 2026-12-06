@@ -22,6 +22,8 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU combined network upgrade
 
+- [x] Dec 6: replace withdrawn open-network rev3 with draft rev4 after Bobby approved documentation only: two restarts per host, rootkey-only removal on original binaries first, authkey removal and reviewed binary swaps second; baseline peer checks, phase-aware rollback, firewall gate and two attended pool pauses. No servers changed.
+- [ ] Execute ZCU open-network rev4 only after the auditor signs the exact corrected plan, an independently reproduced release checksum is recorded, current firewall/config/peer preflights pass, and Bobby plus the pool operator approve live maintenance; no economics activation is included.
 - [x] Nov 29 continue review-only remediation after Bobby's "keep going": publish zcu-review2.patch at d59f58d0 and GitHub draft PR #1 commit 6a857f8043510a78de77774c546c83623e5aa224; single-child commitments, bounded extraData, focused p2p fixes, pool retention/idempotency, fail-closed difficulty, and private regressions included. Nine Go packages/tests+vet, 14 delivery tests, clean reconstruction and real 194.59-second private rehearsal passed; no merge or deployment.
 - [x] Implement Bobby's Nov 29 03:18 UTC choice of an open public ZCU network in review2: certificate gating removed, stale certificate flags ignored, migration/public-handshake regression and documentation included; review only, no live configuration change.
 - [x] Confirm old-wallet custody and accounting: Bobby explicitly confirmed on Nov 29 at 03:16 UTC that the old mining wallet is controlled and its approximately 14.5 million ZCU historical mining balance is accounted for; no keys or funds were requested or moved.
