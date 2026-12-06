@@ -60,6 +60,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU consolidation assessment
 
+- [ ] Simplify ZCU firewall rules after the audited open-network migration: separate public P2P/web access from private RPC and operator SSH, remove verified redundant rules only after all attached groups and affected hosts are checked. Current shared-group screenshot lists three EC2 instances; exact names/attachments and live dependencies still need confirmation. No firewall edits authorized or performed.
 - [ ] Review AWS bill and inventory VPC paid services (VPN, endpoints, NAT gateways, public IPs) before recommending removal — needs current AWS resource/dependency inventory
 - [ ] Inventory services and dependencies on AWS RPC, boot/validator, explorer/validator, and the mempool — requires read-only output from the boxes
 - [ ] Verify consensus, active block producers, boot peers, and explorer dependencies before proposing any shutdown
