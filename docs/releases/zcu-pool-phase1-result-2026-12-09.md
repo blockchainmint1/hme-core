@@ -12,3 +12,10 @@ With that confirmation, all five hosts are through Phase 1. Phase 2 (release bin
 
 ## Post-restart block confirmed (22:39:40 UTC, workspace external check)
 Block **73560** 0x3af27eafe049757a51d403e4380bd871c12603309d41e6dc2e1fd477f3803d9f, miner 0xe3aa…bdfe, timestamp 22:37:58 UTC (2 min 37 s after restart), identical on node-zcu.honest.money and rpc.zerochill.com. The restarted pool is producing blocks. **Phase 1 is complete on all five hosts** pending auditor acceptance.
+
+## Auditor acceptance (22:40 UTC)
+Auditor closed Phase 1 on all five hosts; independently confirmed 73559/73560 hashes, legacy wallet, unchanged peers. Firewalls still admit only the five known addresses.
+
+Phase 2 entry conditions (separate yes/no per host): (1) fresh five-host refresh — rootkey gone, authkey present, Phase 1 binaries, full peer sets by ID; (2) release binary staged and hash-verified 5549e78a… on each host before swap; (3) edits per signed table — node-zcu keeps zcu user, node3 keeps debug, pool keeps mining flags; (4) firewalls unchanged, public opening separate with outside acceptance test; (5) same order, one attended session, pool last with mined-block gate; a missing peer is a failure; (6) rollback = Phase 1 state (original binary + Phase 1 wrapper, never rootkey).
+
+Open items for public opening: mempool host's read endpoint; retire scan.zerochill.com and fix README/wallet instructions pointing to it; SSH and 8080 world-open on three AWS nodes; stale built-in-wallet sentence in parent procedure.
