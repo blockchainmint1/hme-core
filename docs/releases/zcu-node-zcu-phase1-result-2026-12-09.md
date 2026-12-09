@@ -88,3 +88,5 @@ Node1 gates before any restart approval:
 ## 44.221.253.136 lookup (02:42 UTC, Dec 9 2026)
 
 Bobby checked Elastic IPs and instances: the address is not in the account (a released IP from the removed ZCU servers). Decision: remove both zcu-rpc-sg 31347 rules (TCP and UDP) for 44.221.253.136 before node1 Phase 1. Removal confirmation pending.
+
+Confirmed 02:46 UTC: zcu-rpc-sg now has 4 inbound rules (22, 8080, 80, 443 from 0.0.0.0/0); both 44.221.253.136 31347 rules removed. Node1 31347 access comes only from the shared restricted ZCU group.
