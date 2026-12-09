@@ -1,7 +1,7 @@
 # node-zcu — Phase 1 restart runbook (auditor approved 2026-12-09)
 
-Auditor approval: **node-zcu.honest.money Phase 1 only**. Bobby's separate approval
-of the window is required and is recorded asynchronously. Not authorized: any other
+Auditor approval: **node-zcu.honest.money Phase 1 only**. Bobby separately approved
+this maintenance window at 02:24 UTC on 2026-12-09. Not authorized: any other
 host, Phase 2, certificate deletion, binary swap, firewall change, public P2P,
 economics change, `geth init`, systemd reload or any other service restart.
 
