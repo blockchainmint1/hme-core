@@ -74,3 +74,13 @@ identifying or Bobby-approved removal of the `44.221.253.136` allowance and a
 pre-flight showing no connection from that address. No further restart is approved.
 This result uses operator-supplied output plus the independent public RPC comparison;
 the workspace did not access or restart the server.
+
+## Auditor acceptance (02:35 UTC, Dec 9 2026)
+
+The auditor accepted node-zcu Phase 1 as complete: both public nodes held block 73,157 at the recorded hash (tip 73,159), with unchanged peer counts and clients. Two of five hosts are through Phase 1.
+
+Node1 gates before any restart approval:
+1. Identify 44.221.253.136 (Elastic IPs / instances). If not ours, remove both zcu-rpc-sg 31347 rules with Bobby's approval before restart; node1 must show no connection to it.
+2. Peers read over IPC only; HTTP admin stays disabled.
+3. Four expected peers (node2 outbound; node3, node-zcu, pool inbound) must return within 10 minutes.
+4. rpc.zerochill.com must answer again with the same client and current tip within five minutes of the service becoming active.
