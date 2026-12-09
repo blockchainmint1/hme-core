@@ -84,3 +84,7 @@ Node1 gates before any restart approval:
 2. Peers read over IPC only; HTTP admin stays disabled.
 3. Four expected peers (node2 outbound; node3, node-zcu, pool inbound) must return within 10 minutes.
 4. rpc.zerochill.com must answer again with the same client and current tip within five minutes of the service becoming active.
+
+## 44.221.253.136 lookup (02:42 UTC, Dec 9 2026)
+
+Bobby checked Elastic IPs and instances: the address is not in the account (a released IP from the removed ZCU servers). Decision: remove both zcu-rpc-sg 31347 rules (TCP and UDP) for 44.221.253.136 before node1 Phase 1. Removal confirmation pending.
