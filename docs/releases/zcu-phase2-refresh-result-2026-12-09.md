@@ -1,6 +1,6 @@
 # ZCU Phase 2 refresh — results (2026-12-09, 22:47–22:49 UTC)
 
-Read-only; nothing changed. Four of five hosts returned; pool pending.
+Read-only; nothing changed. All five hosts returned.
 
 | Host | Binary (Phase 1 original) | Build | rootkey | authkey | Head | Peers |
 |---|---|---|---|---|---|---|
@@ -17,4 +17,14 @@ node-zcu shows three peers (node1, pool, node3 by ID) — same as its Phase 1 se
 
 The 172.31.32.109 run (ZCU mempool explorer host) correctly found no geth; it is not one of the five.
 
-Pool refresh outstanding.
+
+
+| pool 172.31.83.232 (zcu-mainnet-geth.service) | 3b90e83a…e25c | (no hash in name) | absent | present | 73567 0x2be7573e… | 3: node2, node1, node3 (all outbound) |
+
+**Condition 1 met on all five hosts** (22:47–22:52 UTC): Phase 1 binaries, rootkey absent, authkey present, synced, legacy config, full peer sets by ID, no fatal logs.
+
+## Request to auditor — condition 2 (staging) method
+No host has the release binary yet. Proposed, for approval:
+- **A (preferred):** one clean build by the signed recipe (branch release-a73df008, pinned image) on a disposable 24.04 EC2 box, attached as a release asset to hme-zcu-geth (asset only; no merge/tag change). Each host downloads to `<install dir>/bin/geth.release` (not the live path), checks sha256 = 5549e78a…, runs `geth.release version` (Git Commit a73df008…, Date 20261129). No service touched; low load on the pool.
+- **B:** build the recipe on each host. Avoided: five builds, Docker on production, CPU spike on the pool.
+Either way, a hash mismatch stops that host. Staging is read-only to live service; swap stays per-host yes/no.
