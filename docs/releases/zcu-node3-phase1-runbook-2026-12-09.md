@@ -1,6 +1,6 @@
 # node3 — Phase 1 restart runbook (auditor approved 2026-12-09)
 
-Auditor approval: **node3 Phase 1 only** (22:03 UTC), on node-only gates. Bobby's separate approval of this window is required before Step 1.
+Auditor approval: **node3 Phase 1 only** (22:03 UTC), on node-only gates. Bobby approved this node3-only maintenance window at 22:03 UTC on 2026-12-09.
 Not authorized: any other host, Phase 2, certificate deletion, binary swap, firewall change, public P2P,
 economics change, `geth init`, systemd reload, any other service restart, or repairing/restarting BlockScout
 (scan.zerochill.com is out of scope and will be retired).
