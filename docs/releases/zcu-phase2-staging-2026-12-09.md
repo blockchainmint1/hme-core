@@ -39,3 +39,6 @@ echo "P2 STAGE OK $(hostname) — running geth untouched"
 P2_STAGE
 ```
 Order: node2 → node-zcu → node1 → node3 → pool. A mismatch stops that host. Send all five outputs to the auditor before the node2 swap.
+
+## Owner approval
+Bobby approved both (Dec 9 2026 23:57 UTC): tag/release `v1.10.26-zcu-review2` at a73df008, and a disposable Ubuntu 24.04 build host (terminated afterwards).
