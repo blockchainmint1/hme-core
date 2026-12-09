@@ -20,3 +20,8 @@ The node3 rollback gate "new block indexed within 15 minutes" cannot pass while 
 1. Investigate and restart BlockScout first (separate, read-only diagnosis then approved fix), confirm indexing resumes, then run node3 Phase 1 with the gate as written.
 2. Run node3 Phase 1 with the explorer gate replaced by node-only gates (four peers within 10 minutes, new block imported, common-height hash match), and treat the explorer as a separate repair.
 Recommended: option 1, so the explorer gate keeps meaning something.
+
+## Owner decision (Bobby, 21:56 UTC)
+scan.zerochill.com (BlockScout on node3) was not set up or maintained by us and will be retired; its stopped state is out of scope. Our explorer is the ZCU mempool host `zcu_mempool_api` (i-0fcd708368ac831b0, Ubuntu 24.04, t3.small, 32.195.14.151 / 172.31.32.109, Default VPC). Bobby chooses **option 2**: node3 Phase 1 judged on node-only gates; drop the BlockScout indexing gate and do not repair or restart BlockScout.
+
+Request to auditor: confirm node3 Phase 1 YES with gates — same four peer IDs within 10 minutes (node1/node2 redialed by node3, pool/node-zcu redial it), new block imported, common-height hash matching node-zcu.honest.money and rpc.zerochill.com, binary 50e5f657…, build 0060dcca, rootkey only removed, no fatal/panic. Not yet verified: whether the mempool host reads from node3; if it does, its brief outage during restart should be noted.
