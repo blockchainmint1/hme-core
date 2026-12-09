@@ -1,6 +1,6 @@
 # Pool — Phase 1 restart runbook (auditor approved 2026-12-09)
 
-Auditor approval: **pool node Phase 1 only** (22:24 UTC). Bobby's separate approval and presence required before Step 1.
+Auditor approval: **pool node Phase 1 only** (22:24 UTC). Bobby approved this pool-only window, present as operator, at 22:31 UTC on 2026-12-09.
 Not authorized: Phase 2, certificate deletion, binary swap, firewall change, public P2P, economics, `geth init`,
 systemd reload, or restarting stratum, `zcu-adapter-v6.service`, yiimp-api, other coins or the database.
 
