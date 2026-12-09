@@ -83,3 +83,9 @@ wallet/cadence/reward upgrade remain separate and on hold.
 
 This record uses operator-supplied output plus independent public RPC checks; the
 workspace did not access or restart the server.
+
+## Auditor acceptance (2026-12-09, 21:39 UTC external check)
+
+Node1 Phase 1 accepted as complete. Both public nodes hold 73,163 at node1's hash, tip 73,537, not syncing; peers 4 and 3; scan.zerochill.com normal. Three of five hosts through Phase 1, no partition. Sound stopping point.
+
+Node3 gates (next, separately approved): record BlockScout's latest indexed block before the edit, then confirm a new indexed block and working tracing; four expected peers (node1, node2, pool, node-zcu), node3 dials node1/node2, all four back within 10 minutes; peers may be read over loopback HTTP admin or IPC; baseline 50e5f657…/build 0060dcca; roll back if scan.zerochill.com indexes no new block within 15 minutes of service active. Pool last: Yiimp reconnects/submits and a new block is seen on all four other nodes.
