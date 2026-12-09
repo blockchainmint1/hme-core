@@ -1,6 +1,6 @@
 # node1 — Phase 1 restart runbook (auditor approved 2026-12-09)
 
-Auditor approval: **node1 Phase 1 only** (02:49 UTC). Bobby's separate go-ahead is required before Step 2.
+Auditor approval: **node1 Phase 1 only** (02:49 UTC). Bobby approved this node1-only maintenance window at 02:58 UTC on 2026-12-09.
 Not authorized: any other host, Phase 2, certificate deletion, binary swap, firewall change, public P2P,
 economics change, `geth init`, systemd reload or any other service restart.
 
