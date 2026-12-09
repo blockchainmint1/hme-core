@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
 
 RUNBOOK = Path(__file__).resolve().parents[1] / "zcu-node2-phase1-runbook-2026-12-08.md"
@@ -53,6 +54,41 @@ class PeerCollectionTests(unittest.TestCase):
         self.assertEqual(baseline, collect(self.collectors[1], list(reversed(PEERS))))
         changed = PEERS[:3] + ["a" * 64]
         self.assertNotEqual(baseline, collect(self.collectors[1], changed))
+
+
+class BackupAndHeadTests(unittest.TestCase):
+    def test_checksum_inputs_work_without_caller_glob_expansion(self):
+        line = next(line for line in RUNBOOK.read_text().splitlines()
+                    if line.startswith('sudo sha256sum "$D'))
+        names = ["geth.orig", "start-mainnet-geth.sh.orig", "unit.orig", "start-mainnet-geth.sh.new"]
+        with tempfile.TemporaryDirectory() as directory:
+            for name in names:
+                (Path(directory) / name).write_text(name)
+            # A caller unable to list a root-only directory passes wildcards
+            # through literally, just as disabling shell globbing does here.
+            script = 'set -euo pipefail; set -f; sudo(){ "$@"; }; D="$1"; ' + line
+            result = subprocess.run(["bash", "-c", script, "test", directory],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            manifest = (Path(directory) / "SHA256SUMS").read_text().splitlines()
+            self.assertEqual(len(manifest), 4)
+            self.assertEqual([Path(row.split("  ", 1)[1]).name for row in manifest], names)
+            (Path(directory) / "unit.orig").unlink()
+            missing = subprocess.run(["bash", "-c", script, "test", directory],
+                                     capture_output=True, text=True)
+            self.assertNotEqual(missing.returncode, 0)
+
+    def test_saved_head_supports_numeric_block_progress_check(self):
+        line = next(line for line in RUNBOOK.read_text().splitlines()
+                    if 'sudo tee "$D/head.baseline"' in line)
+        normalization = line.split(" | ", 1)[1].split(" | sudo tee", 1)[0]
+        raw = json.dumps("73144 0x4022be6dc24639beeadaeeb53577547b59a5e80cd3fdd22c44fb7bc169c36f88") + "\n"
+        saved = subprocess.run(["bash", "-c", normalization], input=raw,
+                               check=True, capture_output=True, text=True).stdout
+        progress = subprocess.run(["bash", "-c", 'read -r b0 hash; [ 73145 -gt "$b0" ]'],
+                                  input=saved, capture_output=True, text=True)
+        self.assertEqual(progress.returncode, 0, progress.stderr)
+        self.assertEqual(saved.split()[0], "73144")
 
 
 if __name__ == "__main__":

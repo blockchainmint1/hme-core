@@ -14,6 +14,10 @@ exact before/after identity comparison remain unchanged. Rerun Step 1; do not us
 an earlier `phase1-current` pointer after a failed Step 1. No live restart has
 been verified. Regression cases cover four peers, three peers and identity changes.
 
+Dec 9 second correction: checksum inputs are explicit filenames, not wildcards
+expanded by the unprivileged caller outside the root-only backup directory.
+The saved head is also unquoted before Step 2's numeric block comparison.
+
 ## Step 1 — fresh checks, backups, candidate launcher (changes nothing live)
 
 ```bash
@@ -39,13 +43,13 @@ sudo systemctl cat $U | sudo tee "$D/unit.orig" >/dev/null
 sudo stat -c '%U:%G %a' $L | sudo tee "$D/launcher.perms" >/dev/null
 sudo "$B" attach --exec 'admin.peers.map(function(p){return p.id}).sort().join(" ")' "$S" | tr -d '"' | tr ' ' '\n' | sudo tee "$D/peers.baseline"
 sudo "$B" attach --exec 'JSON.stringify(admin.nodeInfo.protocols.eth.config)' "$S" | sudo tee "$D/config.baseline"
-sudo "$B" attach --exec 'eth.blockNumber+" "+eth.getBlock("latest").hash' "$S" | sudo tee "$D/head.baseline"
+sudo "$B" attach --exec 'eth.blockNumber+" "+eth.getBlock("latest").hash' "$S" | tr -d '"' | sudo tee "$D/head.baseline"
 [ "$(sudo grep -c . "$D/peers.baseline")" = 4 ] || { echo 'STOP: not 4 peers'; exit 1; }
 sudo sed "s#[[:space:]]*--zcu.rootkey /mnt/data/zcu-mainnet/keys/root_public_key.pem##" "$D/start-mainnet-geth.sh.orig" | sudo tee "$D/start-mainnet-geth.sh.new" >/dev/null
 sudo bash -n "$D/start-mainnet-geth.sh.new"
 ! sudo grep -q rootkey "$D/start-mainnet-geth.sh.new" || { echo 'STOP: rootkey still present'; exit 1; }
 sudo grep -qF -- '--zcu.authkey' "$D/start-mainnet-geth.sh.new" || { echo 'STOP: authkey lost'; exit 1; }
-sudo sha256sum "$D"/geth.orig "$D"/*.orig "$D"/*.new | sudo tee "$D/SHA256SUMS"
+sudo sha256sum "$D/geth.orig" "$D/start-mainnet-geth.sh.orig" "$D/unit.orig" "$D/start-mainnet-geth.sh.new" | sudo tee "$D/SHA256SUMS"
 [ "$(sudo sha256sum "$D/geth.orig" | awk '{print $1}')" = "$H" ] || { echo 'STOP: backup bad'; exit 1; }
 echo '=== Launcher diff (must remove only rootkey) ==='
 sudo diff "$D/start-mainnet-geth.sh.orig" "$D/start-mainnet-geth.sh.new" || true

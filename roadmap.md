@@ -22,6 +22,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU combined network upgrade
 
+- [x] Dec 9: replace backup checksum wildcards with explicit filenames and normalize quoted head before numeric comparison; operator's second Step 1 stopped before live changes. Fresh successful Step 1 still required.
 - [x] Dec 9: correct escaped-newline peer counting in both node2 Phase 1 collectors; test four/three peers and changed identities. Operator must rerun Step 1 and return fresh output before Step 2; no live restart verified.
 - [x] Dec 6 21:51 UTC auditor review: correct the stale no-re-init explanation and prepare current firewall-evidence collection instructions; no runtime changes.
 - [ ] Collect node2 read-only refresh and current attached AWS/DigitalOcean plus host firewall rules for all five ZCU hosts, submit together for auditor yes/no before the first restart — blocked on operator-run output; no connected server/AWS/DigitalOcean access in this workspace.
