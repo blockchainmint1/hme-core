@@ -55,9 +55,11 @@ public nodes at blocks 73145 and 73146, with common tip 73151 and unchanged peer
 counts/client strings. Two non-blocking records remain: the running executable's
 post-restart hash and established port-31347 connections. The next host approved
 for **refresh preparation only** is node-zcu.honest.money; its actual restart still
-requires the auditor's yes/no. Its service unit must be reloaded if edited, its root
-user remains unchanged in Phase 1, and it must restore three outbound AWS peers,
-not the pool. Its original binary baseline is SHA256
+requires the auditor's yes/no. Its original auditor instruction said to reload an edited unit and retain a root user,
+but the live unit displayed at 02:13 UTC instead uses `User=zcu`, `Group=zcu` and
+`/mnt/data/zcu-mainnet/bin/start-mainnet-geth.sh`. The auditor must acknowledge this
+correction; the expected Phase 1 edit is now wrapper-only with no daemon-reload.
+It must restore three outbound AWS peers, not the pool. Its original binary baseline is SHA256
 `92e2c7cd941485ffa8b8bb2c86ea82581e7f93a899e7c9921c0fb024751273bd`, build `a877cbb2`.
 Read-only collection instructions are in
 `zcu-node-zcu-phase1-refresh-2026-12-09.md`.

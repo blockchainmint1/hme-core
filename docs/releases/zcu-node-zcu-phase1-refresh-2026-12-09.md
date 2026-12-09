@@ -45,12 +45,12 @@ H=92e2c7cd941485ffa8b8bb2c86ea82581e7f93a899e7c9921c0fb024751273bd
 date -u
 [ "$(systemctl is-active "$U")" = active ] || { echo 'STOP: service not active'; exit 1; }
 echo '=== Unit and service user ==='
-systemctl cat "$U"
-systemctl show "$U" -p FragmentPath -p DropInPaths -p User -p Group -p ExecStart
+systemctl --no-pager cat "$U"
+systemctl --no-pager show "$U" -p FragmentPath -p DropInPaths -p User -p Group -p ExecStart
 mapfile -t P < <(pgrep -x geth)
 [ "${#P[@]}" = 1 ] || { echo 'STOP: expected exactly one geth'; exit 1; }
 PID=${P[0]}
-[ "$(ps -p "$PID" -o user= | xargs)" = root ] || { echo 'STOP: process user changed'; exit 1; }
+[ "$(ps -p "$PID" -o user= | xargs)" = zcu ] || { echo 'STOP: process user changed'; exit 1; }
 B=$(readlink -f "/proc/$PID/exe")
 [ "$(sha256sum "$B" | awk '{print $1}')" = "$H" ] || { echo 'STOP: binary changed'; exit 1; }
 A=$(tr '\0' ' ' < "/proc/$PID/cmdline")
@@ -106,7 +106,10 @@ comparison. Expected remote addresses are node1 `34.203.169.66`, node2
 `34.204.141.211` and node3 `52.54.211.140`; all must be outbound. No pool peer is
 expected on this host. The original executable SHA256 and build must be
 `92e2c7cd941485ffa8b8bb2c86ea82581e7f93a899e7c9921c0fb024751273bd` / `a877cbb2`.
-The service must still run as root in Phase 1.
+The live unit shows `User=zcu`, `Group=zcu` and
+`ExecStart=/mnt/data/zcu-mainnet/bin/start-mainnet-geth.sh`, contrary to the auditor's
+root/direct-unit assumption. Keep that user and wrapper unchanged in Phase 1. The
+auditor must acknowledge this correction before approving the restart.
 
 ## C — pool read-only view of the three AWS nodes
 
@@ -152,8 +155,10 @@ POOL_REFRESH
 ## Hold points
 
 Send A, B and C together. The auditor still needs to approve the actual node-zcu
-restart. A later restart procedure, if approved, must edit only the rootkey option in
-the unit, reload systemd because the unit changed, retain authkey/files/root user and
-original binary, and restore the same three peer IDs. Nothing here performs that edit.
+restart. A later restart procedure, if approved after the auditor acknowledges the
+live-unit correction, must edit only the rootkey option in the startup wrapper. Since
+the unit itself need not change, no daemon-reload is expected. Retain
+authkey/files/`zcu` user and the original binary, and restore the same three peer IDs.
+Nothing here performs that edit.
 The separate `44.221.253.136` question must be resolved or removed with Bobby's
 approval before node1; it does not block this read-only refresh.
