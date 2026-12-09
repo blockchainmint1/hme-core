@@ -22,10 +22,12 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU combined network upgrade
 
-- [x] Dec 9: replace backup checksum wildcards with explicit filenames and normalize quoted head before numeric comparison; operator's second Step 1 stopped before live changes. Fresh successful Step 1 still required.
-- [x] Dec 9: correct escaped-newline peer counting in both node2 Phase 1 collectors; test four/three peers and changed identities. Operator must rerun Step 1 and return fresh output before Step 2; no live restart verified.
+- [x] Dec 9: node2 Phase 1 completed by Bobby; original binary/rootkey-only launcher diff, same four peers and unchanged config checks passed; block 73146 hash independently matched rpc.zerochill.com at 01:54:02 UTC. See docs/releases/zcu-node2-phase1-result-2026-12-09.md. No other host or Phase 2 authorized.
+- [ ] Submit node2 result to auditor and obtain next-host scope/approval before further restarts; remaining fleet and Phase 2 are not authorized.
+- [x] Dec 9: replace backup checksum wildcards with explicit filenames and normalize quoted head before numeric comparison; five regressions passed and Bobby's corrected Step 1 succeeded at 01:44:14 UTC.
+- [x] Dec 9: correct escaped-newline peer counting in both node2 Phase 1 collectors; tested four/three peers and changed identities; same four IDs returned after the restart.
 - [x] Dec 6 21:51 UTC auditor review: correct the stale no-re-init explanation and prepare current firewall-evidence collection instructions; no runtime changes.
-- [ ] Collect node2 read-only refresh and current attached AWS/DigitalOcean plus host firewall rules for all five ZCU hosts, submit together for auditor yes/no before the first restart — blocked on operator-run output; no connected server/AWS/DigitalOcean access in this workspace.
+- [x] Submit collected node2 refresh and firewall evidence for auditor's node2-only decision; packet recorded evidence gaps and auditor approved only node2 Phase 1 under fresh-check conditions. This is not full-fleet firewall certification.
 - [x] Dec 6: replace withdrawn open-network rev3 with draft rev4 after Bobby approved documentation only: two restarts per host, rootkey-only removal on original binaries first, authkey removal and reviewed binary swaps second; baseline peer checks, phase-aware rollback, firewall gate and two attended pool pauses. No servers changed.
 - [x] Dec 6 21:42 UTC: apply Bobby-approved build-recipe amendment (named release branch and UTC), record independently reproduced release SHA256 5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0, and prepare node2's Phase 1 checklist/read-only refresh; no server restart authorized or performed.
 - [ ] Execute ZCU open-network rev4 after refreshed firewall/config/peer preflights pass and Bobby, who is also the pool operator, approves attended live maintenance; auditor procedure sign-off and independent release fingerprint are recorded. No economics activation is included.
