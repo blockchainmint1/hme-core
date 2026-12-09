@@ -74,7 +74,7 @@ S="$D/geth.ipc"
 [ -S "$S" ] || { echo "STOP: IPC socket missing: $S"; exit 1; }
 echo "=== Binary and build ==="
 sha256sum "$B"
-V=$("$B" attach --exec 'web3.version.client' "$S" | tr -d '"')
+V=$("$B" attach --exec 'admin.nodeInfo.name' "$S" | tr -d '"')
 echo "$V"
 case "$V" in *a877cbb2*) ;; *) echo 'STOP: build changed'; exit 1;; esac
 echo '=== Chain configuration ==='
