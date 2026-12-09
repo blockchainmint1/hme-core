@@ -7,6 +7,13 @@ swap, firewall change, public P2P, economics change, `geth init`, systemd reload
 Run on node2 (`ip-10-7-16-154`) as `ubuntu`, in order. Paste each step's full
 output back before the next step. Step 2 must start within 30 minutes of Step 1.
 
+Dec 9 correction: geth prints embedded newlines as literal `\n`, so the original
+peer collector incorrectly counted four IDs as one line. Both collectors now
+join with spaces and translate spaces into real newlines. The four-peer gate and
+exact before/after identity comparison remain unchanged. Rerun Step 1; do not use
+an earlier `phase1-current` pointer after a failed Step 1. No live restart has
+been verified. Regression cases cover four peers, three peers and identity changes.
+
 ## Step 1 — fresh checks, backups, candidate launcher (changes nothing live)
 
 ```bash
@@ -30,7 +37,7 @@ sudo install -d -m 700 -o root -g root "$D"
 sudo cp -p $B "$D/geth.orig"; sudo cp -p $L "$D/start-mainnet-geth.sh.orig"
 sudo systemctl cat $U | sudo tee "$D/unit.orig" >/dev/null
 sudo stat -c '%U:%G %a' $L | sudo tee "$D/launcher.perms" >/dev/null
-sudo "$B" attach --exec 'admin.peers.map(function(p){return p.id}).sort().join("\n")' "$S" | tr -d '"' | sudo tee "$D/peers.baseline"
+sudo "$B" attach --exec 'admin.peers.map(function(p){return p.id}).sort().join(" ")' "$S" | tr -d '"' | tr ' ' '\n' | sudo tee "$D/peers.baseline"
 sudo "$B" attach --exec 'JSON.stringify(admin.nodeInfo.protocols.eth.config)' "$S" | sudo tee "$D/config.baseline"
 sudo "$B" attach --exec 'eth.blockNumber+" "+eth.getBlock("latest").hash' "$S" | sudo tee "$D/head.baseline"
 [ "$(sudo grep -c . "$D/peers.baseline")" = 4 ] || { echo 'STOP: not 4 peers'; exit 1; }
@@ -67,7 +74,7 @@ date -u; sudo systemctl restart $U
 ok=0
 for i in $(seq 1 30); do sleep 10
   sudo test -S $S || continue
-  sudo "$B" attach --exec 'admin.peers.map(function(p){return p.id}).sort().join("\n")' $S 2>/dev/null | tr -d '"' > /tmp/p1peers || continue
+  sudo "$B" attach --exec 'admin.peers.map(function(p){return p.id}).sort().join(" ")' $S 2>/dev/null | tr -d '"' | tr ' ' '\n' > /tmp/p1peers || continue
   if sudo diff -q /tmp/p1peers "$D/peers.baseline" >/dev/null; then ok=1; break; fi
 done
 [ "$(systemctl is-active $U)" = active ] || rollback 'service not active'

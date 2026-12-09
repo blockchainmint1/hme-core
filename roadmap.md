@@ -22,6 +22,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 
 ## ZCU combined network upgrade
 
+- [x] Dec 9: correct escaped-newline peer counting in both node2 Phase 1 collectors; test four/three peers and changed identities. Operator must rerun Step 1 and return fresh output before Step 2; no live restart verified.
 - [x] Dec 6 21:51 UTC auditor review: correct the stale no-re-init explanation and prepare current firewall-evidence collection instructions; no runtime changes.
 - [ ] Collect node2 read-only refresh and current attached AWS/DigitalOcean plus host firewall rules for all five ZCU hosts, submit together for auditor yes/no before the first restart — blocked on operator-run output; no connected server/AWS/DigitalOcean access in this workspace.
 - [x] Dec 6: replace withdrawn open-network rev3 with draft rev4 after Bobby approved documentation only: two restarts per host, rootkey-only removal on original binaries first, authkey removal and reviewed binary swaps second; baseline peer checks, phase-aware rollback, firewall gate and two attended pool pauses. No servers changed.
