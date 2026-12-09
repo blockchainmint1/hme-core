@@ -48,13 +48,24 @@ At **01:54:02 UTC**, this workspace independently queried
 The repeated Step 2 text Bobby pasted has the same start time and result;
 it is not evidence of a second restart.
 
-## Next decision
+## Auditor decision at 02:06 UTC
 
-Please review this result and specify the next-host prerequisites and approval
-scope. Bobby's approval covered node2 only. Other hosts, Phase 2, public P2P
-opening, binary swaps, certificate deletion and economics changes remain outside
-that approval. The original certificate files and client-certificate option
-remain for the staged migration/rollback. No site publication is requested.
+The auditor accepted node2 Phase 1 as complete after independently matching both
+public nodes at blocks 73145 and 73146, with common tip 73151 and unchanged peer
+counts/client strings. Two non-blocking records remain: the running executable's
+post-restart hash and established port-31347 connections. The next host approved
+for **refresh preparation only** is node-zcu.honest.money; its actual restart still
+requires the auditor's yes/no. Its service unit must be reloaded if edited, its root
+user remains unchanged in Phase 1, and it must restore three outbound AWS peers,
+not the pool. Its original binary baseline is SHA256
+`92e2c7cd941485ffa8b8bb2c86ea82581e7f93a899e7c9921c0fb024751273bd`, build `a877cbb2`.
+Read-only collection instructions are in
+`zcu-node-zcu-phase1-refresh-2026-12-09.md`.
+
+Bobby's approval covered node2 only. Other restarts, Phase 2, public P2P opening,
+binary swaps, certificate deletion and economics changes remain unauthorized. The
+original certificate files and client-certificate option remain for staged
+migration/rollback. No site publication is requested.
 
 Runbook correction source commit: `2e59e43` (five local regressions passed).
 This result uses operator-supplied output plus the independent public RPC check;
