@@ -14,7 +14,7 @@ UNIT=$(systemctl status "$PID" --no-pager 2>/dev/null | head -1 | awk '{print $2
 echo "unit $UNIT $(systemctl is-active "$UNIT") user $PU"
 B=$(sudo readlink -f "/proc/$PID/exe"); HS=$(sudo sha256sum "/proc/$PID/exe" | awk '{print $1}')
 echo "binary $B $HS"
-case "$HS" in 50e5f657d0a081cb*|3b90e83aa2580ff7*) echo 'binary = Phase 1 original';; *) echo 'STOP: unexpected binary';; esac
+case "$HS" in 50e5f657d0a081cb*|3b90e83aa2580ff7*|92e2c7cd941485ff*) echo 'binary = Phase 1 original';; *) echo 'STOP: unexpected binary';; esac
 A=$(sudo tr '\0' ' ' < "/proc/$PID/cmdline")
 case "$A" in *--zcu.rootkey*) echo 'STOP: rootkey present';; *) echo 'rootkey absent OK';; esac
 case "$A" in *--zcu.authkey*) echo 'authkey present OK';; *) echo 'STOP: authkey missing';; esac
@@ -32,5 +32,5 @@ echo "P2 REFRESH COMPLETE $(hostname) — no changes made"
 P2_REFRESH
 ```
 
-Expected on each: Phase 1 original binary (nodes 50e5f657…, pool 3b90e83a…), rootkey absent, authkey present,
+Expected on each: Phase 1 original binary (AWS nodes 50e5f657…, node-zcu 92e2c7cd…, pool 3b90e83a…), rootkey absent, authkey present,
 syncing false, chain 90031273 legacy config, full peer set (nodes four, pool three).
