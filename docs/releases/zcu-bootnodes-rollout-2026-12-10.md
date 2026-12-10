@@ -63,6 +63,11 @@ the exact approved v3 file is therefore authorized for node2 first, then node1/n
 output-before-next and stop-on-failure terms. No host has been restarted yet. A read-only node1/node3
 bootnodes check was supplied independently but is not a gate for the approved script.
 
+Read-only confirmation at 04:48 UTC: node1 already pins private node2 (10.7.16.154) and node3
+(10.7.36.88); node3 already pins private node1 (10.7.3.195) and node2 (10.7.16.154). Together with
+node2's observed wrapper, this closes the default-Ethereum-DHT concern for all three AWS hosts. The
+approved public-address replacement remains a tidy-up and does not change the running sequence.
+
 ## One approval requested
 
 Approve the same reviewed script `docs/releases/zcu-add-aws-bootnodes-2026-12-10.sh` in this exact order:
