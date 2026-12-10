@@ -141,3 +141,6 @@ P2N1_STEP2
 
 ## Step 1 result — 2026-12-10 01:50:31 UTC
 PASS. Backup phase2-backup-20261210T015031Z; head 73629; four peers; edits authkey=1 nat=1 nodiscover=1; diff touches only extip, nodiscover, authkey. Window closes 02:20 UTC. Awaiting auditor and owner approval.
+
+## Auditor decision — 01:56 UTC
+YES — node1 Step 2 only, on the 01:50:31 Step 1, valid until 02:20 UTC. Owner go-ahead pending.
