@@ -18,3 +18,4 @@ Gates for closing B, beyond the ones in the file:
 One standing note for the later discovery request: when `--nodiscover` comes off any launcher, `--bootnodes` must carry the four public ZCU enodes, or the node joins the Ethereum Foundation DHT. UDP 31347 is unused until then.
 
 Proceed with A on Bobby's go-ahead. Send me the post-change evidence for A, then the B commands with the pool lines removed and the static-nodes and README text, and I will confirm from outside after each.- 03:08 UTC Bobby: he is the only login user and uses only EC2 Instance Connect (Change A pre-revoke condition).
+- 03:09 UTC Bobby approved Change A.
