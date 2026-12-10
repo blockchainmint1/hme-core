@@ -32,15 +32,18 @@ cp "/proc/$PID/cmdline" "$D/cmdline.before" || exit 1
 "$B" attach --exec 'JSON.stringify(admin.nodeInfo.protocols.eth.config)' "$S" > "$D/config.before" || exit 1
 "$B" attach --exec 'eth.blockNumber' "$S" > "$D/head.before" || exit 1
 
-if grep -q -- '--bootnodes' "$L"; then
-  grep -qF -- "$BOOT" "$L" || { echo 'STOP: a different bootnodes setting already exists'; exit 1; }
-  echo 'Exact bootnodes setting already present; restart only.'
-else
-  python3 - "$L" "$BOOT" <<'PYEDIT' || { cp -a "$D/launcher.before" "$L"; echo 'STOP: could not edit launcher'; exit 1; }
+python3 - "$L" "$BOOT" <<'PYEDIT' || { cp -a "$D/launcher.before" "$L"; echo 'STOP: could not edit launcher'; exit 1; }
 import pathlib, re, sys
 p = pathlib.Path(sys.argv[1])
 boot = sys.argv[2]
-lines = p.read_text().splitlines(keepends=True)
+text = p.read_text()
+if '--bootnodes' in text:
+    text, count = re.subn(r'--bootnodes(?:\s+|=)(?:"[^"]*"|\'[^\']*\'|[^\s]+)', f'--bootnodes "{boot}"', text)
+    if count != 1:
+        raise SystemExit('expected exactly one existing bootnodes setting')
+    p.write_text(text)
+    raise SystemExit(0)
+lines = text.splitlines(keepends=True)
 for i, line in enumerate(lines):
     if re.match(r'^\s*--datadir\b', line):
         lines.insert(i, f'  --bootnodes "{boot}" \\\n')
@@ -49,10 +52,9 @@ else:
     raise SystemExit('no unquoted --datadir line; refusing generic edit')
 p.write_text(''.join(lines))
 PYEDIT
-fi
 
 bash -n "$L" || { cp -a "$D/launcher.before" "$L"; echo 'STOP: bad launcher syntax; original restored'; exit 1; }
-echo '=== Launcher diff: one bootnodes addition only ==='
+echo '=== Launcher diff: one bootnodes addition or replacement only ==='
 diff -u "$D/launcher.before" "$L" || true
 
 rollback() {
@@ -79,15 +81,17 @@ PID=$(pgrep -x geth)
 python3 - "$D/cmdline.before" "/proc/$PID/cmdline" "$BOOT" <<'PYARGS' || rollback 'live arguments differ beyond bootnodes'
 import sys
 read = lambda p: [x.decode() for x in open(p, 'rb').read().split(b'\0') if x]
+def without_boot(args):
+    if '--bootnodes' not in args:
+        return args, None
+    i = args.index('--bootnodes')
+    if i + 1 >= len(args):
+        raise SystemExit(1)
+    return args[:i] + args[i+2:], args[i+1]
 old, new, boot = read(sys.argv[1]), read(sys.argv[2]), sys.argv[3]
-if old != new:
-    if '--bootnodes' in old or '--bootnodes' not in new:
-        raise SystemExit(1)
-    i = new.index('--bootnodes')
-    if i + 1 >= len(new) or new[i + 1] != boot:
-        raise SystemExit(1)
-    del new[i:i+2]
-if old != new:
+old_rest, old_boot = without_boot(old)
+new_rest, new_boot = without_boot(new)
+if old_rest != new_rest or new_boot != boot:
     raise SystemExit(1)
 PYARGS
 

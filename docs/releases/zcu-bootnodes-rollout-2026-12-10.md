@@ -28,6 +28,28 @@ edits and paste complete output. On DONE, proceed to node1 and then node3, pasti
 the next. The auditor will confirm externally and may stop between hosts. Any STOP, ROLLBACK or HOLD
 ends the sequence with later hosts untouched; HOLD leaves the change in place and is not undone.
 
+## node2 STOP and one-line launcher correction at 04:43 UTC
+
+node2 stopped before editing or restarting because it already had a bootnodes setting. The supplied
+read-only line showed a **single-line launcher** with two old private-AWS bootnodes (node1 at
+10.7.3.195 and node3 at 10.7.36.88). node1/node3 remained untouched. The 04:40 approval applies only
+to the prior file and was not used to restart anything.
+
+The revised script replaces exactly one existing bootnodes value (including this single-line shape)
+or adds one when absent. Its live-argument gate now permits either addition or replacement while still
+requiring every other argument to remain identical. New tests exercise the reported single-line
+launcher, replacement versus addition, and rejection of any extra argument change. The revised file
+needs auditor confirmation on its new hash before node2 is retried.
+
+Revised script SHA-256:
+`d42577f8e6b54b7d09126bfc0eec81df418203281b3f48a1263881413261dea8`
+
+Same-rule sweep: the public fresh-node installer, outside-sync installer, Node setup generator and
+configuration guide were read and already use the three public AWS bootnodes with node-zcu static-only;
+the 12 Node setup security tests pass. Historical Phase 2 documents retain the old private addresses as
+settled evidence and are deliberately unchanged. Live node1/node3 wrappers have not been read; the
+same fail-closed script will handle either addition or replacement and stop on an unknown shape.
+
 ## One approval requested
 
 Approve the same reviewed script `docs/releases/zcu-add-aws-bootnodes-2026-12-10.sh` in this exact order:
@@ -45,8 +67,9 @@ owner-approval round. Any STOP, ROLLBACK or HOLD stops the sequence and later ho
 - Confirms the named host, one active geth, sync complete and the running release SHA-256
   `5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0`.
 - Saves the wrapper, live arguments, chain config and head in a new root-only backup directory.
-- If bootnodes are absent, inserts exactly one setting before the existing `--datadir` line. If the
-  exact setting is already present, it only restarts. A different existing setting is a STOP.
+- If bootnodes are absent, inserts exactly one setting before the existing `--datadir` line. If one
+  existing setting is present, including in the reported single-line launcher, replaces only its value.
+  Zero or multiple matches in unexpected shapes are a STOP.
 - Uses only the three AWS enodes from `public/zcu/static-nodes.json`. node-zcu is not a bootnode
   because its `discport=0`; it remains a static peer.
 - Checks shell syntax, restarts only `zcu-mainnet-geth.service`, and requires service active within

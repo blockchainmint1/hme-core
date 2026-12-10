@@ -61,6 +61,35 @@ class BootnodeScriptTests(unittest.TestCase):
                 self.assertEqual(1, edited.count("--datadir"))
                 subprocess.run(["bash", "-n", str(p)], check=True)
 
+    def test_editor_replaces_existing_single_line_private_bootnodes(self):
+        editor = re.search(r"<<'PYEDIT'[^\n]*\n(.*?)\nPYEDIT", self.text, re.S).group(1)
+        old_boot = "enode://old@10.7.3.195:31347,enode://old@10.7.36.88:31347"
+        source = f'#!/bin/bash\nexec /geth --datadir /data --bootnodes "{old_boot}" --http\n'
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "launcher.sh"
+            p.write_text(source)
+            subprocess.run(["python3", "-c", editor, str(p), self.boot], check=True)
+            edited = p.read_text()
+            self.assertIn(f'--bootnodes "{self.boot}"', edited)
+            self.assertNotIn(old_boot, edited)
+            self.assertIn("--datadir /data", edited)
+            self.assertIn("--http", edited)
+            subprocess.run(["bash", "-n", str(p)], check=True)
+
+    def test_argument_gate_allows_only_bootnode_addition_or_replacement(self):
+        checker = re.search(r"<<'PYARGS'[^\n]*\n(.*?)\nPYARGS", self.text, re.S).group(1)
+        old = ["/geth", "--datadir", "/data", "--bootnodes", "old", "--http"]
+        added = ["/geth", "--bootnodes", self.boot, "--datadir", "/data", "--http"]
+        replaced = ["/geth", "--datadir", "/data", "--bootnodes", self.boot, "--http"]
+        unexpected = replaced + ["--debug"]
+        with tempfile.TemporaryDirectory() as d:
+            old_p, new_p = pathlib.Path(d) / "old", pathlib.Path(d) / "new"
+            old_p.write_bytes(b"\0".join(x.encode() for x in old))
+            for candidate, valid in ((added, True), (replaced, True), (unexpected, False)):
+                new_p.write_bytes(b"\0".join(x.encode() for x in candidate))
+                result = subprocess.run(["python3", "-c", checker, str(old_p), str(new_p), self.boot])
+                self.assertEqual(valid, result.returncode == 0)
+
     def test_editor_refuses_unknown_wrapper_shape(self):
         editor = re.search(r"<<'PYEDIT'[^\n]*\n(.*?)\nPYEDIT", self.text, re.S).group(1)
         with tempfile.TemporaryDirectory() as d:
