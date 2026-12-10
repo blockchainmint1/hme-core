@@ -36,11 +36,10 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Dec 6: replace withdrawn open-network rev3 with draft rev4 after Bobby approved documentation only: two restarts per host, rootkey-only removal on original binaries first, authkey removal and reviewed binary swaps second; baseline peer checks, phase-aware rollback, firewall gate and two attended pool pauses. No servers changed.
 - [x] Dec 6 21:42 UTC: apply Bobby-approved build-recipe amendment (named release branch and UTC), record independently reproduced release SHA256 5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0, and prepare node2's Phase 1 checklist/read-only refresh; no server restart authorized or performed.
 - [x] Dec 10 01:22–02:25 UTC: Phase 2 complete on node2, node-zcu, node1, node3 and pool (v1.10.26-zcu-review2); pool mined 73637. Site updated a95549d.
-- [ ] ZCU public opening (Dec 10, Bobby wants tonight): read-only inventory of 22/8080/listeners on all five → auditor plan sign-off → firewall opening (pool stays nodiscover unless auditor wants otherwise) → SSH limited/8080 closed only after confirming users → publish connection details.
+- [x] ZCU public opening (Dec 10): public peering opened on node1/node2/node3/node-zcu with the pool excluded; certificate-free operator files published, outside sync proven, five hosts checked and the sixth host identified. Pool discovery stays off.
 - [x] Retire scan.zerochill.com: BlockScout stopped and disabled at 04:19:59 UTC with backup retained; geth stayed running and later read back block 73,670 with five peers. Bobby chose to keep scan connected directly to the separate Lovable ZCU mempool project instead of rolling DNS back. Independent 04:26 checks over IPv4 and IPv6 confirmed scan 301 → mempool root and final 200. This supersedes the node3-hosted redirect/certificate-renewal and 30-day DNS-deletion plan; retain the Lovable records while the redirect is wanted. PostgreSQL/Docker cleanup is separate and was not done. Evidence: docs/releases/zcu-explorer-retirement-runbook-2026-12-10.md.
 - [ ] ZCU economics activation (30 s, 35.33333333 ZCU, new wallet): fresh audit, pool test, announced height with 1–2 weeks' notice — cannot be done tonight.
 - [x] ZCU Change A (8080 close, SSH to Instance Connect) executed 03:11 UTC: all three groups now 80/443 from anywhere + 22 from 18.206.107.24/29 only; fresh Instance Connect logins succeeded on node1, node2, node3; rpc.zerochill.com answered 73,648; node3 30-day audit shows zero accepted logins outside Instance Connect. Evidence: docs/releases/zcu-change-a-result-2026-12-10.md.
-- [ ] ZCU Change B close-out: four enodes collected at common block 73,653; AWS shared group opened 31347 TCP/UDP at 03:28:43 UTC and public RPC answered 73,654; node-zcu opened IPv4 TCP/UDP and removed unintended new IPv6 rules at 03:30 UTC. Pool untouched. Static-nodes + certificate-free README/installer are in this project; GitHub PR is blocked by expired repo access and organization OAuth restrictions (owner skipped reauthorization). Remaining: fresh outside sync on a new throwaway Ubuntu 24.04 host, five-host peer/head checks and pool mined-block evidence.
 - [x] node3 root key "zcu-main" (RSA 2048 SHA256:/G0+7jD6i2HOqKkBRYVmTkkvv4qw4TPLtKygP6d2Eds): removed 03:13 UTC after root-only backup; no saved root keys remain and fresh Instance Connect access was already verified.
 - [x] Removed the same owner-unrecognized `zcu-main` fingerprint from node1 and node2 root authorized_keys at 03:19 UTC; root-only backups retained, no saved root keys remain, and no service or firewall changed.
 - [x] Bobby recognized and approved keeping node-zcu's different ED25519 key named `bobby@Bobbys-MacBook-Air.local` at 03:18 UTC; it remains the only saved login key there. Pool has no usable saved login keys.
@@ -85,7 +84,6 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [ ] Review AWS bill and inventory VPC paid services (VPN, endpoints, NAT gateways, public IPs) before recommending removal — needs current AWS resource/dependency inventory
 - [ ] Inventory services and dependencies on AWS RPC, boot/validator, explorer/validator, and the mempool — requires read-only output from the boxes
 - [ ] Verify consensus, active block producers, boot peers, and explorer dependencies before proposing any shutdown
-- [ ] Assess moving scan.zerochill.com to the mempool — no DNS changes or shutdown until dependencies and replacement are verified
 
 ## Approved audit quick fixes
 
@@ -199,7 +197,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Break ZCU work into seven areas covering economics, security, audit, source, peer testing, pool readiness and rollout; include evidence links and ten dated milestones.
 - [x] Verify desktop/mobile progress sections and deliver auditor summary; seven areas, ten milestones and log navigation checked at 1259px/390px with no runtime errors or horizontal overflow. Publication remains held.
 
-- [ ] ZCU explorer retirement: zerochill.com DNS is in AWS Route 53 (Bobby, Dec 10); read records, then plan scan.zerochill.com removal with auditor
 - [ ] Pool move to hme_pool_clean: own request + per-step sign-off; release binary, discovery off, peers 31347 only from four public nodes, cutover not overlap, before economics
-- [ ] Delete dangling ws-testnet.zerochill.com record (auditor endorsed)
 - [ ] Launcher bootnodes on node1/2/3 — own request, one host at a time
+- [ ] SSH prefix-list swap on node1/2/3 — housekeeping; preserve AWS Connect and use its own approval
+- [ ] Confirm the outside-sync throwaway server was deleted; the auditor requested deletion after the successful proof, but no deletion output is recorded
