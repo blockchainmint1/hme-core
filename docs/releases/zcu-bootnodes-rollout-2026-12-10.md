@@ -70,6 +70,30 @@ approved public-address replacement remains a tidy-up and does not change the ru
 
 ## One approval requested
 
+## Completed sequence — operator output received
+
+Bobby supplied successful output in the approved order using v3. Each host reported five peers,
+a new block matching the public same-height check and `BOOTNODES DONE`; no HOLD or ROLLBACK was
+reported in these successful runs.
+
+| Host | Run start (UTC, Dec 10) | Verified block | Matching public endpoints | Retained backup |
+| --- | --- | --- | --- | --- |
+| node2 | 04:48:42 | 73678 | node-zcu.honest.money, rpc.zerochill.com | `/mnt/data/zcu-mainnet/bootnodes-backup-20261210T044842Z` |
+| node1 | 05:01:38 | 73680 | node-zcu.honest.money | `/mnt/data/zcu-mainnet/bootnodes-backup-20261210T050138Z` |
+| node3 | 05:05:03 | 73682 | node-zcu.honest.money, rpc.zerochill.com | `/mnt/data/zcu-mainnet/bootnodes-backup-20261210T050503Z` |
+
+Verified hashes from the supplied output:
+- node2: `0xa6c02be00a7a9221869617b178a610ea1db6b47cb1544fb3286dd96466a25bfd`
+- node1: `0x8dbc3899a7b7296838a46c3fda8d32d3902d202043643cb034b032b2e6ad9b28`
+- node3: `0xbae0dc153f09b367e1e6f9660e9d72bce1ddc16bfc5bf3ea67b76aa6453589cb`
+
+These are operator-supplied script results, not a new independent auditor observation. The sequence
+is complete; no further restart is requested. node-zcu, pool, binary release, chain data, APIs,
+firewalls and economics were outside this change. Earlier pending/no-restart statements above are
+historical checkpoints superseded by this completion record.
+
+## Original bundled request
+
 Approve the same reviewed script `docs/releases/zcu-add-aws-bootnodes-2026-12-10.sh` in this exact order:
 
 1. node2 (`ip-10-7-16-154`)
