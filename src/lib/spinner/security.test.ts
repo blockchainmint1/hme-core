@@ -83,7 +83,7 @@ describe("installer security rules", () => {
   it("publishes four ZCU peers and enables discovery without opening management APIs", () => {
     const script = generateInstallSh(defaultConfigForChain("zcu"));
     for (const enode of Object.values(CHAIN_SPECS.zcu.geth?.enodes ?? {})) expect(script).toContain(enode);
-    const bootnodes = script.match(/--bootnodes "([^"]*)"/)?.[1].split(",") ?? [];
+    const bootnodes = script.match(/--bootnodes "([^"]*)"/)?.[1]?.split(",") ?? [];
     expect(bootnodes).toHaveLength(3);
     for (const b of bootnodes) expect(b).not.toMatch(/discport|165\.232\.175\.40/);
     expect(script).not.toContain("--nodiscover");
