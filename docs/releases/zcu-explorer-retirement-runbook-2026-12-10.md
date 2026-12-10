@@ -131,6 +131,22 @@ curl -s -o /dev/null -w "mempool http %{http_code}\n" https://mempool.zerochill.
 Gate: scan answers 301 to mempool.zerochill.com, mempool answers normally, and the auditor confirms
 from outside that node3 still serves the chain.
 
+### DNS detour at 04:25 UTC — restore node3 immediately
+
+After the nginx redirect was installed, Bobby reported accidentally connecting `scan.zerochill.com`
+to the separate Lovable ZCU mempool project. Public DNS then showed A `185.41.148.143` and AAAA
+`2a07:8240::143`; HTTPS to scan failed during the TLS handshake. This was not part of the approved
+retirement. `mempool.zerochill.com` remained on its own Lovable address and returned 200.
+
+Restore scan's A record to node3 `52.54.211.140`, TTL 300, and delete only that newly added AAAA
+record after verifying its value. Remove the accidentally added scan domain from the ZCU mempool
+project's Domains settings, leaving mempool connected and unchanged. The intended nginx redirect
+on node3 remains the retirement mechanism for the 30-day period.
+
+The earlier external check at 04:23 UTC saw nginx return 301 while node3 still received the traffic;
+the node3-local curl checks returned 502 and remain under read-only diagnosis. Do not treat the later
+Lovable DNS result as evidence about the nginx configuration.
+
 ## Step 5 — after 30 days: remove the DNS record (owner action)
 
 Route 53, zone `Z0144331167IWN83161V`. Same pattern as the `ws-testnet` deletion at 04:12 UTC.
