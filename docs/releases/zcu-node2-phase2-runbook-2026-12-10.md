@@ -137,3 +137,5 @@ changed; the 01:01 backup folder is left in place and a fresh Step 1 makes a new
 Auditor YES (Dec 10 01:05 UTC) for node2 Step 2 only, window from 01:02:58 pre-flight (start by 01:33 UTC).
 Step 2 now also gates: placed binary hash before restart (already present, printed), service active
 within 60 s, public extip and both trimmed API lists in live args.
+
+Bobby approved node2 Step 2 at 01:05 UTC Dec 10 (auditor YES 01:05).
