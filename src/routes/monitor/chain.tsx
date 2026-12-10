@@ -38,9 +38,9 @@ export const Route = createFileRoute("/monitor/chain")({
 const ZCU_FACTS: Array<[string, string]> = [
   ["network", "Zero Chill Units Mainnet"],
   ["chain / network id", "90031273"],
-  ["client", "Geth v1.10.26-stable (0060dcca)"],
+  ["client", "Geth v1.10.26-zcu-review2 (a73df008)"],
   ["consensus", "Scrypt PoW + AuxPoW merged mining"],
-  ["p2p port", "31347/tcp (discovery disabled)"],
+  ["p2p port", "31347/tcp+udp (no certificates; firewall-limited to known peers)"],
   ["public rpc", "https://node-zcu.honest.money"],
   ["explorer", "https://mempool.zerochill.com"],
   ["required coinbase", "0xe3Aa1b921b0865E4092EB2CE2672Fcac3990Bdfe"],

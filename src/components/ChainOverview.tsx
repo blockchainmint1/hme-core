@@ -14,7 +14,7 @@ export function ChainOverview({ chain }: { chain: ChainCode }) {
       <p className="text-mono-label text-primary">Honest Money Ecosystem · {chain}</p>
       <h1 className="mt-4 font-display text-4xl leading-tight text-foreground sm:text-5xl">{content.name} <span className="text-muted-foreground">({chain})</span></h1>
       <p className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground">{content.summary}</p>
-      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm"><a href={content.source} className="text-brass underline underline-offset-4">Source repository ↗</a><Link to="/chains/integration" className="text-brass underline underline-offset-4">App integration guide</Link><span className="text-muted-foreground">Status reviewed · 29 November 2026</span></div>
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm"><a href={content.source} className="text-brass underline underline-offset-4">Source repository ↗</a><Link to="/chains/integration" className="text-brass underline underline-offset-4">App integration guide</Link><span className="text-muted-foreground">Status reviewed · {content.reviewed}</span></div>
     </header>
     <section aria-label="Release status" className="grid border-y border-border md:grid-cols-2">
       <div className="py-7 md:border-r md:border-border md:pr-8"><p className="text-mono-label text-success">Current network</p><h2 className="mt-3 font-display text-2xl">{content.version}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{content.status}</p></div>
