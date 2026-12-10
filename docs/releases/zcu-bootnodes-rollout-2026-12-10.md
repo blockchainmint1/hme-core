@@ -19,6 +19,15 @@ Corrected script SHA-256:
 
 The auditor's final YES is still pending on this corrected file; no host has run it.
 
+## Final bundled approval at 04:40 UTC
+
+**YES — node2 → node1 → node3 on exact script SHA-256
+`00316a5d4ef00cc395ddc874bc160e7330f9daf25466bbb1bb8b5e32911025b7`.** The auditor verified the
+package and that the diff contains only the two required changes. Run as root on node2 first with no
+edits and paste complete output. On DONE, proceed to node1 and then node3, pasting each output before
+the next. The auditor will confirm externally and may stop between hosts. Any STOP, ROLLBACK or HOLD
+ends the sequence with later hosts untouched; HOLD leaves the change in place and is not undone.
+
 ## One approval requested
 
 Approve the same reviewed script `docs/releases/zcu-add-aws-bootnodes-2026-12-10.sh` in this exact order:
