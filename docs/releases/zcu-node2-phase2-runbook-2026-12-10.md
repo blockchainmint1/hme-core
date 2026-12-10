@@ -161,3 +161,6 @@ fresh Step 1 and a new yes from the auditor and Bobby.
 ## 2026-12-10 01:21 auditor YES: Step 2 retry on the 01:18:40 Step 1 (window closes 01:48 UTC); Bobby go-ahead pending
 
 ## 2026-12-10 01:22 Bobby approved node2 Step 2 retry
+
+## 2026-12-10 01:22:46 Step 2 retry: DONE
+Running 5549e78a…, 1.10.26-zcu-review2 / a73df008 / 20261129; config = baseline + zero zcuUpgradeCoinbase only; no cert options, extip 34.204.141.211, no nodiscover, APIs trimmed; same 4 peers; head 73622 0x6f916e50…56bbe matched rpc.zerochill.com. Rollback copy: phase2-backup-20261210T011841Z/geth.orig.
