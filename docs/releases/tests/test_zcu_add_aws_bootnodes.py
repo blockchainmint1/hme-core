@@ -25,6 +25,25 @@ class BootnodeScriptTests(unittest.TestCase):
         self.assertNotIn("165.232.175.40", self.boot)
         self.assertNotIn("discport=0", self.boot)
 
+    def test_core_ids_match_admin_peers_node_ids(self):
+        expected = {
+            "node2": {"50fae3dfcf30667d", "7d833ca7adf2e154", "f2ed0e85ab58973f"},
+            "node1": {"5086a904b050ced7", "7d833ca7adf2e154", "f2ed0e85ab58973f"},
+            "node3": {"50fae3dfcf30667d", "5086a904b050ced7", "f2ed0e85ab58973f"},
+        }
+        found = {}
+        for name, core in re.findall(r"NAME=(node\d); CORE='([^']+)'", self.text):
+            found[name] = set(core.split())
+        self.assertEqual(expected, found)
+        enode_key_prefixes = {node[7:23] for node in self.boot.split(",")}
+        self.assertTrue(enode_key_prefixes.isdisjoint(set().union(*found.values())))
+
+    def test_public_hash_comparison_retries_six_times(self):
+        block = self.text.split("for R in $PUBLIC; do", 1)[1].rsplit("done", 1)[0]
+        self.assertIn("seq 1 6", block)
+        self.assertIn("sleep 10", block)
+        self.assertIn("after six tries", block)
+
     def test_editor_handles_continuation_and_array_wrappers(self):
         editor = re.search(r"<<'PYEDIT'[^\n]*\n(.*?)\nPYEDIT", self.text, re.S).group(1)
         samples = [

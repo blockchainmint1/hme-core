@@ -3,9 +3,9 @@
 set -uo pipefail
 
 case "$(hostname -s)" in
-  ip-10-7-16-154) NAME=node2; CORE='8912ce3458d1e3e4 b9644b423154da47 f13c4ee48d08956c'; PUBLIC='https://node-zcu.honest.money https://rpc.zerochill.com' ;;
-  ip-10-7-3-195)  NAME=node1; CORE='4d50ae5351bb1ab5 b9644b423154da47 f13c4ee48d08956c'; PUBLIC='https://node-zcu.honest.money' ;;
-  ip-10-7-36-88)  NAME=node3; CORE='8912ce3458d1e3e4 4d50ae5351bb1ab5 f13c4ee48d08956c'; PUBLIC='https://node-zcu.honest.money https://rpc.zerochill.com' ;;
+  ip-10-7-16-154) NAME=node2; CORE='50fae3dfcf30667d 7d833ca7adf2e154 f2ed0e85ab58973f'; PUBLIC='https://node-zcu.honest.money https://rpc.zerochill.com' ;;
+  ip-10-7-3-195)  NAME=node1; CORE='5086a904b050ced7 7d833ca7adf2e154 f2ed0e85ab58973f'; PUBLIC='https://node-zcu.honest.money' ;;
+  ip-10-7-36-88)  NAME=node3; CORE='50fae3dfcf30667d 5086a904b050ced7 f2ed0e85ab58973f'; PUBLIC='https://node-zcu.honest.money https://rpc.zerochill.com' ;;
   *) echo 'STOP: node2, node1 or node3 only'; exit 1 ;;
 esac
 
@@ -121,9 +121,14 @@ done
 LH=$("$B" attach --exec 'eth.blockNumber+" "+eth.getBlock(eth.blockNumber).hash' "$S" | tr -d '"')
 HX=$(printf '0x%x' "${LH%% *}")
 for R in $PUBLIC; do
-  PH=$(curl -fsS --max-time 10 -H 'Content-Type: application/json' --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBlockByNumber\",\"params\":[\"$HX\",false]}" "$R" | grep -o '"hash":"0x[0-9a-f]*"' | head -1) || PH=
+  PH=
+  for _ in $(seq 1 6); do
+    PH=$(curl -fsS --max-time 10 -H 'Content-Type: application/json' --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBlockByNumber\",\"params\":[\"$HX\",false]}" "$R" | grep -o '"hash":"0x[0-9a-f]*"' | head -1) || PH=
+    echo "$PH" | grep -q "${LH##* }" && break
+    sleep 10
+  done
   echo "Public same height ($R): $PH"
-  echo "$PH" | grep -q "${LH##* }" || { echo 'HOLD: public hash disagreement or unavailable endpoint; nothing undone'; exit 3; }
+  echo "$PH" | grep -q "${LH##* }" || { echo 'HOLD: public hash disagreement or unavailable endpoint after six tries; nothing undone'; exit 3; }
 done
 
 echo "Local: $LH"

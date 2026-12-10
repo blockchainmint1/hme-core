@@ -198,6 +198,6 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Verify desktop/mobile progress sections and deliver auditor summary; seven areas, ten milestones and log navigation checked at 1259px/390px with no runtime errors or horizontal overflow. Publication remains held.
 
 - [ ] Pool move to hme_pool_clean: own request + per-step sign-off; release binary, discovery off, peers 31347 only from four public nodes, cutover not overlap, before economics
-- [ ] Launcher bootnodes on node2 → node1 → node3 — Bobby requested completion and one bundled approval; the long inventory round was withdrawn at 04:31. One self-checking reversible script now covers the ordered sequence, with three launcher tests passing. No restart until one bundled auditor YES; any STOP, ROLLBACK or HOLD stops later hosts. See docs/releases/zcu-bootnodes-rollout-2026-12-10.md.
+- [ ] Launcher bootnodes on node2 → node1 → node3 — one bundled approval; the auditor conditionally accepted the sequence at 04:36 and required corrected admin.peers node IDs plus six public-hash retries. Both fixes are in script SHA 00316a5d4ef00cc395ddc874bc160e7330f9daf25466bbb1bb8b5e32911025b7; five tests pass. Final auditor YES pending; any STOP, ROLLBACK or HOLD stops later hosts.
 - [ ] SSH prefix-list swap on node1/2/3 — housekeeping; preserve AWS Connect and use its own approval
 - [ ] Confirm the outside-sync throwaway server was deleted; the auditor requested deletion after the successful proof, but no deletion output is recorded

@@ -5,6 +5,20 @@ hosts** at 04:30 UTC. At 04:31 he asked not to repeat the recent long inventory 
 read-only inventory round is withdrawn; the replacement script performs its own fresh checks and is
 the only command to run on each host.
 
+## Auditor review at 04:36 UTC
+
+The auditor rejected the original script but accepted the bundled form and promised YES for the whole
+sequence once exactly two defects were fixed. Both findings were valid: `admin.peers` reports hashed
+node IDs rather than enode public-key prefixes, and a single immediate public lookup could confuse
+normal propagation delay with a hash failure. The script now uses the auditor-supplied live node IDs
+and retries each public hash lookup six times at ten-second intervals. No other script behavior was
+changed. Five regression tests pass, including explicit checks for both audit findings.
+
+Corrected script SHA-256:
+`00316a5d4ef00cc395ddc874bc160e7330f9daf25466bbb1bb8b5e32911025b7`
+
+The auditor's final YES is still pending on this corrected file; no host has run it.
+
 ## One approval requested
 
 Approve the same reviewed script `docs/releases/zcu-add-aws-bootnodes-2026-12-10.sh` in this exact order:
