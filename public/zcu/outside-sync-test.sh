@@ -129,8 +129,8 @@ systemctl enable --now zcu-geth
 systemctl restart zcu-geth
 
 if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then
-  ufw allow 31347/tcp
-  ufw allow 31347/udp
+  ufw allow from any to "$EXTIP" port 31347 proto tcp
+  ufw allow from any to "$EXTIP" port 31347 proto udp
 else
   echo 'UFW is not active; leaving it unchanged. Allow 31347 TCP/UDP in the cloud firewall.'
 fi

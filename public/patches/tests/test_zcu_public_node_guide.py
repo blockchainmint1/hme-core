@@ -56,6 +56,10 @@ class ZcuPublicNodeGuideTest(unittest.TestCase):
         self.assertIn("--bootnodes \"$BOOTNODES\"", script)
         self.assertNotIn("ufw allow OpenSSH", script)
         self.assertNotIn("ufw --force enable", script)
+        self.assertIn('ufw allow from any to "$EXTIP" port 31347 proto tcp', script)
+        self.assertIn('ufw allow from any to "$EXTIP" port 31347 proto udp', script)
+        self.assertNotIn("ufw allow 31347/tcp", script)
+        self.assertNotIn("ufw allow 31347/udp", script)
 
     def test_guide_and_installer_publish_the_same_four_nodes(self):
         guide = GUIDE.read_text()
