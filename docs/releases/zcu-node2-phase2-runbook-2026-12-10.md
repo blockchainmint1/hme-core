@@ -89,7 +89,10 @@ rollback(){ echo "ROLLBACK: $1"; put_bin "$D/geth.orig"; sudo sh -c "cat '$D/sta
 put_bin "$N" || { echo 'STOP: could not place binary (nothing restarted)'; put_bin "$D/geth.orig"; exit 1; }
 [ "$(sudo sha256sum $B | awk '{print $1}')" = "$H1" ] || rollback 'placed binary hash wrong'
 sudo sh -c "cat '$D/start-mainnet-geth.sh.new' > '$L'"
+echo "placed: $(sudo sha256sum $B)  original kept: $D/geth.orig"
 date -u; sudo systemctl restart $U
+act=0; for i in $(seq 1 12); do sleep 5; [ "$(systemctl is-active $U)" = active ] && { act=1; break; }; done
+[ $act = 1 ] || rollback 'service not active within 60 s'
 ok=0
 for i in $(seq 1 60); do sleep 10
   sudo test -S $S || continue
@@ -103,6 +106,9 @@ PID=$(pgrep -x geth)
 A=$(sudo tr '\0' ' ' < /proc/$PID/cmdline)
 echo "$A" | grep -qE 'rootkey|authkey' && rollback 'certificate option in live arguments'
 echo "$A" | grep -q nodiscover && rollback 'nodiscover still live'
+echo "$A" | grep -q 'extip:34.204.141.211' || rollback 'public extip missing'
+[ "$(echo "$A" | grep -o 'api eth,net,web3,txpool,scrypt' | wc -l)" = 2 ] || rollback 'API lists not trimmed'
+echo "$A" | grep -qE 'debug|admin' && rollback 'debug/admin still in API lists'
 V=$(sudo -u zcu "$B" version); echo "$V" | grep -E 'Version|Git Commit'
 echo "$V" | grep -q '1.10.26-zcu-review2' && echo "$V" | grep -q a73df008 || rollback 'version/commit wrong'
 [ $ok = 1 ] || { cat /tmp/p2peers; rollback 'the same 4 peers did not return within 10 min'; }
@@ -127,3 +133,7 @@ P2N2_STEP2
 Dec 10 01:01 correction: first Step 1 stopped at the launcher edit (Permission denied) because the
 shell redirect read the root-only backup as `ubuntu`; the backup is now read with sudo. Nothing live
 changed; the 01:01 backup folder is left in place and a fresh Step 1 makes a new one.
+
+Auditor YES (Dec 10 01:05 UTC) for node2 Step 2 only, window from 01:02:58 pre-flight (start by 01:33 UTC).
+Step 2 now also gates: placed binary hash before restart (already present, printed), service active
+within 60 s, public extip and both trimmed API lists in live args.
