@@ -38,3 +38,4 @@
 - ZCU work areas and dated milestones are maintained in a focused page component with immutable evidence links; separate code/test completion from live release status to avoid implying activation.
 - ZCU release reproduction uses a named branch at the pinned commit and UTC; detached HEAD omits the linked commit date and changes the binary fingerprint.
 - Geth console peer collectors use space-separated IDs converted to real newlines; console string escaping must not turn four peers into one line or weaken identity comparisons.
+- ZCU Phase 2 config gates accept exactly baseline + zero-valued zcuUpgradeCoinbase (release always serialises it); any other difference rolls back — apply to every host's swap runbook.
