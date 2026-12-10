@@ -11,8 +11,8 @@ exactly api=2 authkey=1 nat=1 nodiscover=1 edits are made). Editor tested on con
 array-style launchers; blank lines and other bytes preserved.
 
 Gates (Step 2): running hash 5549e78a…; version 1.10.26-zcu-review2 / a73df008; neither certificate
-option nor nodiscover in live args; same four peer ids over IPC within 10 min; config equal to baseline,
-no schedule; no fatal lines -> otherwise automatic rollback to the Phase 1 wrapper and binary (never rootkey).
+option nor nodiscover in live args; same four peer ids over IPC within 10 min; config equal to baseline plus exactly
+`zcuUpgradeCoinbase`=0x000…000 (auditor rule 2026-12-10, after the 01:06 rollback; any other difference rolls back); no fatal lines -> otherwise automatic rollback to the Phase 1 wrapper and binary (never rootkey).
 New block within 15 min and same-height hash agreement with rpc.zerochill.com -> otherwise HOLD (nothing undone).
 Expected: unknown-address connection attempts in logs once discovery is on; firewall refuses them.
 
@@ -41,6 +41,7 @@ sudo cp -p $B "$D/geth.orig"; sudo cp -p $L "$D/start-mainnet-geth.sh.orig"
 sudo systemctl cat $U | sudo tee "$D/unit.orig" >/dev/null
 sudo stat -c '%U:%G %a' $B | sudo tee "$D/binary.perms"
 sudo "$B" attach --exec 'admin.peers.map(function(p){return p.id}).sort().join(" ")' "$S" | tr -d '"' | tr ' ' '\n' | sudo tee "$D/peers.baseline"
+command -v python3 >/dev/null || { echo 'STOP: python3 missing (needed by the Step 2 config gate)'; exit 1; }
 sudo "$B" attach --exec 'JSON.stringify(admin.nodeInfo.protocols.eth.config)' "$S" | sudo tee "$D/config.baseline"
 sudo "$B" attach --exec 'eth.blockNumber+" "+eth.getBlock("latest").hash' "$S" | tr -d '"' | sudo tee "$D/head.baseline"
 [ "$(sudo grep -c . "$D/peers.baseline")" = 4 ] || { echo 'STOP: not 4 peers'; exit 1; }
@@ -113,8 +114,16 @@ V=$(sudo -u zcu "$B" version); echo "$V" | grep -E 'Version|Git Commit'
 echo "$V" | grep -q '1.10.26-zcu-review2' && echo "$V" | grep -q a73df008 || rollback 'version/commit wrong'
 [ $ok = 1 ] || { cat /tmp/p2peers; rollback 'the same 4 peers did not return within 10 min'; }
 C=$(sudo "$B" attach --exec 'JSON.stringify(admin.nodeInfo.protocols.eth.config)' $S)
-[ "$C" = "$(sudo cat "$D/config.baseline")" ] || { echo "config now: $C"; rollback 'chain config changed'; }
-echo "$C" | grep -qi zcuUpgrade && rollback 'schedule present'
+CB=$(sudo cat "$D/config.baseline")
+python3 - "$CB" "$C" <<'CFGCHK' || { echo "config now: $C"; rollback 'chain config changed beyond the one allowed zero field'; }
+import json,sys
+b=json.loads(json.loads(sys.argv[1])); n=json.loads(json.loads(sys.argv[2]))
+if 'zcuUpgradeCoinbase' in b: sys.exit(1)
+if n.get('zcuUpgradeCoinbase')!='0x'+'0'*40: sys.exit(1)
+n.pop('zcuUpgradeCoinbase')
+sys.exit(0 if n==b else 1)
+CFGCHK
+echo "config: baseline + zcuUpgradeCoinbase=0x0…0 only (auditor-approved exact rule)"
 sudo journalctl -u $U --since '-11 min' --no-pager | grep -iE 'fatal|panic|crit' && rollback 'fatal messages'
 echo "Process: $A" | cut -c1-900; echo "Peers restored:"; cat /tmp/p2peers
 echo "(connection attempts from unknown addresses in the log are expected with discovery on; the firewall refuses them)"
@@ -139,3 +148,10 @@ Step 2 now also gates: placed binary hash before restart (already present, print
 within 60 s, public extip and both trimmed API lists in live args.
 
 Bobby approved node2 Step 2 at 01:05 UTC Dec 10 (auditor YES 01:05).
+
+## 2026-12-10 01:06 attempt 1: automatic rollback
+The stored-config gate was an exact string match, so it rolled back when the release added the zero-valued
+`zcuUpgradeCoinbase`. Node2 was healthy at 01:11 (50e5f657…, 4 peers, head 73618). The auditor confirmed
+the field is expected and inert: geth rewrites the stored config in the running binary's own shape, and the
+round trip was reproduced. The gate now accepts only baseline + that one zero field. The retry needs a
+fresh Step 1 and a new yes from the auditor and Bobby.
