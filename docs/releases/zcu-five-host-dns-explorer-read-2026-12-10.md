@@ -35,3 +35,10 @@ Update 04:01 UTC (owner AWS lookup): 3.93.12.78 = our own instance i-0ba4b574e21
 - hme_pool_clean = sixth, non-public, non-producing node until the pool move has its own procedure: release binary 5549e78a…, static peers to four public nodes, discovery off, trimmed APIs, 31347 only from the four public nodes, cutover not overlap, old pool kept as non-mining rollback, move before economics.
 - ws-testnet.zerochill.com deletion endorsed (owner's change).
 - Old installer: added to this website project 2026-09-20 (commit 7edd7d8) and live since; headsortales ownership pending owner; per-client access logs for the hosted file are not available from the website hosting.
+
+## Reads 04:11–04:12 UTC
+- **hme_pool_clean (ip-172-31-37-58):** ZCU geth sha256 53b01e23be39442c3037a1cf9db5cb97bf0c0f42f11826ee3d6fdacb41b1c233 (source build at /opt/nodes/zcu-geth-a73df008, not the release 5549e78a…); --nodiscover, --nat none, HTTP API eth,net,web3 on loopback; **no --mine, no stratum, no yiimp, no adapter**. Service text: sync-only, no wallet, not connected to stratum. Also runs sync-only TXC, ISK, LTC, DOGE daemons. Note: --nat none + nodiscover, yet node1/2/3 list it as an inbound peer — it dials out.
+- **Original pool:** keys root/ubuntu empty. Peer/head read failed only because the IPC path is /opt/zcu-mainnet; rerun with corrected path.
+- **headsortales:** owner confirms he owns the GitHub account. Old installer therefore pointed at an owner-controlled repo, not a third party; it is still unaudited source and stays removed.
+- **ws-testnet.zerochill.com:** deleted by owner 04:12:22 UTC (Route 53 change C0395029BQDBAYTETUTM), record was A 18.211.1.136 TTL 300.
+- **node3 nginx (scan.zerochill.com):** logs back to ~27 Nov. Traffic is crawlers (216.73.216/217.x, Semrush, DuckDuckBot), scanners, and a few heavy single clients on cloud addresses (e.g. 34.126.118.27 27,189 requests on 30 Nov; 35.247.149.73 13,236 on 28 Nov; 34.87.32.244 13,508 on 27 Nov; 74.7.227.184 1,703 on 9 Dec). Heavy clients should be identified before shutdown in case an app depends on it.
