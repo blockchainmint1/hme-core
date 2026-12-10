@@ -101,3 +101,113 @@ echo "$D" > /opt/zcu-mainnet/phase2-current
 echo "P2 POOL STEP1 OK backup=$D — nothing live changed; send output, do not run Step 2 until approved"
 P2POOL_STEP1
 ```
+
+### Step 1 result — PASS 02:20:16 UTC
+backup /opt/zcu-mainnet/phase2-backup-20261210T022016Z; head 73636 0xee87a9fe…c4bb agreed by node-zcu.honest.money and rpc.zerochill.com;
+last pool-mined block 73636 at 02:18:17; peers by id = node2 34.204.141.211, node1 34.203.169.66, node3 52.54.211.140;
+stratum ZCU work 02:20:13; adapter log 3 s old; edits api=2 authkey=1 nat=1 (single-line wrapper, one changed line);
+wrapper orig 68dd9932…, new 14d74f30…. Step 2 window closes 02:50 UTC.
+
+## Step 2 — atomic swap, restart only the pool's ZCU, gates (run as root, only after both yeses)
+Rollback (Phase 1 wrapper + geth.orig, restart only zcu-mainnet-geth.service, verify 3 peers + pool-mined block):
+service/IPC not up in 60 s, wrong hash/version/args, peers not back in 10 min, config beyond the exact rule, fatal.
+HOLD (no rollback): mining/adapter/stratum not refreshed in 2 min, no block by 30 min with pipeline healthy at 15, peer disagreement.
+```bash
+bash <<'P2POOL_STEP2'
+set -uo pipefail
+[ "$(hostname -s)" = ip-172-31-83-232 ] || { echo 'STOP: pool only'; exit 1; }
+[ "$(id -u)" = 0 ] || { echo 'STOP: run as root'; exit 1; }
+B=/opt/zcu-mainnet/bin/geth; L=/opt/zcu-mainnet/bin/start-mainnet-geth.sh
+S=/opt/zcu-mainnet/geth-datadir/geth.ipc; U=zcu-mainnet-geth.service; N=/opt/zcu-phase2/geth
+H1=5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0
+W=0xe3aa1b921b0865e4092eb2ce2672fcac3990bdfe; AL=/var/log/zcu-v6.log
+G(){ sudo -u zcu "$B" attach --exec "$1" "$S" 2>/dev/null; }
+AUX(){ curl -s -m 5 -H 'Content-Type: application/json' --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"scrypt_createAuxBlock\",\"params\":[\"$W\"]}" http://127.0.0.1:8747 | grep -q '"hash"'; }
+D=$(cat /opt/zcu-mainnet/phase2-current)
+cmp -s $L "$D/start-mainnet-geth.sh.orig" || { echo 'STOP: wrapper changed since Step 1'; exit 1; }
+cmp -s $B "$D/geth.orig" || { echo 'STOP: binary changed since Step 1'; exit 1; }
+[ "$(sha256sum $N | awk '{print $1}')" = "$H1" ] || { echo 'STOP: staged binary changed'; exit 1; }
+age=$(( $(date +%s) - $(stat -c %Y "$D/peers.baseline") )); [ $age -le 1800 ] || { echo 'STOP: Step 1 older than 30 min; rerun Step 1'; exit 1; }
+OWN=$(awk '{print $1}' "$D/binary.perms"); MOD=$(awk '{print $2}' "$D/binary.perms")
+put_bin(){ cp "$1" "$B.swap" && chown "$OWN" "$B.swap" && chmod "$MOD" "$B.swap" && mv -f "$B.swap" "$B"; }
+rollback(){ echo "ROLLBACK: $1"; put_bin "$D/geth.orig"; cat "$D/start-mainnet-geth.sh.orig" > "$L"; systemctl restart $U; sleep 30
+  systemctl is-active $U; sha256sum /proc/$(pgrep -u zcu -x geth)/exe; ps -ww -u zcu -o args= | cut -c1-300
+  echo 'after rollback: watch for 3 peers and a pool-mined block with the Phase 1 check'; exit 2; }
+hold(){ echo "HOLD (no rollback): $1"; systemctl is-active zcu-adapter-v6.service; tail -n 10 "$AL" | cut -c1-160; exit 3; }
+fatal(){ journalctl -u $U --since "$START" --no-pager | grep -iE 'fatal|panic' >/dev/null; }
+put_bin "$N" || { echo 'STOP: could not place binary (nothing restarted)'; put_bin "$D/geth.orig"; exit 1; }
+[ "$(sha256sum $B | awk '{print $1}')" = "$H1" ] || rollback 'placed binary hash wrong'
+cat "$D/start-mainnet-geth.sh.new" > "$L"
+echo "placed: $(sha256sum $B)  original kept: $D/geth.orig"
+AL0=$(wc -l < "$AL"); START=$(date -u +'%Y-%m-%d %H:%M:%S UTC'); date -u; systemctl restart $U
+act=0; for i in $(seq 1 12); do sleep 5; [ "$(systemctl is-active $U)" = active ] && [ -S $S ] && { act=1; break; }; done
+[ $act = 1 ] || rollback 'service/IPC not up within 60 s'
+mapfile -t P < <(pgrep -u zcu -x geth); [ "${#P[@]}" = 1 ] || rollback 'not exactly one zcu geth'
+[ "$(sha256sum /proc/${P[0]}/exe | awk '{print $1}')" = "$H1" ] || rollback 'running hash not 5549e78a'
+V=$(sudo -u zcu "$B" version); echo "$V" | grep -E 'Version|Git Commit'
+echo "$V" | grep -q '1.10.26-zcu-review2' && echo "$V" | grep -q a73df008 || rollback 'version/commit wrong'
+python3 - "$D/cmdline.orig" /proc/${P[0]}/cmdline <<'ARGCHK' || rollback 'live arguments differ from Phase 1 with the three approved edits'
+import sys
+r=lambda p:[a.decode() for a in open(p,'rb').read().split(b'\0') if a]
+o,l=r(sys.argv[1]),r(sys.argv[2]); e=[]; skip=False; c={'authkey':0,'nat':0,'api':0}
+for i,a in enumerate(o):
+    if skip: skip=False; continue
+    if a=='--zcu.authkey': c['authkey']+=1; skip=True; continue
+    if a.startswith('--zcu.authkey='): c['authkey']+=1; continue
+    if a=='eth,net,web3,debug,txpool,admin,scrypt' and i>0 and o[i-1] in ('--http.api','--ws.api'): c['api']+=1; e.append('eth,net,web3,txpool,scrypt'); continue
+    if a.startswith('extip:'): c['nat']+=1; e.append('extip:100.51.160.163'); continue
+    e.append(a)
+ok=c=={'authkey':1,'nat':1,'api':2} and l==e and '--nodiscover' in l and '--mine' in l and '0xe3Aa1b921b0865E4092EB2CE2672Fcac3990Bdfe' in l
+sys.exit(0 if ok else 1)
+ARGCHK
+echo 'live arguments: Phase 1 minus authkey, extip public, admin+debug dropped, nodiscover and mining flags unchanged (token-exact)'
+fatal && rollback 'fatal or panic after restart'
+echo '=== Mining work, adapter, stratum (2 min) ==='
+mw=0; for i in $(seq 1 24); do sleep 5
+  M=$(G 'eth.mining'); NEW=$(tail -n +$((AL0+1)) "$AL" | grep -c 'POST / HTTP/1.1" 200' || true)
+  SW=$(grep -h 'ZCU scrypt_createAuxBlock' /var/stratum/*.log 2>/dev/null | tail -1 | cut -c1-8)
+  if [ "$M" = true ] && AUX && [ "$(systemctl is-active zcu-adapter-v6.service)" = active ] && [ "${NEW:-0}" -gt 0 ] && [[ "$SW" > "${START:11:8}" ]]; then mw=1; break; fi
+done
+echo "eth.mining=$M adapter=$(systemctl is-active zcu-adapter-v6.service) adapter_ok=$NEW stratum_last=$SW"
+tail -n +$((AL0+1)) "$AL" | grep -E 'DISARM|RE-ARMED' | cut -c1-160 || true
+ok=0; for i in $(seq 1 60); do
+  fatal && rollback 'fatal or panic while waiting for peers'
+  G 'admin.peers.map(function(p){return p.id}).sort().join(" ")' | tr -d '"' | tr ' ' '\n' | grep . > /tmp/p2pool-peers || true
+  diff -q /tmp/p2pool-peers "$D/peers.baseline" >/dev/null 2>&1 && { ok=1; break; }; sleep 10; done
+[ $ok = 1 ] || { cat /tmp/p2pool-peers; rollback 'the same 3 peer ids did not return within 10 min'; }
+C=$(G 'JSON.stringify(admin.nodeInfo.protocols.eth.config)')
+python3 - "$(cat "$D/config.baseline")" "$C" <<'CFGCHK' || { echo "config now: $C"; rollback 'chain config changed beyond the one allowed zero field'; }
+import json,sys
+b=json.loads(json.loads(sys.argv[1])); n=json.loads(json.loads(sys.argv[2]))
+if 'zcuUpgradeCoinbase' in b: sys.exit(1)
+if n.get('zcuUpgradeCoinbase')!='0x'+'0'*40: sys.exit(1)
+n.pop('zcuUpgradeCoinbase'); sys.exit(0 if n==b else 1)
+CFGCHK
+echo 'config: baseline + zcuUpgradeCoinbase=0x0…0 only (auditor-approved exact rule)'
+echo '=== Restored peers ==='; cat /tmp/p2pool-peers
+[ $mw = 1 ] || hold 'mining work / adapter / stratum did not refresh within 2 minutes'
+b0=$(cut -d' ' -f1 "$D/head.baseline"); T0=$(date +%s); echo "Baseline head $b0; waiting for a pool-mined block (15 min check, 30 min limit)..."
+nb=0; soft=0; while [ $(( $(date +%s) - T0 )) -lt 1800 ]; do
+  fatal && rollback 'fatal or panic while waiting for a block'
+  F=$(G "(function(){for(var n=$b0+1;n<=eth.blockNumber;n++){if(eth.getBlock(n).miner.toLowerCase()=='$W')return n;}return 0})()")
+  [ "${F:-0}" -gt 0 ] && { nb=1; break; }
+  if [ $soft = 0 ] && [ $(( $(date +%s) - T0 )) -ge 900 ]; then soft=1; echo '15-min check:'
+    AUX || hold 'createAuxBlock not answering at 15 min'
+    [ "$(systemctl is-active zcu-adapter-v6.service)" = active ] || hold 'adapter not active at 15 min'
+    grep -h 'ZCU scrypt_createAuxBlock' /var/stratum/*.log | tail -1 | cut -c1-80; echo 'pipeline healthy; continuing to 30 min'; fi
+  sleep 10; done
+[ $nb = 1 ] || hold 'no pool-mined block within 30 minutes'
+LH=$(G "eth.getBlock($F).hash" | tr -d '"'); echo "pool-mined block: $F $LH (miner $W)"
+sleep 20; HEX=$(printf '0x%x' $F)
+for R in https://node-zcu.honest.money https://rpc.zerochill.com; do
+  PH=$(curl -fsS --max-time 15 -H 'Content-Type: application/json' --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBlockByNumber\",\"params\":[\"$HEX\",false]}" $R | python3 -c 'import json,sys; b=json.load(sys.stdin).get("result") or {}; print(b.get("hash","MISSING"))')
+  echo "$R block $F: $PH"; [ "$PH" = "$LH" ] || hold "$R disagrees on block $F"; done
+echo '=== node2 (5086a904…) sees it: peer head ==='
+N2=$(G "(function(){var p=admin.peers.filter(function(x){return x.id.indexOf('5086a904')==0})[0];var h=p.protocols.eth.head;var b=eth.getBlock(h);return b?b.number:'unknown '+h})()" | tr -d '"'); echo "node2 head block: $N2"
+[[ "$N2" =~ ^[0-9]+$ ]] && [ "$N2" -ge "$F" ] || hold "node2 head not at or past $F"
+fatal && rollback 'fatal or panic at final check'
+echo "Process: $(tr '\0' ' ' < /proc/${P[0]}/cmdline | cut -c1-900)"
+tail -n 3 "$AL" | cut -c1-160
+echo "P2 POOL STEP2 DONE — Phase 2 passed on the pool; mined block $F $LH; send all output"
+P2POOL_STEP2
+```
