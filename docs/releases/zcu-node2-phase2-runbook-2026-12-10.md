@@ -155,3 +155,5 @@ The stored-config gate was an exact string match, so it rolled back when the rel
 the field is expected and inert: geth rewrites the stored config in the running binary's own shape, and the
 round trip was reproduced. The gate now accepts only baseline + that one zero field. The retry needs a
 fresh Step 1 and a new yes from the auditor and Bobby.
+
+## 2026-12-10 01:18 fresh Step 1: passed (head 73620, backup phase2-backup-20261210T011841Z); retry approval requested
