@@ -198,7 +198,7 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Verify desktop/mobile progress sections and deliver auditor summary; seven areas, ten milestones and log navigation checked at 1259px/390px with no runtime errors or horizontal overflow. Publication remains held.
 
 - [ ] Pool move to hme_pool_clean: own request + per-step sign-off; release binary, discovery off, peers 31347 only from four public nodes, cutover not overlap, before economics
-- [ ] Launcher bootnodes on node2 → node1 → node3 — node2 STOPPED before edit/restart at 04:43 because its one-line launcher already had two private-AWS bootnodes; later hosts untouched. Revised script replaces one existing value or adds one, with seven procedure tests and 12 related generator tests passing. Auditor confirmation of the revised exact hash is required before retry.
+- [ ] Launcher bootnodes on node2 → node1 → node3 — auditor correction at 04:46: existing private-VPC bootnodes already avoided the Ethereum DHT; this is optional tidy-up, not a network fix. v3 is fully approved at SHA d42577f8e6b54b7d09126bfc0eec81df418203281b3f48a1263881413261dea8 with no further auditor round-trip. Bobby is choosing proceed tonight versus defer to economics; no restart has occurred.
 - [ ] Verified-contract extraction from node3 database — auditor asked for the earlier read-only commands in parallel; locate exact commands before running.
 - [ ] SSH prefix-list swap on node1/2/3 — housekeeping; preserve AWS Connect and use its own approval
 - [ ] Confirm the outside-sync throwaway server was deleted; the auditor requested deletion after the successful proof, but no deletion output is recorded

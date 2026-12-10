@@ -50,6 +50,17 @@ the 12 Node setup security tests pass. Historical Phase 2 documents retain the o
 settled evidence and are deliberately unchanged. Live node1/node3 wrappers have not been read; the
 same fail-closed script will handle either addition or replacement and stop on an unknown shape.
 
+## Auditor correction and v3 approval at 04:46 UTC
+
+The auditor withdrew the earlier Ethereum-DHT concern: node2's existing private-VPC bootnodes already
+prevented use of the default Ethereum list, and private discovery seeds can advertise public addresses
+correctly. node1/node3 are probably similar but remain unverified. This rollout is therefore an optional
+launcher tidy-up, not a network fix. The auditor recommends folding it into the later economics
+reinitialization round, but **approves v3 now** on SHA-256
+`d42577f8e6b54b7d09126bfc0eec81df418203281b3f48a1263881413261dea8` if Bobby chooses to proceed.
+No further auditor round-trip is needed either way. Owner timing decision is pending; no host has been
+restarted. A read-only node1/node3 bootnodes check was supplied independently of that decision.
+
 ## One approval requested
 
 Approve the same reviewed script `docs/releases/zcu-add-aws-bootnodes-2026-12-10.sh` in this exact order:
