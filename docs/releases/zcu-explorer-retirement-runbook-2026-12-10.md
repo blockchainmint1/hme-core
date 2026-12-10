@@ -33,6 +33,19 @@ sudo bash -c 'echo "=== $(hostname) $(date -u)"; echo "-- service --"; systemctl
 Gate: the output names exactly what to stop, confirms geth is running, and shows which nginx file
 holds the `scan.zerochill.com` server block and whether its `server_name` is explicit.
 
+### Step 1 result — 04:19:09 UTC
+
+- `zcu-blockscout-mainnet.service` was active and enabled; its unit runs only the BlockScout scanner.
+- Geth was running with its RPC ports on loopback and P2P on 31347; no geth change is authorized.
+- Docker had only an old exited `hello-world` container. PostgreSQL held the BlockScout database.
+- Nginx listened on 80/443. Enabled entries were `default` and `zcu-scan-mainnet`.
+- The recursive grep did not follow the enabled-site symlinks, so their contents still need a direct
+  read before choosing the redirect edit. The optional PostgreSQL-client query used double quotes
+  incorrectly and returned a read-only SQL error; it did not affect any service.
+
+The owner-approved stop/backup can proceed. Read the enabled nginx files directly in the same step;
+do not use the placeholder redirect command below until the server block and TLS settings are known.
+
 ## Step 2 — stop the explorer (owner go-ahead required)
 
 2a. Backup the service definition, nginx config and container list first (nothing touched):
