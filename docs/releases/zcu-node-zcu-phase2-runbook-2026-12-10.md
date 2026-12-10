@@ -154,3 +154,5 @@ P2DO_STEP2
 ## 2026-12-10 01:31:27 Step 1 passed (head 73624, backup phase2-backup-20261210T013127Z); peers are node2/node1/node3 by IP (earlier "pool" label was wrong)
 
 ## 2026-12-10 01:33 auditor YES: Step 2 on the 01:31:27 Step 1 (valid until 02:01 UTC); Bobby go-ahead pending
+
+## 2026-12-10 01:33 Bobby approved node-zcu Step 2
