@@ -42,3 +42,9 @@ Order: node2 → node-zcu → node1 → node3 → pool. A mismatch stops that ho
 
 ## Owner approval
 Bobby approved both (Dec 9 2026 23:57 UTC): tag/release `v1.10.26-zcu-review2` at a73df008, and a disposable Ubuntu 24.04 build host (terminated afterwards).
+
+## Build attempt 1 (Dec 10 2026 00:29 UTC)
+Stopped before hash check: `fork/exec bin/go: no such file or directory`. With GOFLAGS=-trimpath the
+build helper `go run build/ci.go` cannot locate the Go toolchain (empty GOROOT). Nothing uploaded.
+Retry adds `-e GOROOT=/usr/local/go` (the image's own default location); source, image, branch, TZ and
+flags unchanged, and the fixed-hash gate still decides.
