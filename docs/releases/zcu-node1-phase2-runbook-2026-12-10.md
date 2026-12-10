@@ -138,3 +138,6 @@ echo "$PH" | grep -q "${LH##* }" || { echo 'HOLD: hash differs from public at sa
 echo 'P2 NODE1 STEP2 DONE — Phase 2 passed on node1; send all output'
 P2N1_STEP2
 ```
+
+## Step 1 result — 2026-12-10 01:50:31 UTC
+PASS. Backup phase2-backup-20261210T015031Z; head 73629; four peers; edits authkey=1 nat=1 nodiscover=1; diff touches only extip, nodiscover, authkey. Window closes 02:20 UTC. Awaiting auditor and owner approval.
