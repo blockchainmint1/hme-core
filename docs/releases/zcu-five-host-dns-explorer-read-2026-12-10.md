@@ -26,3 +26,6 @@ Running: zcu-blockscout-mainnet.service, docker, postgresql@16-main, nginx (publ
 Retirement = remove scan record, stop/disable zcu-blockscout-mainnet, then postgres/nginx only if nothing else uses them; geth untouched.
 
 Update 03:58 UTC: 8abb2b5ebff635a348d81c3c8f61d745cc44da204d6cc8532cc5a7811c9448d4 reports Geth/v1.10.26-zcu-review2/linux-amd64/go1.21.13, inbound to node2 (it dialed us). Owner does not recognise it; first seen after the 03:28 opening. Auditor asked whether it is theirs.
+
+Update 04:01 UTC (owner AWS lookup): 3.93.12.78 = our own instance i-0ba4b574e2154e5a1 "hme_pool_clean" (private 172.31.37.58, launched 2026-11-28) — the replacement-pool host, not an outsider. It runs v1.10.26-zcu-review2 and dialed in after the 03:28 opening; it is not in the five-host inventory and must not mine.
+18.211.1.136 (ws-testnet.zerochill.com) matches no instance or Elastic IP in the owner's account in this region: dangling DNS record; recommend deleting it so a stranger who later gets that AWS address cannot serve content under zerochill.com.
