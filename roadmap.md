@@ -200,3 +200,6 @@ Archive of the v0.26.1 rollout: docs/releases/v0.26.1-rollout.md
 - [x] Verify desktop/mobile progress sections and deliver auditor summary; seven areas, ten milestones and log navigation checked at 1259px/390px with no runtime errors or horizontal overflow. Publication remains held.
 
 - [ ] ZCU explorer retirement: zerochill.com DNS is in AWS Route 53 (Bobby, Dec 10); read records, then plan scan.zerochill.com removal with auditor
+- [ ] Pool move to hme_pool_clean: own request + per-step sign-off; release binary, discovery off, peers 31347 only from four public nodes, cutover not overlap, before economics
+- [ ] Delete dangling ws-testnet.zerochill.com record (auditor endorsed)
+- [ ] Launcher bootnodes on node1/2/3 — own request, one host at a time

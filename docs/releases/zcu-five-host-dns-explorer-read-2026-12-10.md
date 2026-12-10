@@ -29,3 +29,9 @@ Update 03:58 UTC: 8abb2b5ebff635a348d81c3c8f61d745cc44da204d6cc8532cc5a7811c9448
 
 Update 04:01 UTC (owner AWS lookup): 3.93.12.78 = our own instance i-0ba4b574e2154e5a1 "hme_pool_clean" (private 172.31.37.58, launched 2026-11-28) — the replacement-pool host, not an outsider. It runs v1.10.26-zcu-review2 and dialed in after the 03:28 opening; it is not in the five-host inventory and must not mine.
 18.211.1.136 (ws-testnet.zerochill.com) matches no instance or Elastic IP in the owner's account in this region: dangling DNS record; recommend deleting it so a stranger who later gets that AWS address cannot serve content under zerochill.com.
+
+## Auditor 04:06 UTC
+- Publication signed off against live core.honest.money files (commit 1514b73). Process note recorded: node-operator material waits for sign-off before going live.
+- hme_pool_clean = sixth, non-public, non-producing node until the pool move has its own procedure: release binary 5549e78a…, static peers to four public nodes, discovery off, trimmed APIs, 31347 only from the four public nodes, cutover not overlap, old pool kept as non-mining rollback, move before economics.
+- ws-testnet.zerochill.com deletion endorsed (owner's change).
+- Old installer: added to this website project 2026-09-20 (commit 7edd7d8) and live since; headsortales ownership pending owner; per-client access logs for the hosted file are not available from the website hosting.
