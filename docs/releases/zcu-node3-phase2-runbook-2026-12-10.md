@@ -140,3 +140,5 @@ PH=""; for R in https://node-zcu.honest.money https://rpc.zerochill.com; do
 echo 'P2 NODE3 STEP2 DONE — Phase 2 passed on node3; send all output'
 P2N3_STEP2
 ```
+
+## Step 1 — 02:04:45 UTC PASS; auditor YES 02:06 UTC, valid until 02:34 UTC. Owner go-ahead pending.
