@@ -53,7 +53,7 @@ $n{api} = s/(--(?:http|ws)\.api(?:=|[ \t]+|[ \t]*\\?\n[ \t]*))["']?[A-Za-z0-9_,]
 s/^[ \t]*$M[ \t]*\\?\n//mg; s/[ \t]*$M//g;
 print; print STDERR join(" ", map {"$_=$n{$_}"} sort keys %n), "\n";
 EDITPL
-sudo perl "$D/edit.pl" < "$D/start-mainnet-geth.sh.orig" 2>"/tmp/p2counts" | sudo tee "$D/start-mainnet-geth.sh.new" >/dev/null
+sudo cat "$D/start-mainnet-geth.sh.orig" | sudo perl "$D/edit.pl" 2>/tmp/p2counts | sudo tee "$D/start-mainnet-geth.sh.new" >/dev/null
 CN=$(cat /tmp/p2counts); echo "edits: $CN"
 [ "$CN" = "api=2 authkey=1 nat=1 nodiscover=1" ] || { echo 'STOP: launcher not as expected — send me this output'; exit 1; }
 sudo bash -n "$D/start-mainnet-geth.sh.new"
@@ -123,3 +123,7 @@ echo "$PH" | grep -q "${LH##* }" || { echo 'HOLD: hash differs from public at sa
 echo 'P2 NODE2 STEP2 DONE — Phase 2 passed on node2; send all output'
 P2N2_STEP2
 ```
+
+Dec 10 01:01 correction: first Step 1 stopped at the launcher edit (Permission denied) because the
+shell redirect read the root-only backup as `ubuntu`; the backup is now read with sudo. Nothing live
+changed; the 01:01 backup folder is left in place and a fresh Step 1 makes a new one.
