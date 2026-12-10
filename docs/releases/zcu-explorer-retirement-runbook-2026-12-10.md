@@ -2,6 +2,11 @@
 
 Prepared 2026-12-10 04:20 UTC, ordered to the auditor's 04:19 UTC instruction.
 
+Owner authorization:
+- Bobby confirmed at 04:18 UTC that none of his apps or websites reads scan.zerochill.com and explicitly
+  approved retiring it. This completes the auditor's final dependency check; execution still follows the
+  read-only preflight and the ordered steps below. No retirement step has run yet.
+
 Evidence behind it:
 - node3 access-log read 04:16 UTC: crawlers and router scanners only; the only API calls in two days
   were two requests from 98.162.81.29 beside the explorer's own JavaScript bundle (a browser load).
