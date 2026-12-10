@@ -61,10 +61,10 @@ class ZcuPublicNodeGuideTest(unittest.TestCase):
         self.assertIn("systemctl is-active --quiet zcu-geth && break", script)
         self.assertNotIn("ufw allow OpenSSH", script)
         self.assertNotIn("ufw --force enable", script)
-        self.assertIn('ufw allow from any to "$EXTIP" port 31347 proto tcp', script)
-        self.assertIn('ufw allow from any to "$EXTIP" port 31347 proto udp', script)
-        self.assertNotIn("ufw allow 31347/tcp", script)
-        self.assertNotIn("ufw allow 31347/udp", script)
+        # Cloud hosts carry a private interface address, so rules bound to the public IP never match.
+        self.assertIn("ufw allow 31347/tcp", script)
+        self.assertIn("ufw allow 31347/udp", script)
+        self.assertNotIn('to "$EXTIP"', script)
 
     def test_guide_and_installer_publish_the_same_four_nodes(self):
         guide = GUIDE.read_text()
@@ -79,3 +79,11 @@ class ZcuPublicNodeGuideTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ZcuGenesisMatchTest(unittest.TestCase):
+    def test_hosted_genesis_matches_installer_embedded_genesis(self):
+        for path in (INSTALLER, ROOT / "public/zcu/outside-sync-test.sh"):
+            m = re.search(r"cat > \"\$ZCU_ROOT/config/genesis.json\" <<'JSON'\n(.*?)\nJSON", path.read_text(), re.S)
+            self.assertIsNotNone(m, path)
+            self.assertEqual(json.loads(m.group(1)), json.loads(GENESIS.read_text()))

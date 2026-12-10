@@ -41,6 +41,8 @@ For the formal acceptance check, the [outside sync test](https://core.honest.mon
 
 Use `static-nodes.json` only with the genesis above and chain ID 90031273. Do not run `geth init` against an existing data directory.
 
+A future economics activation will be announced together with a new published genesis and an activation height. Every outside node must re-initialize with that genesis before the announced height, or it will fall off the network.
+
 ## Public peer addresses
 
 - **node1:** `enode://8912ce3458d1e3e43222fe05304694ac7e03321cdfe450b244748977a255d55b3d8bf6a676abb9de5a422c788cce7f50eb6f5f76659f493aa4af1732962bcbb1@34.203.169.66:31347`
