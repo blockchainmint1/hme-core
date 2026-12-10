@@ -14,8 +14,8 @@ EC2 Instance Connect (temporary pushed keys) and 22/tcp is limited to 18.206.107
   Remove exactly that fingerprint on both hosts with root-only timestamped backups; their ubuntu files are empty
   because Instance Connect supplies temporary keys.
 - **node-zcu:** the unrecognized RSA key is absent. One different ED25519 key remains, named
-  `bobby@Bobbys-MacBook-Air.local` (SHA256:gWqQmIkWEWdTudGE60gNgVorXnE3JMJ7zFYHdvFuPGA). Owner recognition
-  was asked separately; do not remove it without that answer.
+  `bobby@Bobbys-MacBook-Air.local` (SHA256:gWqQmIkWEWdTudGE60gNgVorXnE3JMJ7zFYHdvFuPGA). Bobby explicitly
+  recognized it at 03:18 UTC and chose to keep it; it remains the only saved login key on this host.
 - **pool:** root and ubuntu authorized_keys files contain no usable saved keys. Nothing was changed.
 
 The key sweep was read-only except for the separately requested node3 removal. No service, firewall or chain

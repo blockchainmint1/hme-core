@@ -1,7 +1,9 @@
 # ZCU Change B — commands as approved (pool excluded) — 10 Dec 2026
 
 Auditor decision 03:09 UTC: Change B YES for the shared AWS group covering node1/node2/node3 and for node-zcu's
-ufw; NO for the pool (its security group and its UDP line stay as they are). Pools of evidence: shared group
+ufw; NO for the pool (its security group and its UDP line stay as they are). Bobby separately approved Change B
+at 03:18 UTC. Execution still follows the auditor's order: collect and publish the four connection strings first,
+then open the four public nodes and prove an outside fresh-node sync. Pools of evidence: shared group
 sg-023174f10829988e9 holds 31347/tcp from five fleet IPs and 31347/udp group-self only; pool group
 sg-07426d61dce37da5a holds 31347/tcp from the three AWS nodes only.
 
