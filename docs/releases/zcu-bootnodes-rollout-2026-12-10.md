@@ -147,3 +147,7 @@ sudo bash
 After node2 prints `node2 BOOTNODES DONE`, paste its output and run the same script on node1, then
 node3. Do not run the script simultaneously on multiple hosts. There is no `geth init`, daemon reload,
 manual editor session or separate preflight round.
+
+## Raw outputs — owner decision, 13:14 UTC Dec 10
+
+Bobby declined to upload the three full raw outputs. The evidence of record is the supplied DONE excerpts, the auditor's independent 05:17 UTC outside confirmation, and the 04:48 UTC read-only bootnodes lines showing node1 and node3 previously pinned only private fleet addresses (never the Ethereum default list). No further action.
