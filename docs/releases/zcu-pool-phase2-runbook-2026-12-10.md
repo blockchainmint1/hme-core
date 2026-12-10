@@ -211,3 +211,5 @@ tail -n 3 "$AL" | cut -c1-160
 echo "P2 POOL STEP2 DONE — Phase 2 passed on the pool; mined block $F $LH; send all output"
 P2POOL_STEP2
 ```
+
+Auditor YES 02:23 UTC — pool Step 2 only, on 02:20:16 Step 1, valid until 02:50 UTC; gates accepted as written. Owner yes pending.
