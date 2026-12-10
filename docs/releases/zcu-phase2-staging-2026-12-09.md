@@ -54,3 +54,8 @@ Build PASSED gate: HASH 5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41de
 Git Commit a73df0087d8175b743e42a71a3b95533cea1f7fc, Git Commit Date 20261129, go1.21.13.
 Upload failed safely (GitHub 401, no release created): the token prompt read from the script's own stdin.
 Upload-only retry re-checks the hash and reads the token from /dev/tty.
+
+## Release published (Dec 10 2026 00:37 UTC)
+Release v1.10.26-zcu-review2 (id 476011090). Tag verified independently via GitHub: refs/tags/v1.10.26-zcu-review2 -> a73df0087d8175b743e42a71a3b95533cea1f7fc.
+Assets: geth 44164344 bytes, GitHub digest sha256:5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0; SHA256SUMS.
+Next: side-path staging to /opt/zcu-phase2/geth on all five hosts, compared to the constant. Nothing live changed.
