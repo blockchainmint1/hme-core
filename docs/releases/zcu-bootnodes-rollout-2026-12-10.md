@@ -68,8 +68,6 @@ Read-only confirmation at 04:48 UTC: node1 already pins private node2 (10.7.16.1
 node2's observed wrapper, this closes the default-Ethereum-DHT concern for all three AWS hosts. The
 approved public-address replacement remains a tidy-up and does not change the running sequence.
 
-## One approval requested
-
 ## Completed sequence — operator output received
 
 Bobby supplied successful output in the approved order using v3. Each host reported five peers,
@@ -87,8 +85,18 @@ Verified hashes from the supplied output:
 - node1: `0x8dbc3899a7b7296838a46c3fda8d32d3902d202043643cb034b032b2e6ad9b28`
 - node3: `0xbae0dc153f09b367e1e6f9660e9d72bce1ddc16bfc5bf3ea67b76aa6453589cb`
 
-These are operator-supplied script results, not a new independent auditor observation. The sequence
-is complete; no further restart is requested. node-zcu, pool, binary release, chain data, APIs,
+At 05:17 UTC the auditor confirmed from outside that both public endpoints retain all three exact
+hashes, both show tip 73682 and the release client string, and the pool produced throughout. The
+auditor also confirmed all three launchers carry the three published bootnodes, node-zcu remains
+static-only, and the pool and hme_pool_clean are unchanged.
+
+Evidence gap: the available pasted results are completion excerpts, not the three complete raw run
+outputs. Their launcher diffs have not been supplied and must not be reconstructed or represented
+as raw evidence. Bobby has been asked to upload the complete saved outputs. The separate pre-run
+grep excerpts recorded at 04:48 show private fleet bootnodes on node1 and node3, but do not replace
+the requested run diffs or prove every earlier historical configuration.
+
+The sequence is complete; no further restart is requested. node-zcu, pool, binary release, chain data, APIs,
 firewalls and economics were outside this change. Earlier pending/no-restart statements above are
 historical checkpoints superseded by this completion record.
 
