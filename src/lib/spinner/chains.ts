@@ -48,7 +48,7 @@ export interface ChainSpec {
     explorer: string;
     requiredCoinbase: string;
     symbol: string;
-    peers: { name: string; public: string; private: string }[];
+    peers: { name: string; public: string; private: string; discovery: boolean }[];
     enodes: Record<string, string>;
   };
   comingSoon?: boolean;
@@ -188,10 +188,10 @@ export const CHAIN_SPECS: Record<ChainId, ChainSpec> = {
       requiredCoinbase: "0xe3Aa1b921b0865E4092EB2CE2672Fcac3990Bdfe",
       symbol: "ZCU",
       peers: [
-        { name: "node1", public: "34.203.169.66", private: "10.7.3.195" },
-        { name: "node2", public: "34.204.141.211", private: "10.7.16.154" },
-        { name: "node3", public: "52.54.211.140", private: "10.7.36.88" },
-        { name: "node-zcu", public: "165.232.175.40", private: "165.232.175.40" },
+        { name: "node1", public: "34.203.169.66", private: "10.7.3.195", discovery: true },
+        { name: "node2", public: "34.204.141.211", private: "10.7.16.154", discovery: true },
+        { name: "node3", public: "52.54.211.140", private: "10.7.36.88", discovery: true },
+        { name: "node-zcu", public: "165.232.175.40", private: "165.232.175.40", discovery: false },
       ],
       enodes: {
         node2:

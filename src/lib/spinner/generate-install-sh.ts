@@ -39,7 +39,10 @@ function generateZcuBootstrapSh(c: NodeConfig): string {
     : "localhost,127.0.0.1";
   const zcuCaddyEmail = c.caddyEmail.trim();
 
+  // Bootnodes must answer discovery (UDP); node-zcu runs without it and
+  // stays a static peer only, otherwise geth refuses to start.
   const bootnodes = g.peers
+    .filter((peer) => peer.discovery)
     .map((peer) => {
       const enode = g.enodes[peer.name];
       return enode ? `${enode}@${peer.public}:${p2pPort}` : "";

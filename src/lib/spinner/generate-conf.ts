@@ -20,7 +20,7 @@ export function generateConf(c: NodeConfig): string {
 #   --authrpc.port     ${g.authRpcPort}
 #   --http.api         ${safeZcuApis(c.zcuHttpApi)}
 #   --ws.api           ${safeZcuApis(c.zcuWsApi)}
-#   --bootnodes        Four public ZCU enodes (see static-nodes.json)
+#   --bootnodes        Three discovery-enabled AWS enodes (node-zcu is static-only)
 #
 # The reviewed public client uses no certificate flags or PEM files.
 # Management stays on local IPC; HTTP/WS remain wallet-safe.

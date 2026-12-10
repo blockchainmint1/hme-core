@@ -23,10 +23,10 @@ export const ZCU = {
   service: "zcu-geth",
   requiredCoinbase: "0xe3Aa1b921b0865E4092EB2CE2672Fcac3990Bdfe",
   peers: [
-    { name: "node1", public: "34.203.169.66", private: "10.7.3.195" },
-    { name: "node2", public: "34.204.141.211", private: "10.7.16.154" },
-    { name: "node3", public: "52.54.211.140", private: "10.7.36.88" },
-    { name: "node-zcu", public: "165.232.175.40", private: "165.232.175.40" },
+    { name: "node1", public: "34.203.169.66", private: "10.7.3.195", discovery: true },
+    { name: "node2", public: "34.204.141.211", private: "10.7.16.154", discovery: true },
+    { name: "node3", public: "52.54.211.140", private: "10.7.36.88", discovery: true },
+    { name: "node-zcu", public: "165.232.175.40", private: "165.232.175.40", discovery: false },
   ],
   enodes: {
     node1: "enode://8912ce3458d1e3e43222fe05304694ac7e03321cdfe450b244748977a255d55b3d8bf6a676abb9de5a422c788cce7f50eb6f5f76659f493aa4af1732962bcbb1",

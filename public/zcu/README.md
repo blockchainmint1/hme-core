@@ -48,6 +48,8 @@ Use `static-nodes.json` only with the genesis above and chain ID 90031273. Do no
 - **node3:** `enode://b9644b423154da471f15bb79c63eaa56289b0ac12bb0fa3792be602903ff8a0590f4ff9c13fba7139318d8b549c83baf5507796d8c3efa30575db2e93ab0473e@52.54.211.140:31347`
 - **node-zcu:** `enode://f13c4ee48d08956c5efad61395774cce99cf15a5323d2524b415c3e5ef857c05eb3d0b0d6b62b97644982cf1a8d2961248eea826f87bc0499d7d871900c9ee1b@165.232.175.40:31347?discport=0`
 
+node-zcu runs without peer discovery, so it belongs in `static-nodes.json` only; never pass it to `--bootnodes` (geth refuses to start with "missing UDP port").
+
 These four nodes reported the same block **73,653** when the list was collected on 10 December 2026. That is collection evidence, not a live health claim.
 
 ## Wallet access
