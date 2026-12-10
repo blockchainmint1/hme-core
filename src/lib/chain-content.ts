@@ -18,10 +18,10 @@ export const CHAIN_CONTENT = {
   ZCU: {
     name: 'ZeroChill', version: 'v1.10.26-zcu-review2', reviewed: '10 December 2026', status: 'Audited client live on all five servers · 10 Dec 2026',
     summary: 'An Ethereum-style chain secured by Scrypt merged mining. Since 10 December 2026 all five network servers, the mining pool included, run the audited review2 client and no longer need certificates to connect. The reward, cadence and wallet changes are built in but switched off; no activation is scheduled.',
-    next: 'Open public peering',
-    nextDetail: 'Open the firewalls and pool discovery to outside peers, close SSH and port 8080 on the three AWS nodes, and retire scan.zerochill.com in favour of the ZCU mempool explorer. Economic changes need a separate audit and an announced block height.',
+    next: 'Finish public peering',
+    nextDetail: 'Public peer traffic is open on node1, node2, node3 and node-zcu; the pool stays excluded. A fresh outside-node sync test remains. SSH and port 8080 are closed on the three AWS nodes, and mempool.zerochill.com is the official explorer.',
     source: 'https://github.com/blockchainmint1/hme-zcu-geth',
-    facts: [['Client', 'Geth v1.10.26-zcu-review2 · a73df008'], ['Chain ID', '90031273'], ['Target block spacing', '180 seconds · 3 minutes'], ['Reward per block', '212 ZCU'], ['Difficulty', 'Legacy 40-block interval'], ['Required mining wallet', '0xe3Aa1b921b0865E4092EB2CE2672Fcac3990Bdfe'], ['P2P port', '31347 · TCP and UDP · known peers only until public opening'], ['Peering', 'No certificates required'], ['Economic changes', 'Built in · switched off · not scheduled']],
+    facts: [['Client', 'Geth v1.10.26-zcu-review2 · a73df008'], ['Chain ID', '90031273'], ['Target block spacing', '180 seconds · 3 minutes'], ['Reward per block', '212 ZCU'], ['Difficulty', 'Legacy 40-block interval'], ['Required mining wallet', '0xe3Aa1b921b0865E4092EB2CE2672Fcac3990Bdfe'], ['P2P port', '31347 · TCP and UDP · open on four public nodes; pool excluded'], ['Peering', 'No certificates required'], ['Economic changes', 'Built in · switched off · not scheduled']],
   },
 } as const;
 export type ChainCode = keyof typeof CHAIN_CONTENT;

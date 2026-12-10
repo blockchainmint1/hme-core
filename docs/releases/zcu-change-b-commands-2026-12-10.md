@@ -41,9 +41,11 @@ No authorize on sg-07426d61dce37da5a, no ufw change on the pool host. It keeps 3
 nodes, discovery off, and its static links.
 
 ## 4. Published connection details
-To be written from the four `admin.nodeInfo.enode` outputs (node2, node1, node3, node-zcu): static-nodes list and
-README text, four public enodes, no certificate flags, no PEM files, no scan.zerochill.com. Auditor gate: this
-must go out as part of B.
+Collected at common block 73,653 and delivered in this project: `public/zcu/static-nodes.json` (exact four
+enodes), `public/zcu/README.md` (certificate-free README), `public/zcu/mainnet-genesis.json`, and
+`public/bootstrap-zcu-node.sh` (checksum-pinned reviewed release). No certificate flags, PEM files or
+scan.zerochill.com appear in the public guide. The ZCU page links all four resources. GitHub publication is
+blocked by expired repo access and organization OAuth restrictions; protected main was not changed.
 
 ## 5. Acceptance test (auditor gate)
 Fresh node on the throwaway Ubuntu 24.04 host, release binary 5549e78a…, published static nodes, no certificate,

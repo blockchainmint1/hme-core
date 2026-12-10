@@ -50,7 +50,7 @@ export function EcosystemDiagram() {
       </Row>
       <Arrow label="apps read and send through RPC" />
       <Row>
-        <Box title="Explorers" lines={["tokens.texitcoin.org", "Mempool explorers", "scan.zerochill.com"]} />
+        <Box title="Explorers" lines={["tokens.texitcoin.org", "TXC + ISK mempool explorers", "mempool.zerochill.com"]} />
         <Box title="Wallets & exchanges" lines={["TXC Web Wallet", "Pionex, XT and partners", "Spinner installs partner nodes"]} />
         <Box tone="warn" title="HME Core (this site)" lines={["Monitor polls every 15 min", "Telegram alerts after 2 failed checks", "Release downloads + docs"]} />
       </Row>

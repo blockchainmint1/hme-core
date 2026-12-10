@@ -4,12 +4,7 @@ import { getChainSpec, releaseUrl, zipFilename } from "./chains";
 import { generateConf } from "./generate-conf";
 import { generateSystemd } from "./generate-systemd";
 import { safeZcuApis, releaseVerificationSh } from "./security";
-import {
-  GENESIS_JSON,
-  STATIC_NODES_JSON,
-  NODE_CERT_PEM,
-  ROOT_PUBLIC_KEY_PEM,
-} from "./zcu";
+import { GENESIS_JSON, STATIC_NODES_JSON, ZCU_RELEASE } from "./zcu";
 
 export function generateInstallSh(c: NodeConfig): string {
   const spec = getChainSpec(c.chain);
@@ -26,9 +21,6 @@ function generateZcuBootstrapSh(c: NodeConfig): string {
   const root = c.zcuDataDir || g.root;
   const user = g.user;
   const service = g.service;
-  const goVersion = g.goVersion;
-  const commit = g.gethCommit;
-  const repo = g.sourceRepo;
   const chainId = g.chainId;
   const p2pPort = g.p2pPort;
   const httpPort = g.httpPort;
@@ -68,9 +60,9 @@ function generateZcuBootstrapSh(c: NodeConfig): string {
 set -Eeuo pipefail
 
 ZCU_ROOT="${root}"
-GO_VERSION="${goVersion}"
-REPO="${repo}"
-COMMIT="${commit}"
+RELEASE_TAG="${ZCU_RELEASE.tag}"
+RELEASE_URL="${ZCU_RELEASE.url}"
+RELEASE_SHA256="${ZCU_RELEASE.sha256}"
 
 [[ $EUID -eq 0 ]] || { echo "Run as root (sudo bash bootstrap-zcu-node.sh)" >&2; exit 1; }
 
@@ -108,7 +100,7 @@ if [[ "$STAGE" == "preflight" ]]; then
 mkdir -p "$ZCU_ROOT"
 log "Installing base packages"
 apt-get update -y
-apt-get install -y --no-install-recommends git build-essential curl ca-certificates jq ufw openssl tmux
+apt-get install -y --no-install-recommends curl ca-certificates jq ufw tmux
 ${c.ufw ? `ufw allow OpenSSH
 ufw allow ${p2pPort}/tcp
 ufw allow ${p2pPort}/udp
@@ -119,62 +111,36 @@ df -h "$ZCU_ROOT"
 free -h
 fi
 
-# Stage 2: Go toolchain.
+# Stage 2: no compiler is needed for the reviewed binary release.
 if [[ "$STAGE" == "go" ]]; then
-log "Installing Go ${goVersion}"
-if ! /usr/local/go/bin/go version 2>/dev/null | grep -q "go$GO_VERSION"; then
-  curl -fsSL "https://go.dev/dl/go$GO_VERSION.linux-amd64.tar.gz" -o /tmp/go.tgz
-  rm -rf /usr/local/go
-  tar -C /usr/local -xzf /tmp/go.tgz
-fi
-export PATH=/usr/local/go/bin:$PATH
-go version
+log "Go installation skipped; the build stage uses the verified release binary"
 fi
 
-# Stage 3: source + build. Run detached with nohup so it survives SSH loss.
+# Stage 3: download and verify the exact audited release before installation.
 if [[ "$STAGE" == "build" ]]; then
-export PATH=/usr/local/go/bin:$PATH
-command -v go >/dev/null || { warn "Go is missing; run the go stage first"; exit 1; }
-  log "Building zcu-geth from ${repo} at ${commit}"
-  mkdir -p "$ZCU_ROOT/source" "$ZCU_ROOT/bin"
-  cd "$ZCU_ROOT/source"
-  if [[ ! -d zcu-geth/.git ]]; then
-    git clone "$REPO" zcu-geth
-  fi
-  # The repo may be owned by a different user after the layout stage; tell git it's safe.
-  git config --global --get-all safe.directory | grep -qx "$ZCU_ROOT/source/zcu-geth" || \
-    git config --global --add safe.directory "$ZCU_ROOT/source/zcu-geth"
-  cd zcu-geth
-  git remote set-url origin "$REPO"
-  git fetch --force origin "$COMMIT"
-  git checkout --detach --force FETCH_HEAD
-  [[ "$(git rev-parse HEAD)" == "$COMMIT" ]] || { warn "Expected commit $COMMIT but checked out $(git rev-parse HEAD)"; exit 1; }
-
-
-MEM_GB=$(awk '/MemTotal/ {printf "%d", $2/1048576}' /proc/meminfo)
-if (( MEM_GB < 8 )) && ! swapon --show | grep -q /swapfile; then
-  fallocate -l ${c.swapSizeGB}G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
-  echo '/swapfile none swap sw 0 0' >> /etc/fstab
-  sysctl -w vm.swappiness=10 >/dev/null || true
-fi
-
-make geth
-install -m 0755 build/bin/geth "$ZCU_ROOT/bin/geth"
-"$ZCU_ROOT/bin/geth" version
+log "Downloading reviewed release $RELEASE_TAG"
+mkdir -p "$ZCU_ROOT/bin"
+curl -fL --retry 3 "$RELEASE_URL" -o "$ZCU_ROOT/bin/geth.download"
+printf '%s  %s\n' "$RELEASE_SHA256" "$ZCU_ROOT/bin/geth.download" | sha256sum -c -
+install -m 0755 "$ZCU_ROOT/bin/geth.download" "$ZCU_ROOT/bin/geth"
+rm -f "$ZCU_ROOT/bin/geth.download"
+VERSION_OUTPUT=$("$ZCU_ROOT/bin/geth" version)
+printf '%s\n' "$VERSION_OUTPUT"
+grep -q 'Version: 1.10.26-zcu-review2' <<<"$VERSION_OUTPUT"
+grep -q 'Git Commit: a73df0087d8175b743e42a71a3b95533cea1f7fc' <<<"$VERSION_OUTPUT"
 fi
 
 # Stage 4: service user and directory layout.
 if [[ "$STAGE" == "layout" ]]; then
 log "Creating dedicated '${user}' system user"
 useradd --system --home-dir "$ZCU_ROOT" --shell /usr/sbin/nologin ${user} || true
-mkdir -p "$ZCU_ROOT"/{bin,config,keys,logs,geth-datadir}
+mkdir -p "$ZCU_ROOT"/{bin,config,logs,geth-datadir}
 chown ${user}:${user} "$ZCU_ROOT"
-chown -R ${user}:${user} "$ZCU_ROOT/bin" "$ZCU_ROOT/config" "$ZCU_ROOT/keys" "$ZCU_ROOT/logs" "$ZCU_ROOT/geth-datadir"
-chmod 0750 "$ZCU_ROOT/keys"
+chown -R ${user}:${user} "$ZCU_ROOT/bin" "$ZCU_ROOT/config" "$ZCU_ROOT/logs" "$ZCU_ROOT/geth-datadir"
 fi
 
 
-# Stage 5: genesis, static peers, and published auth certificates.
+# Stage 5: genesis and four public static peers. No certificates are used.
 if [[ "$STAGE" == "network" ]]; then
 [[ -x "$ZCU_ROOT/bin/geth" ]] || { warn "geth is missing; run the build stage first"; exit 1; }
 id ${user} >/dev/null 2>&1 || { warn "${user} user is missing; run the layout stage first"; exit 1; }
@@ -187,24 +153,13 @@ cat > "$ZCU_ROOT/config/static-nodes.json" <<'JSON'
 ${STATIC_NODES_JSON}
 JSON
 
-sudo -u ${user} "$ZCU_ROOT/bin/geth" --datadir "$ZCU_ROOT/geth-datadir" init "$ZCU_ROOT/config/genesis.json"
+if [[ ! -f "$ZCU_ROOT/geth-datadir/geth/chaindata/CURRENT" ]]; then
+  sudo -u ${user} "$ZCU_ROOT/bin/geth" --datadir "$ZCU_ROOT/geth-datadir" init "$ZCU_ROOT/config/genesis.json"
+else
+  log "Existing chain database found; preserving it without geth init"
+fi
 cp "$ZCU_ROOT/config/static-nodes.json" "$ZCU_ROOT/geth-datadir/static-nodes.json"
 chown ${user}:${user} "$ZCU_ROOT/geth-datadir/static-nodes.json"
-
-# 6) Published auth keys
-log "Installing published node-auth certificates"
-cat > "$ZCU_ROOT/keys/root_public_key.pem" <<'PEM'
-${ROOT_PUBLIC_KEY_PEM}
-PEM
-
-cat > "$ZCU_ROOT/keys/node_cert.pem" <<'PEM'
-${NODE_CERT_PEM}
-PEM
-
-chown -R ${user}:${user} "$ZCU_ROOT/keys"
-chmod 0750 "$ZCU_ROOT/keys"
-chmod 0644 "$ZCU_ROOT/keys"/*.pem
-openssl x509 -in "$ZCU_ROOT/keys/node_cert.pem" -noout -subject -issuer
 fi
 
 # Stage 6: launch script and systemd service.
@@ -223,7 +178,6 @@ exec ${root}/bin/geth \\
   --nat extip:$EXTIP \\
   --syncmode ${syncMode} \\
   --snapshot=false \\
-  --nodiscover \\
   --bootnodes "${bootnodes}" \\
   --authrpc.addr 127.0.0.1 \\
   --authrpc.port ${authRpcPort} \\
@@ -237,9 +191,7 @@ exec ${root}/bin/geth \\
   --ws.addr 127.0.0.1 \\
   --ws.port ${wsPort} \\
   --ws.api ${wsApi} \\
-  --ws.origins "*" \\
-  --zcu.rootkey ${root}/keys/root_public_key.pem \\
-  --zcu.authkey ${root}/keys/node_cert.pem
+  --ws.origins "*"
 BASH
 
 chmod 0755 "$ZCU_ROOT/bin/start-mainnet-geth.sh"

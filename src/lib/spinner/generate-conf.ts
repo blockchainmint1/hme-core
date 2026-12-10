@@ -20,8 +20,10 @@ export function generateConf(c: NodeConfig): string {
 #   --authrpc.port     ${g.authRpcPort}
 #   --http.api         ${safeZcuApis(c.zcuHttpApi)}
 #   --ws.api           ${safeZcuApis(c.zcuWsApi)}
-#   --zcu.rootkey      ${c.zcuDataDir || g.root}/keys/root_public_key.pem
-#   --zcu.authkey      ${c.zcuDataDir || g.root}/keys/node_cert.pem
+#   --bootnodes        Four public ZCU enodes (see static-nodes.json)
+#
+# The reviewed public client uses no certificate flags or PEM files.
+# Management stays on local IPC; HTTP/WS remain wallet-safe.
 `;
   }
   const lines: string[] = [];

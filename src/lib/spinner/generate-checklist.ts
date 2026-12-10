@@ -49,26 +49,15 @@ ls -l /root/bootstrap-zcu-node.sh`,
 
   stage("Preflight, packages, and firewall", `Installs the base tools, shows disk/RAM, and opens ${g.p2pPort}/tcp+udp.`, "preflight");
 
-  stage("Install and verify Go", `Installs Go ${g.goVersion} and prints the installed version.`, "go");
+  stage("Confirm binary-only setup", "No compiler or Go toolchain is needed; the next stage uses the reviewed release binary.", "go");
   stage(
-    "Build zcu-geth in the background (survives SSH drops)",
-    `The compile can take 5–20 minutes. No tmux — the build detaches with nohup and you follow the plain log, which renders correctly in the DigitalOcean web console.`,
+    "Download and verify the reviewed release",
+    `Downloads ${spec.pinnedVersion}, checks SHA-256 5549e78a…92f0, and verifies the version and source commit before installation.`,
     "build",
-    `sudo rm -f /var/log/zcu-build.log
-sudo bash -c 'setsid nohup bash /root/bootstrap-zcu-node.sh build > /var/log/zcu-build.log 2>&1 < /dev/null & echo "build started, pid $!"'
-
-# Follow it (Ctrl-C stops watching, not the build):
-tail -f /var/log/zcu-build.log
-
-# Check whether it is still going:
-pgrep -af 'bootstrap-zcu-node.sh build' || echo "build finished or stopped"
-
-# Confirm the binary before moving on:
-ls -lh ${root}/bin/geth && ${root}/bin/geth version`,
   );
 
   stage("Create the zcu user and layout", `Creates ${root} and assigns it to the dedicated '${g.user}' system user.`, "layout");
-  stage("Initialize genesis, peers, and certificates", `Writes all canonical network files inline and initializes chain ID ${g.chainId}.`, "network");
+  stage("Initialize genesis and four public peers", `Writes the canonical network files without certificates and initializes chain ID ${g.chainId} only when no chain database exists.`, "network");
   stage(c.systemd ? "Install and start the service" : "Write the launch script", c.systemd ? `Creates ${g.service}.service, enables autostart, and launches geth.` : "Writes the configured geth launch script.", "service");
   stage("Verify service, RPC, and logs", `Prints service state, recent logs, block height, and any startup failure.`, "verify");
   if (c.enableCaddy && c.caddyDomain.trim()) {

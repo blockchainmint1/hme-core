@@ -1,6 +1,7 @@
 import type { NodeConfig } from "./types";
 import { getChainSpec, releaseUrl, zipFilename } from "./chains";
 import { releaseVerificationSh } from "./security";
+import { ZCU_RELEASE } from "./zcu";
 
 export function generateUpdateSh(c: NodeConfig): string {
   const spec = getChainSpec(c.chain);
@@ -15,58 +16,41 @@ function generateZcuUpdateSh(c: NodeConfig): string {
   const g = spec.geth;
   if (!g) throw new Error("Missing ZCU configuration");
   const root = c.zcuDataDir || g.root;
-  const repo = g.sourceRepo;
-  const commit = g.gethCommit;
-  const goVersion = g.goVersion;
 
   return `#!/usr/bin/env bash
 # ZCU (Zero Chill Units) Node-Spinner-Upper — update.sh
-# Pulls latest source, rebuilds geth, and restarts the service.
-# The datadir, genesis, and auth keys are left untouched.
+# Installs the exact audited release with checksum verification and rollback.
+# The datadir, genesis, wallet files and service settings are left untouched.
 set -Eeuo pipefail
 
 ZCU_ROOT="${root}"
-GO_VERSION="${goVersion}"
-REPO="${repo}"
-COMMIT="${commit}"   # edit to a newer commit/tag to upgrade
 SERVICE="${g.service}"
+RELEASE_URL="${ZCU_RELEASE.url}"
+RELEASE_SHA256="${ZCU_RELEASE.sha256}"
 
 [[ $EUID -eq 0 ]] || { echo "Run as root (sudo bash update-zcu-geth.sh)" >&2; exit 1; }
-
 log() { printf "\\033[1;36m[zcu-update]\\033[0m %s\\n" "$*"; }
+mkdir -p "$ZCU_ROOT/bin"
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+curl -fL --retry 3 "$RELEASE_URL" -o "$TMP/geth"
+printf '%s  %s\n' "$RELEASE_SHA256" "$TMP/geth" | sha256sum -c -
+VERSION_OUTPUT=$("$TMP/geth" version)
+grep -q 'Version: 1.10.26-zcu-review2' <<<"$VERSION_OUTPUT"
+grep -q 'Git Commit: a73df0087d8175b743e42a71a3b95533cea1f7fc' <<<"$VERSION_OUTPUT"
 
-log "Stopping $SERVICE"
-systemctl stop "$SERVICE" || true
-
-log "Updating source at $ZCU_ROOT/source/zcu-geth"
-cd "$ZCU_ROOT/source/zcu-geth"
-git remote set-url origin "$REPO"
-git fetch --force origin "$COMMIT"
-git checkout --detach --force FETCH_HEAD
-[[ "$(git rev-parse HEAD)" == "$COMMIT" ]] || { echo "Expected commit $COMMIT but checked out $(git rev-parse HEAD)" >&2; exit 1; }
-
-# Ensure Go is present
-if ! /usr/local/go/bin/go version 2>/dev/null | grep -q "go$GO_VERSION"; then
-  curl -fsSL "https://go.dev/dl/go$GO_VERSION.linux-amd64.tar.gz" -o /tmp/go.tgz
-  rm -rf /usr/local/go
-  tar -C /usr/local -xzf /tmp/go.tgz
+BACKUP="$ZCU_ROOT/bin/geth.pre-${ZCU_RELEASE.tag}-$(date -u +%Y%m%dT%H%M%SZ)"
+[[ ! -x "$ZCU_ROOT/bin/geth" ]] || cp -a "$ZCU_ROOT/bin/geth" "$BACKUP"
+install -m 0755 "$TMP/geth" "$ZCU_ROOT/bin/geth.new"
+printf '%s  %s\n' "$RELEASE_SHA256" "$ZCU_ROOT/bin/geth.new" | sha256sum -c -
+mv -f "$ZCU_ROOT/bin/geth.new" "$ZCU_ROOT/bin/geth"
+if ! systemctl restart "$SERVICE" || ! systemctl is-active --quiet "$SERVICE"; then
+  [[ ! -f "$BACKUP" ]] || install -m 0755 "$BACKUP" "$ZCU_ROOT/bin/geth"
+  systemctl restart "$SERVICE" || true
+  echo 'Update failed; the previous binary was restored.' >&2
+  exit 1
 fi
-export PATH=/usr/local/go/bin:$PATH
-
-log "Rebuilding geth"
-make geth
-install -m 0755 build/bin/geth "$ZCU_ROOT/bin/geth"
-"$ZCU_ROOT/bin/geth" version
-
-log "Restarting $SERVICE"
-systemctl daemon-reload
-systemctl start "$SERVICE"
-sleep 2
-systemctl --no-pager --full status "$SERVICE" || true
-
-echo ""
-echo "Done. Verify with:"
-echo "  curl -s -X POST -H 'content-type: application/json' --data '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_blockNumber\",\"params\":[]}' http://127.0.0.1:${g.httpPort}"
+printf '%s\n' "$VERSION_OUTPUT"
+echo 'Update complete; chain data and service settings were not changed.'
 `;
 }
 

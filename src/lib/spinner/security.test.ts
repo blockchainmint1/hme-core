@@ -9,6 +9,7 @@ import { generateInstallSh } from "./generate-install-sh";
 import { generateUpdateSh } from "./generate-update-sh";
 import { shortLinkScript } from "./short-link-script";
 import { CHAIN_SPECS, releaseUrl } from "./chains";
+import { generateChecklist } from "./generate-checklist";
 
 describe("installer security rules", () => {
   it("keeps management APIs off both ZCU network listeners", () => {
@@ -69,5 +70,30 @@ describe("installer security rules", () => {
       expect(script).not.toContain("http://archive.ubuntu.com");
       execFileSync("bash", ["-n"], { input: script });
     }
+  });
+  it("installs and updates ZCU only from the audited certificate-free release", () => {
+    for (const script of [generateInstallSh(defaultConfigForChain("zcu")), generateUpdateSh(defaultConfigForChain("zcu"))]) {
+      expect(script).toContain("5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0");
+      expect(script).toContain("releases/download/v1.10.26-zcu-review2/geth");
+      expect(script).not.toMatch(/zcu\.(?:rootkey|authkey)|\.pem|BEGIN (?:PUBLIC KEY|CERTIFICATE)/);
+      expect(script).not.toContain("a877cbb27062ff7f42f8336075a911d1dc18ed4b");
+      execFileSync("bash", ["-n"], { input: script });
+    }
+  });
+  it("publishes four ZCU peers and enables discovery without opening management APIs", () => {
+    const script = generateInstallSh(defaultConfigForChain("zcu"));
+    for (const enode of Object.values(CHAIN_SPECS.zcu.geth?.enodes ?? {})) expect(script).toContain(enode);
+    expect(script).not.toContain("--nodiscover");
+    expect(script).not.toContain("--port 30347");
+    expect(script).toContain("Existing chain database found; preserving it without geth init");
+    expect(script).toContain("preflight|go|build|layout|network|service|verify|expose");
+  });
+  it("keeps the ZCU checklist on the same certificate-free release path", () => {
+    const steps = generateChecklist(defaultConfigForChain("zcu"));
+    expect(steps.map((step) => step.title)).toContain("Download and verify the reviewed release");
+    expect(steps.map((step) => step.title)).toContain("Initialize genesis and four public peers");
+    const text = steps.map((step) => `${step.title}\n${step.description}\n${step.command}`).join("\n");
+    expect(text).not.toMatch(/node-auth|root_public_key|node_cert|peers, and certificates|compile can take/i);
+    expect(text).toContain("5549e78a…92f0");
   });
 });
