@@ -38,7 +38,7 @@ git clone https://github.com/blockchainmint1/hme-zcu-geth.git /tmp/zcu-release/s
 git -C /tmp/zcu-release/src checkout -B release-a73df008 "$COMMIT"
 test "$(git -C /tmp/zcu-release/src rev-parse HEAD)" = "$COMMIT"
 docker run --rm -v /tmp/zcu-release/src:/src -v /tmp/zcu-release/out:/out -w /src \
-  -e TZ=UTC -e GOFLAGS=-trimpath -e CGO_ENABLED=1 "$IMG" \
+  -e TZ=UTC -e GOFLAGS=-trimpath -e CGO_ENABLED=1 -e GOROOT=/usr/local/go "$IMG" \
   bash -c 'git config --global --add safe.directory /src && make geth && cp build/bin/geth /out/geth'
 sha256sum /tmp/zcu-release/out/geth
 docker run --rm -v /tmp/zcu-release/out:/out "$IMG" /out/geth version   # must show Git Commit a73df008…
