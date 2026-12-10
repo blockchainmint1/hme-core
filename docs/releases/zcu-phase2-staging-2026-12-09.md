@@ -48,3 +48,9 @@ Stopped before hash check: `fork/exec bin/go: no such file or directory`. With G
 build helper `go run build/ci.go` cannot locate the Go toolchain (empty GOROOT). Nothing uploaded.
 Retry adds `-e GOROOT=/usr/local/go` (the image's own default location); source, image, branch, TZ and
 flags unchanged, and the fixed-hash gate still decides.
+
+## Build attempt 2 (Dec 10 2026 00:35 UTC)
+Build PASSED gate: HASH 5549e78a918b38c65f47f0f6731a8ac369e3d06e8d837e645d3c41dee91b92f0, Version 1.10.26-zcu-review2,
+Git Commit a73df0087d8175b743e42a71a3b95533cea1f7fc, Git Commit Date 20261129, go1.21.13.
+Upload failed safely (GitHub 401, no release created): the token prompt read from the script's own stdin.
+Upload-only retry re-checks the hash and reads the token from /dev/tty.
