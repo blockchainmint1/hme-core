@@ -43,8 +43,10 @@ holds the `scan.zerochill.com` server block and whether its `server_name` is exp
   read before choosing the redirect edit. The optional PostgreSQL-client query used double quotes
   incorrectly and returned a read-only SQL error; it did not affect any service.
 
-The owner-approved stop/backup can proceed. Read the enabled nginx files directly in the same step;
-do not use the placeholder redirect command below until the server block and TLS settings are known.
+The owner-approved stop/backup proceeded at 04:19:59 UTC. Backup:
+`/root/explorer-retire-20261210T041959Z`. The service reported `inactive`, its enabled symlink was
+removed, and geth remained running. Direct reads showed an explicit `scan.zerochill.com` site with
+separate HTTP and HTTPS blocks and its own Let's Encrypt certificate; the default site was separate.
 
 ## Step 2 — stop the explorer (owner go-ahead required)
 
@@ -70,23 +72,54 @@ Gate: geth running, head advancing and matching the public endpoints, peer count
 
 ## Step 3 — redirect scan.zerochill.com to the mempool explorer (30 days)
 
-Insert a redirect at the top of the scan server block, keeping the block's own TLS settings so
-https still works. `F` is the file Step 1 identified.
+Replace only `/etc/nginx/sites-available/zcu-scan-mainnet`; its enabled symlink remains in place.
+The complete known config below preserves the existing certificate and redirects both HTTP and HTTPS.
+If `nginx -t` fails, the original file is restored and nginx is not reloaded.
 
 ```bash
-F=/etc/nginx/sites-enabled/FILE; sudo cp -a "$F" "$F.pre-retire.bak"; sudo perl -0777 -i -pe 's/(server_name[^\n]*scan\.zerochill\.com[^\n]*;\n)/$1    return 301 https:\/\/mempool.zerochill.com$request_uri;\n/g' "$F"; sudo nginx -t && sudo systemctl reload nginx && echo "REDIRECT LIVE"
+sudo bash -c 'set -e
+F=/etc/nginx/sites-available/zcu-scan-mainnet
+B=$F.pre-redirect-20261210T0420Z.bak
+cp -a "$F" "$B"
+cat > "$F" <<"NGINX"
+# Temporary explorer retirement redirect; keep for 30 days from 2026-12-10.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name scan.zerochill.com;
+    return 301 https://mempool.zerochill.com$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name scan.zerochill.com;
+
+    ssl_certificate     /etc/letsencrypt/live/scan.zerochill.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/scan.zerochill.com/privkey.pem;
+
+    return 301 https://mempool.zerochill.com$request_uri;
+}
+NGINX
+if nginx -t; then
+    systemctl reload nginx
+    echo "REDIRECT LIVE; backup $B"
+else
+    cp -a "$B" "$F"
+    nginx -t
+    echo "CONFIG FAILED; ORIGINAL RESTORED"
+    exit 1
+fi'
 ```
 
-If Step 1 shows the block matches on a wildcard or `default_server` instead of the explicit name,
-do not run this line — use a dedicated redirect server block for the name instead.
-
-Gate: `nginx -t` passes before the reload, and
+Gate: `nginx -t` passes before the reload, and both local and public checks return 301 to mempool:
 
 ```bash
-curl -sI -o /dev/null -w "%{http_code} %{redirect_url}\n" https://scan.zerochill.com/
+curl -sS -o /dev/null -w 'local scan %{http_code} -> %{redirect_url}\n' --resolve scan.zerochill.com:443:127.0.0.1 'https://scan.zerochill.com/block/73669?tab=transactions'
+curl -sS -o /dev/null -w 'public scan %{http_code} -> %{redirect_url}\n' 'https://scan.zerochill.com/'
 ```
 
-returns `301 https://mempool.zerochill.com/`.
+The local check should preserve `/block/73669?tab=transactions` in the redirect target.
 
 ## Step 4 — outside verification
 
@@ -115,7 +148,7 @@ to free memory on node3. geth stays running either way.
 
 ```bash
 sudo systemctl enable --now zcu-blockscout-mainnet
-sudo cp -a /etc/nginx/sites-enabled/FILE.pre-retire.bak /etc/nginx/sites-enabled/FILE && sudo nginx -t && sudo systemctl reload nginx
+sudo cp -a /etc/nginx/sites-available/zcu-scan-mainnet.pre-redirect-20261210T0420Z.bak /etc/nginx/sites-available/zcu-scan-mainnet && sudo nginx -t && sudo systemctl reload nginx
 ```
 
 Restore the file from the Step 2a backup directory if it was replaced, and re-add the `scan` A
