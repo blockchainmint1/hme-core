@@ -24,3 +24,5 @@ Developer/zcu-main: owner is the only operator and logs in only via AWS Connect;
 ## node3 explorer services
 Running: zcu-blockscout-mainnet.service, docker, postgresql@16-main, nginx (public 80/443). geth on 31347; epmd 4369 listening on all interfaces (firewall not open to it per earlier inventory). No docker containers listed.
 Retirement = remove scan record, stop/disable zcu-blockscout-mainnet, then postgres/nginx only if nothing else uses them; geth untouched.
+
+Update 03:58 UTC: 8abb2b5ebff635a348d81c3c8f61d745cc44da204d6cc8532cc5a7811c9448d4 reports Geth/v1.10.26-zcu-review2/linux-amd64/go1.21.13, inbound to node2 (it dialed us). Owner does not recognise it; first seen after the 03:28 opening. Auditor asked whether it is theirs.
