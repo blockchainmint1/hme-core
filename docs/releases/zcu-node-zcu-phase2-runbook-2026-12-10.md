@@ -156,3 +156,6 @@ P2DO_STEP2
 ## 2026-12-10 01:33 auditor YES: Step 2 on the 01:31:27 Step 1 (valid until 02:01 UTC); Bobby go-ahead pending
 
 ## 2026-12-10 01:33 Bobby approved node-zcu Step 2
+
+## 2026-12-10 01:34:15 Step 2: DONE
+Running 1.10.26-zcu-review2 / a73df008 / 20261129, client Geth/v1.10.26-zcu-review2-a73df008-20261129; args token-exact; config baseline + zero field; same 3 peers; head 73626 0x280ced11…fb18a matched rpc.zerochill.com. Rollback copy phase2-backup-20261210T013127Z/geth.orig.
