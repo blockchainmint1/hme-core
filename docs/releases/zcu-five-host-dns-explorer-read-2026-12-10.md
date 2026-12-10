@@ -1,0 +1,26 @@
+# ZCU five-host check, key inventory, DNS and node3 explorer read — 2026-12-10 03:53 UTC
+
+All read-only. Test box (9d3d2809…) is absent from every peer list (deleted).
+
+| host | head | hash | peers | login keys |
+|---|---|---|---|---|
+| node2 | 73662 | 0x7c88a552…62b1 | node1, node3, pool c4cac9c1, node-zcu, **8abb2b5e@3.93.12.78** | root/ubuntu empty |
+| node1 | 73662 | same | node2, node3, pool, node-zcu, **8abb2b5e@3.93.12.78** | root/ubuntu empty |
+| node3 | 73662 | same | node2, node1, pool, node-zcu, **8abb2b5e@3.93.12.78** | root/ubuntu empty |
+| node-zcu | 73662 | same | node2, node1, node3 | root: Bobby's MacBook ED25519 (kept by owner) |
+| pool | — | — | output pending | earlier sweep: none |
+
+Outsider: 8abb2b5e @ 3.93.12.78 (an AWS us-east-1 address) peers with node1/node2/node3 on the same head. It is not the test box. Owner asked whether it is his.
+
+Developer/zcu-main: owner is the only operator and logs in only via AWS Connect; owner did not recognise zcu-main; removed from node1/2/3 with backups.
+
+## zerochill.com DNS (Route 53, zone Z0144331167IWN83161V)
+- scan.zerochill.com A 52.54.211.140 = node3 (BlockScout).
+- rpc.zerochill.com and ws.zerochill.com A 34.203.169.66 = node1.
+- node1/2/3.zerochill.com → their AWS addresses; api.mempool.zerochill.com → 32.195.14.151 (mempool host).
+- Apex, www, explorer, mempool, chrome, gobble, mine → 185.158.133.1 (Lovable hosting). notify → Lovable NS. SES DKIM/DMARC present.
+- ws-testnet.zerochill.com → 18.211.1.136 — not in our inventory; unverified.
+
+## node3 explorer services
+Running: zcu-blockscout-mainnet.service, docker, postgresql@16-main, nginx (public 80/443). geth on 31347; epmd 4369 listening on all interfaces (firewall not open to it per earlier inventory). No docker containers listed.
+Retirement = remove scan record, stop/disable zcu-blockscout-mainnet, then postgres/nginx only if nothing else uses them; geth untouched.
