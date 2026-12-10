@@ -135,6 +135,10 @@ else
   echo 'UFW is not active; leaving it unchanged. Allow 31347 TCP/UDP in the cloud firewall.'
 fi
 
+for _ in $(seq 1 30); do
+  systemctl is-active --quiet zcu-geth && break
+  sleep 2
+done
 systemctl is-active zcu-geth
 sudo -u zcu "$ZCU_ROOT/bin/geth" attach --exec 'eth.chainId()' "$ZCU_ROOT/geth-datadir/geth.ipc"
 echo 'ZCU public node started without certificates. Historical sync may take time.'

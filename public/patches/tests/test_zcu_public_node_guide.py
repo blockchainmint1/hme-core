@@ -54,6 +54,8 @@ class ZcuPublicNodeGuideTest(unittest.TestCase):
         self.assertEqual(script.count("--ws.api eth,net,web3,txpool,scrypt"), 1)
         self.assertNotIn("--nodiscover", script)
         self.assertIn("--bootnodes \"$BOOTNODES\"", script)
+        self.assertIn("for _ in $(seq 1 30); do", script)
+        self.assertIn("systemctl is-active --quiet zcu-geth && break", script)
         self.assertNotIn("ufw allow OpenSSH", script)
         self.assertNotIn("ufw --force enable", script)
         self.assertIn('ufw allow from any to "$EXTIP" port 31347 proto tcp', script)
