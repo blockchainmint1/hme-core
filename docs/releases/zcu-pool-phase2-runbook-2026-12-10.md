@@ -214,3 +214,5 @@ P2POOL_STEP2
 
 Auditor YES 02:23 UTC — pool Step 2 only, on 02:20:16 Step 1, valid until 02:50 UTC; gates accepted as written. Owner yes pending.
 Owner (Bobby) YES 02:24 UTC, present as pool operator.
+
+Step 2 DONE 02:25:26 UTC; pool-mined block 73637 0x548e2411… matched both public nodes; node2 head 73638. Phase 2 complete on all five.
