@@ -150,3 +150,5 @@ echo "$PH" | grep -q "${LH##* }" || { echo 'HOLD: hash differs from public at sa
 echo 'P2 NODE-ZCU STEP2 DONE — Phase 2 passed on node-zcu; send all output'
 P2DO_STEP2
 ```
+
+## 2026-12-10 01:31:27 Step 1 passed (head 73624, backup phase2-backup-20261210T013127Z); peers are node2/node1/node3 by IP (earlier "pool" label was wrong)
