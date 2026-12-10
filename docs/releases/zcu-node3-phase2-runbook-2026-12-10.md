@@ -144,3 +144,5 @@ P2N3_STEP2
 ## Step 1 — 02:04:45 UTC PASS; auditor YES 02:06 UTC, valid until 02:34 UTC. Owner go-ahead pending.
 
 Bobby approved node3 Step 2 at 02:08 UTC Dec 10. Pool peer-by-address check accepted by auditor 02:07 UTC.
+
+Step 2 DONE 02:09:04 UTC; block 73632 0x87638885… matched both public nodes.
