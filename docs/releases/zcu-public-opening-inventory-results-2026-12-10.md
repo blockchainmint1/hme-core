@@ -13,6 +13,6 @@ Read-only; nothing changed on any host.
 Findings
 - Nothing listens on 8080 anywhere: closing 8080 is a security-group rule removal only and cannot affect a service.
 - Public ZCU RPC is served on 443 by nginx/caddy; 443 stays open.
-- AWS SSH users come only from 18.206.107.24/29 (believed to be the us-east-1 EC2 Instance Connect range — to verify against AWS published ranges before restricting).
+- AWS SSH users come only from 18.206.107.24/29 = AWS EC2 Instance Connect us-east-1, verified against ip-ranges.amazonaws.com at 02:58 UTC.
 - node3 port 4369 (epmd) is an unneeded exposure to close.
 - Security-group contents still needed (CloudShell read-only dump).
