@@ -22,6 +22,20 @@ docker only after that. geth and its unit untouched throughout. Nothing here res
 
 Scope: node3 (ip-10-7-36-88 / 52.54.211.140) and the zerochill.com DNS zone only.
 
+## Final outcome — owner-directed Lovable handoff at 04:26 UTC
+
+Bobby chose to keep `scan.zerochill.com` connected to the separate Lovable ZCU mempool project rather
+than roll DNS back to node3. This supersedes the original node3-hosted 30-day redirect and later DNS
+deletion plan. Independent checks at 04:26 UTC confirmed over both IPv4 and IPv6: scan returns 301 to
+`https://mempool.zerochill.com/`, and following it returns 200 from mempool.zerochill.com.
+
+The old BlockScout service is inactive and disabled; its 04:19:59 backup is retained. Geth remained
+running at block 73,670 with five peers in the 04:22 node3 readback. No geth, chain-data, PostgreSQL
+or Docker shutdown occurred. Because public scan traffic now goes directly to Lovable, node3's nginx
+redirect and its certificate renewal are no longer part of the visitor path. Keep scan's Lovable DNS
+records and secondary-domain connection for as long as the redirect is wanted; do not run the former
+DNS rollback or 30-day deletion commands.
+
 ## Step 1 — read-only preflight (no changes)
 
 Paste on node3 as `ubuntu`. Reads only; changes nothing.
@@ -131,34 +145,31 @@ curl -s -o /dev/null -w "mempool http %{http_code}\n" https://mempool.zerochill.
 Gate: scan answers 301 to mempool.zerochill.com, mempool answers normally, and the auditor confirms
 from outside that node3 still serves the chain.
 
-### DNS detour at 04:25 UTC — restore node3 immediately
+### DNS handoff at 04:25–04:26 UTC — retained by owner choice
 
-After the nginx redirect was installed, Bobby reported accidentally connecting `scan.zerochill.com`
-to the separate Lovable ZCU mempool project. Public DNS then showed A `185.41.148.143` and AAAA
-`2a07:8240::143`; HTTPS to scan failed during the TLS handshake. This was not part of the approved
-retirement. `mempool.zerochill.com` remained on its own Lovable address and returned 200.
-
-Restore scan's A record to node3 `52.54.211.140`, TTL 300, and delete only that newly added AAAA
-record after verifying its value. Remove the accidentally added scan domain from the ZCU mempool
-project's Domains settings, leaving mempool connected and unchanged. The intended nginx redirect
-on node3 remains the retirement mechanism for the 30-day period.
+After the nginx redirect was installed, Bobby connected `scan.zerochill.com` to the separate Lovable
+ZCU mempool project. Public DNS changed to A `185.41.148.143` and AAAA `2a07:8240::143`. An initial
+TLS handshake failure was visible during setup; by 04:26 both address families returned the expected
+301 to the mempool root, and the destination returned 200. Bobby explicitly chose this direct handoff
+and cancelled the proposed DNS rollback.
 
 The earlier external check at 04:23 UTC saw nginx return 301 while node3 still received the traffic;
-the node3-local curl checks returned 502 and remain under read-only diagnosis. Do not treat the later
-Lovable DNS result as evidence about the nginx configuration.
+the node3-local curl checks returned 502. Those local results are now historical and do not affect the
+Lovable visitor path. The auditor's certificate-renewal concern applied to the superseded node3-hosted
+redirect; Lovable now handles the public scan certificate and redirect.
 
-## Step 5 — after 30 days: remove the DNS record (owner action)
+## Step 5 — retain the Lovable DNS records while the redirect is wanted
 
-Route 53, zone `Z0144331167IWN83161V`. Same pattern as the `ws-testnet` deletion at 04:12 UTC.
+Do not delete scan's Route 53 records after 30 days under the superseded plan. Keep the current A and
+AAAA records and the scan secondary-domain connection in the ZCU mempool project so the old address
+continues reaching mempool.zerochill.com. Removing the hostname entirely would be a separate later
+owner decision, not part of this retirement.
 
-```bash
-Z=Z0144331167IWN83161V; R=$(aws route53 list-resource-record-sets --hosted-zone-id $Z --query "ResourceRecordSets[?Name=='scan.zerochill.com.']|[0]"); echo "$R"; aws route53 change-resource-record-sets --hosted-zone-id $Z --change-batch "{\"Changes\":[{\"Action\":\"DELETE\",\"ResourceRecordSet\":$R}]}" && echo "SCAN DELETED"
-```
+## Step 6 — optional later PostgreSQL and Docker trim (separate approval)
 
-## Step 6 — after Step 5: postgres and docker trim (separate approval)
-
-Only if Step 1 showed postgres and docker serving nothing else, stop and disable them the same way
-to free memory on node3. geth stays running either way.
+This was not part of the completed explorer retirement. Only after a fresh dependency check shows
+PostgreSQL and Docker serving nothing else may they be stopped and disabled to free memory on node3.
+Geth stays running either way.
 
 ## Rollback
 
@@ -167,6 +178,7 @@ sudo systemctl enable --now zcu-blockscout-mainnet
 sudo cp -a /etc/nginx/sites-available/zcu-scan-mainnet.pre-redirect-20261210T0420Z.bak /etc/nginx/sites-available/zcu-scan-mainnet && sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Restore the file from the Step 2a backup directory if it was replaced, and re-add the `scan` A
-record (52.54.211.140, TTL 300) if Step 5 has already run. Nothing is deleted, so the explorer
-comes back as it was.
+Restore the file from the Step 2a backup directory if it was replaced. Rolling back the final Lovable
+handoff would additionally require Bobby to restore scan's A record to node3 `52.54.211.140`, remove
+the Lovable AAAA record, and disconnect scan from the ZCU mempool project. No rollback was requested
+or performed. No explorer data was deleted, so the old service can be restored if ever needed.
