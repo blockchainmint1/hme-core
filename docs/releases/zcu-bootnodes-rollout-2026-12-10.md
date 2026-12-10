@@ -58,8 +58,10 @@ correctly. node1/node3 are probably similar but remain unverified. This rollout 
 launcher tidy-up, not a network fix. The auditor recommends folding it into the later economics
 reinitialization round, but **approves v3 now** on SHA-256
 `d42577f8e6b54b7d09126bfc0eec81df418203281b3f48a1263881413261dea8` if Bobby chooses to proceed.
-No further auditor round-trip is needed either way. Owner timing decision is pending; no host has been
-restarted. A read-only node1/node3 bootnodes check was supplied independently of that decision.
+No further auditor round-trip is needed either way. Bobby chose **Proceed tonight** at 04:47 UTC;
+the exact approved v3 file is therefore authorized for node2 first, then node1/node3 under the same
+output-before-next and stop-on-failure terms. No host has been restarted yet. A read-only node1/node3
+bootnodes check was supplied independently but is not a gate for the approved script.
 
 ## One approval requested
 
