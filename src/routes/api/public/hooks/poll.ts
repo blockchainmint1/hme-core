@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { probeTarget, discoverPeers, toNumber, isEvmMethod } from "@/lib/monitor-poll.server";
 import type { MonitorTarget } from "@/lib/monitor-types";
-import { validPollSignature } from "@/lib/monitor-poll-auth.server";
+import { authorizedPollSlot } from "@/lib/monitor-poll-auth.server";
 
 async function runPoll() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -127,13 +127,15 @@ export const Route = createFileRoute("/api/public/hooks/poll")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!validPollSignature(request, process.env['MONITOR_POLL_SIGNING_KEY'] ?? "")) {
-          return Response.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const slot = authorizedPollSlot(request, {
+          signingKey: process.env['MONITOR_POLL_SIGNING_KEY'] ?? "",
+          secret: process.env['MONITOR_POLL_SECRET'] ?? "",
+        });
+        if (slot === null) return Response.json({ error: "Unauthorized" }, { status: 401 });
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data: claimed, error } = await supabaseAdmin.rpc("claim_monitor_poll", {
-            p_slot: Number(request.headers.get("x-monitor-slot")),
+            p_slot: slot,
           });
           if (error) throw new Error(error.message);
           if (!claimed) return Response.json({ ok: true, skipped: "Already checked this interval" });

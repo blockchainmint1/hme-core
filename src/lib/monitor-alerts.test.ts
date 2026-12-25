@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAlert } from "./monitor-alerts.server";
+import { decideAlert, telegramSendUrl } from "./monitor-alerts.server";
 
 describe("decideAlert (newest first)", () => {
   it("alerts down after 2 failures in a row", () => {
@@ -13,5 +13,16 @@ describe("decideAlert (newest first)", () => {
   });
   it("alerts recovery once", () => {
     expect(decideAlert([true, false, false])).toBe("recovered");
+  });
+});
+
+describe("telegramSendUrl", () => {
+  it("addresses Telegram directly for a bot token", () => {
+    const token = "123456789:" + "A".repeat(35);
+    expect(telegramSendUrl(token)).toBe(`https://api.telegram.org/bot${token}/sendMessage`);
+  });
+  it("refuses anything that is not a bot token", () => {
+    expect(telegramSendUrl("")).toBeNull();
+    expect(telegramSendUrl("a-gateway-connection-key")).toBeNull();
   });
 });
