@@ -12,7 +12,8 @@
 - Chain documentation lives under `/chains/<chain>` (txc, isk, zcu); old `/code/*` and legacy development URLs redirect there so old links remain valid.
 - Release zips for the Spinner must be named `txc-amd-ubuntu22-vX.Y.Z.zip` and unpack to `archive/artifacts/usr/local/bin/` with all four binaries (texitcoind, texitcoin-cli, texitcoin-tx, texitcoin-wallet) — the v0.26.1 rollout proved the spinner's installer paths require exactly that layout and name.
 - Monitor outage alerts go to Telegram from the 15-minute poll, decided statelessly from recent checks (2 fails = down) so replays never spam — see src/lib/monitor-alerts.server.ts.
-- Monitor polling requires a signed current 15-minute slot and an atomic database claim; scheduler credentials remain server-only to prevent public triggering and replay.
+- Monitor polling requires a signed current 15-minute slot and an atomic database claim; scheduler credentials remain server-only to prevent public triggering and replay. On the self-hosted server the host's timed job calls the poll with a fixed bearer secret (MONITOR_POLL_SECRET) instead; the same slot claim applies.
+- Self-hosted: no Lovable sign-in or connector gateway. Sign-in is email and password only; Telegram alerts go straight to api.telegram.org with the bot token in TELEGRAM_API_KEY.
 - Node reports require an enabled per-node credential hash bound to node_key and asset; existing machines must be explicitly enrolled, never silently trusted or auto-enrolled.
 - The shared node agent selects its collector from ASSET and persists explicit live CLI, daemon, data and service paths in its schedule; ISK must not probe TXC binaries or require Send To Many for a healthy verdict.
 - Short install links require a validated user session and store no user passwords; the target generates its RPC password locally, with a one-day link expiry.

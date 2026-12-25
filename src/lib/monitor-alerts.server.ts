@@ -18,27 +18,31 @@ export function decideAlert(okHistory: boolean[]): AlertDecision {
   return null;
 }
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/telegram";
+/** Where a message goes: straight to Telegram's own API, addressed by the bot's token. */
+export function telegramSendUrl(botToken: string): string | null {
+  // A bot token is "<bot id>:<secret>"; anything else would build a wrong address.
+  if (!/^\d+:[A-Za-z0-9_-]{30,}$/.test(botToken)) return null;
+  return `https://api.telegram.org/bot${botToken}/sendMessage`;
+}
 
 export async function sendTelegram(text: string): Promise<void> {
-  const lovableKey = process.env['LOVABLE_API_KEY'];
-  const telegramKey = process.env['TELEGRAM_API_KEY'];
   const chatId = process.env['TELEGRAM_ALERT_CHAT_ID'];
-  if (!lovableKey || !telegramKey || !chatId) {
-    console.warn("Monitor alert skipped: Telegram alert settings missing");
+  const url = telegramSendUrl(process.env['TELEGRAM_API_KEY'] ?? "");
+  if (!url || !chatId) {
+    console.warn("Monitor alert skipped: TELEGRAM_API_KEY (bot token) or TELEGRAM_ALERT_CHAT_ID missing");
     return;
   }
-  const res = await fetch(`${GATEWAY_URL}/sendMessage`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": telegramKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
-  });
-  if (!res.ok) {
-    console.error(`Telegram alert failed [${res.status}]: ${await res.text()}`);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    // The body is Telegram's own error text; the address (which holds the token) is never logged.
+    if (!res.ok) console.error(`Telegram alert failed [${res.status}]: ${await res.text()}`);
+  } catch (err) {
+    console.error(`Telegram alert failed: ${err instanceof Error ? err.name : "error"}`);
   }
 }
 
